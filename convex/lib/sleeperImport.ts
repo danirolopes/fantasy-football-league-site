@@ -1,6 +1,7 @@
 /**
  * Pure Sleeper API payloads → import DTOs (no Convex I/O).
  * Owner identity = stable Sleeper user_id across seasons.
+ * Logo CDN URLs are materialized into Convex file storage by sleeperSync.
  */
 
 export type SleeperProvider = 'sleeper';

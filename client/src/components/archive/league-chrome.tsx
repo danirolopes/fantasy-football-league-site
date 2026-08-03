@@ -1,38 +1,52 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { T, t } from 'gt-react';
 import { LocaleSelector } from '@/components/locale-selector';
 import { setLastVisitedLeagueSlug } from '@/lib/last-visited-league';
-import { formatSyncAsOf, isSleeperSyncStale } from '@/lib/sleeper-sync';
 import { api } from '../../../../convex/_generated/api';
 
-const primaryNav = [
-  { to: '/league/$leagueSlug' as const, label: t('Home'), end: true },
-  { to: '/league/$leagueSlug/seasons' as const, label: t('Seasons'), end: false },
-  { to: '/league/$leagueSlug/owners' as const, label: t('Owners'), end: false },
-  { to: '/league/$leagueSlug/analytics' as const, label: t('Analytics'), end: false },
+type PrimaryNavItem =
+  | { to: '/league/$leagueSlug'; label: string; active: 'seasons' }
+  | { to: '/league/$leagueSlug/owners'; label: string; active: 'prefix' }
+  | { to: '/league/$leagueSlug/analytics'; label: string; active: 'prefix' };
+
+const primaryNav: PrimaryNavItem[] = [
+  { to: '/league/$leagueSlug', label: t('Seasons'), active: 'seasons' },
+  { to: '/league/$leagueSlug/owners', label: t('Owners'), active: 'prefix' },
+  { to: '/league/$leagueSlug/analytics', label: t('Analytics'), active: 'prefix' },
 ];
+
+function isPrimaryNavActive(item: PrimaryNavItem, pathname: string, leagueSlug: string): boolean {
+  const base = `/league/${leagueSlug}`;
+  if (item.active === 'seasons') {
+    return pathname === base || pathname === `${base}/` || pathname.startsWith(`${base}/seasons`);
+  }
+  if (item.active === 'prefix') {
+    return pathname.startsWith(item.to.replace('$leagueSlug', leagueSlug));
+  }
+  const _exhaustive: never = item;
+  return _exhaustive;
+}
 
 export function LeagueChrome({
   leagueSlug,
   leagueName,
   paletteKey,
-  sleeperSyncLastSuccessAt,
   showSettings = false,
   children,
 }: {
   leagueSlug: string;
   leagueName: string;
   paletteKey: string;
-  sleeperSyncLastSuccessAt?: number | null;
   showSettings?: boolean;
   children: ReactNode;
 }) {
   const { isAuthenticated } = useConvexAuth();
   const { signOut } = useAuthActions();
   const myLeagues = useQuery(api.leagues.listMyLeagues, isAuthenticated ? {} : 'skip');
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
 
@@ -62,12 +76,6 @@ export function LeagueChrome({
     };
   }, [switcherOpen]);
 
-  const syncAsOf =
-    sleeperSyncLastSuccessAt === undefined || sleeperSyncLastSuccessAt === null
-      ? null
-      : sleeperSyncLastSuccessAt;
-  const stale = isSleeperSyncStale(syncAsOf);
-
   return (
     <div
       className="min-h-screen bg-league-bg text-league-fg"
@@ -77,69 +85,54 @@ export function LeagueChrome({
       <header className="sticky top-0 z-40 border-b border-league-border/80 bg-league-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-3 md:px-8">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 flex-wrap items-baseline gap-3">
-              <div className="relative" ref={switcherRef}>
-                <button
-                  type="button"
-                  className="font-display text-lg tracking-wide uppercase transition-colors hover:text-league-accent"
-                  aria-expanded={switcherOpen}
-                  aria-haspopup="listbox"
-                  aria-label={t('Switch League')}
-                  data-testid="league-switcher"
-                  onClick={() => setSwitcherOpen((open) => !open)}
+            <div className="relative min-w-0" ref={switcherRef}>
+              <button
+                type="button"
+                className="font-display text-lg tracking-wide uppercase transition-colors hover:text-league-accent"
+                aria-expanded={switcherOpen}
+                aria-haspopup="listbox"
+                aria-label={t('Switch League')}
+                data-testid="league-switcher"
+                onClick={() => setSwitcherOpen((open) => !open)}
+              >
+                {leagueName}
+                <span className="ml-2 text-league-muted" aria-hidden>
+                  ▾
+                </span>
+              </button>
+              {switcherOpen ? (
+                <div
+                  className="absolute top-full left-0 z-50 mt-2 min-w-[14rem] border border-league-border bg-league-surface py-2 shadow-lg"
+                  role="listbox"
                 >
-                  {leagueName}
-                  <span className="ml-2 text-league-muted" aria-hidden>
-                    ▾
-                  </span>
-                </button>
-                {switcherOpen ? (
-                  <div
-                    className="absolute top-full left-0 z-50 mt-2 min-w-[14rem] border border-league-border bg-league-surface py-2 shadow-lg"
-                    role="listbox"
-                  >
-                    <p className="px-3 py-1 font-display text-[10px] tracking-[0.2em] text-league-muted uppercase">
-                      <T>Your Leagues</T>
-                    </p>
-                    {(myLeagues ?? []).map((league) => (
-                      <Link
-                        key={league._id}
-                        to="/league/$leagueSlug"
-                        params={{ leagueSlug: league.slug }}
-                        className="block px-3 py-2 font-display text-sm hover:bg-league-bg hover:text-league-accent"
-                        onClick={() => setSwitcherOpen(false)}
-                      >
-                        {league.name}
-                      </Link>
-                    ))}
-                    {isAuthenticated && (myLeagues?.length ?? 0) === 0 ? (
-                      <p className="px-3 py-2 font-serif text-sm italic text-league-muted">
-                        <T>No memberships yet.</T>
-                      </p>
-                    ) : null}
+                  <p className="px-3 py-1 font-display text-[10px] tracking-[0.2em] text-league-muted uppercase">
+                    <T>Your Leagues</T>
+                  </p>
+                  {(myLeagues ?? []).map((league) => (
                     <Link
-                      to="/"
-                      search={{ directory: true }}
-                      className="mt-1 block border-t border-league-border px-3 py-2 font-display text-xs tracking-[0.15em] text-league-accent uppercase"
+                      key={league._id}
+                      to="/league/$leagueSlug"
+                      params={{ leagueSlug: league.slug }}
+                      className="block px-3 py-2 font-display text-sm hover:bg-league-bg hover:text-league-accent"
                       onClick={() => setSwitcherOpen(false)}
                     >
-                      <T>Browse public Leagues</T>
+                      {league.name}
                     </Link>
-                  </div>
-                ) : null}
-              </div>
-              {syncAsOf !== null ? (
-                <p
-                  className={
-                    stale
-                      ? 'font-serif text-xs italic text-amber-600'
-                      : 'font-serif text-xs italic text-league-muted'
-                  }
-                  data-testid="sleeper-sync-badge"
-                  data-stale={stale ? 'true' : 'false'}
-                >
-                  <T>Data as of</T> {formatSyncAsOf(syncAsOf)}
-                </p>
+                  ))}
+                  {isAuthenticated && (myLeagues?.length ?? 0) === 0 ? (
+                    <p className="px-3 py-2 font-serif text-sm italic text-league-muted">
+                      <T>No memberships yet.</T>
+                    </p>
+                  ) : null}
+                  <Link
+                    to="/"
+                    search={{ directory: true }}
+                    className="mt-1 block border-t border-league-border px-3 py-2 font-display text-xs tracking-[0.15em] text-league-accent uppercase"
+                    onClick={() => setSwitcherOpen(false)}
+                  >
+                    <T>Browse public Leagues</T>
+                  </Link>
+                </div>
               ) : null}
             </div>
             <div className="flex shrink-0 items-center gap-3">
@@ -170,8 +163,11 @@ export function LeagueChrome({
                 key={item.label}
                 to={item.to}
                 params={{ leagueSlug }}
-                activeOptions={{ exact: item.end }}
-                className="hover:text-league-accent [&.active]:text-league-accent"
+                className={
+                  isPrimaryNavActive(item, pathname, leagueSlug)
+                    ? 'text-league-accent hover:text-league-accent'
+                    : 'hover:text-league-accent'
+                }
               >
                 {item.label}
               </Link>

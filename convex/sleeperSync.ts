@@ -82,6 +82,99 @@ type PersistSeasonResult = {
   draftPickCount: number;
 };
 
+function looksLikeImageBytes(bytes: Uint8Array): boolean {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return true; // jpeg
+  }
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47
+  ) {
+    return true; // png
+  }
+  if (
+    bytes.length >= 6 &&
+    bytes[0] === 0x47 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x38
+  ) {
+    return true; // gif
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return true; // webp
+  }
+  return false;
+}
+
+async function downloadLogoToStorage(ctx: ActionCtx, url: string): Promise<string | null> {
+  try {
+    const response = await fetch(url, {
+      headers: { 'user-agent': 'league-archive-sleeper-sync/1.0' },
+    });
+    if (!response.ok) {
+      console.error('Sleeper logo download failed', { url, status: response.status });
+      return null;
+    }
+    const contentType = response.headers.get('content-type')?.split(';')[0]?.trim() ?? '';
+    const buffer = new Uint8Array(await response.arrayBuffer());
+    // Sleeper /uploads often returns application/octet-stream.
+    if (!contentType.startsWith('image/') && !looksLikeImageBytes(buffer)) {
+      console.error('Sleeper logo unexpected content-type', { url, contentType });
+      return null;
+    }
+    const blobType = contentType.startsWith('image/') ? contentType : 'application/octet-stream';
+    const blob = new Blob([buffer], { type: blobType });
+    const storageId = await ctx.storage.store(blob);
+    return await ctx.storage.getUrl(storageId);
+  } catch (error) {
+    console.error('Sleeper logo download error', {
+      url,
+      error: error instanceof Error ? error.message : 'unknown',
+    });
+    return null;
+  }
+}
+
+/** Download CDN avatars into Convex storage so Team.logoPath is first-party. */
+async function materializeTeamLogoPaths(
+  ctx: ActionCtx,
+  teams: ReturnType<typeof buildSleeperSeasonImport>['teams']
+): Promise<ReturnType<typeof buildSleeperSeasonImport>['teams']> {
+  const cache = new Map<string, string | null>();
+  const result = [];
+  for (const team of teams) {
+    const source = team.logoUrl || team.logoPath;
+    if (!source || !(source.startsWith('http://') || source.startsWith('https://'))) {
+      result.push(team);
+      continue;
+    }
+    if (!cache.has(source)) {
+      cache.set(source, await downloadLogoToStorage(ctx, source));
+    }
+    const stored = cache.get(source) ?? null;
+    result.push({
+      ...team,
+      // Keep CDN as last-resort fallback when storage download fails.
+      logoPath: stored ?? source,
+    });
+  }
+  return result;
+}
+
 async function persistSeason(
   ctx: ActionCtx,
   leagueId: Id<'leagues'>,
@@ -99,13 +192,16 @@ async function persistSeason(
     }
   }
 
+  // Download avatars into Convex file storage; Team.logoPath becomes a storage URL.
+  const teams = await materializeTeamLogoPaths(ctx, seasonDto.teams);
+
   const teamsResult: { seasonId: Id<'seasons'>; teamCount: number } = await ctx.runMutation(
     internal.sleeperImport.upsertSleeperSeasonTeams,
     {
       leagueId,
       year: seasonDto.year,
       externalSeasonId: seasonDto.externalSeasonId,
-      teams: seasonDto.teams,
+      teams,
     }
   );
   const seasonId = teamsResult.seasonId;

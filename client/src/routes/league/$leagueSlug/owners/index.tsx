@@ -88,7 +88,7 @@ function OwnersIndexPage() {
             params={{ leagueSlug }}
             className="inline-block font-display text-xs tracking-[0.2em] text-league-accent uppercase"
           >
-            <T>Back to League home</T>
+            <T>Back to Seasons</T>
           </Link>
         </div>
       ) : (

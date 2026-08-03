@@ -91,7 +91,6 @@ function LeagueLayout() {
       leagueSlug={data.league.slug}
       leagueName={data.league.name}
       paletteKey={data.league.paletteKey}
-      sleeperSyncLastSuccessAt={data.league.sleeperSync.sleeperSyncLastSuccessAt}
       showSettings={showSettings}
     >
       {needsClaimPrompt && claimState ? (

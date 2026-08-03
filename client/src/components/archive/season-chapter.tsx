@@ -272,7 +272,7 @@ export function SeasonChapterView({
 
       <p className="mt-12">
         <Link
-          to="/league/$leagueSlug/seasons"
+          to="/league/$leagueSlug"
           params={{ leagueSlug }}
           className="font-display text-xs tracking-[0.2em] text-league-accent uppercase"
         >

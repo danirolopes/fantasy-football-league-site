@@ -85,18 +85,9 @@ export function LeagueHomeView({
           <T>Champions</T>
         </h2>
         {champions.length === 0 ? (
-          <div className="space-y-3">
-            <p className="font-serif italic text-league-muted">
-              <T>No seasons yet.</T>
-            </p>
-            <Link
-              to="/league/$leagueSlug/seasons"
-              params={{ leagueSlug }}
-              className="inline-block font-display text-xs tracking-[0.2em] text-league-accent uppercase"
-            >
-              <T>Browse Seasons</T>
-            </Link>
-          </div>
+          <p className="font-serif italic text-league-muted">
+            <T>No seasons yet.</T>
+          </p>
         ) : (
           <ol className="relative mx-auto max-w-2xl border-l border-league-accent/40 pl-8">
             {timeline.map((entry) => {

@@ -1,5 +1,6 @@
 /**
  * Backfill Watch Your Mouth Sleeper seasons (2022–2026 chain) into Convex.
+ * Team logos are downloaded into Convex file storage during backfill/sync.
  *
  * Usage: node --experimental-strip-types script/import-wyml-sleeper.mjs
  * Requires: convex dev deployment configured (.env.local).
