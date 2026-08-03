@@ -53,6 +53,7 @@ A polished, multi-league fantasy archive site (convexplate-based) where Platform
 - [Polish pass to destination bar](issues/25-task-polish-destination.md) — Product home + directory/redirect + League switcher; full Owners wall; Settings visibility/Claim-admin; empty/loading/error + mobile nav; e2e on archive chrome
 - [Ship League Admin Owner-merge UI](issues/26-task-owner-merge-ui.md) — Settings Merge Owners; `owners.mergeOwners` moves Teams/refs/Claim; block both-Claimed; optional rename; no undo
 - [Ship draft browse pages](issues/27-task-draft-browse.md) — `/seasons/:year/draft` + `listSeasonDraftPicks`; Season/Matchup links; empty state; no analytics
+- [Fill PT-BR translations via gt translate (+ CI)](issues/28-task-gt-translate-ci.md) — in-repo `_gt/pt-BR.json` (186 keys); `pnpm translate` + CI empty-stub check; no GT secrets in vite build
 
 ## Not yet specified
 

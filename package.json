@@ -15,6 +15,8 @@
     "dev": "vite",
     "build:convex": "pnpm convex dev --once --tail-logs=disable",
     "build": "pnpm run build:convex && vite build",
+    "translate": "gt translate --src 'client/src/**/*.{js,jsx,ts,tsx}'",
+    "translate:check": "node script/check-gt-translations.mjs",
     "deploy:convex": "pnpm convex deploy",
     "preview": "vite preview",
     "start": "vite preview",

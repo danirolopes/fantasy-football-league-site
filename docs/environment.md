@@ -12,10 +12,23 @@ Where configuration lives for local dev, Railway, and production. Template refer
 
 ## Client (`.env.local`)
 
-| Variable               | Required | Notes                                                       |
-| ---------------------- | -------- | ----------------------------------------------------------- |
-| `VITE_CONVEX_URL`      | Yes      | Convex HTTP API. Local loopback or Railway `/_convex` proxy |
-| `VITE_CONVEX_SITE_URL` | Yes      | Convex site URL for auth HTTP                               |
+| Variable               | Required | Notes                                                          |
+| ---------------------- | -------- | -------------------------------------------------------------- |
+| `VITE_CONVEX_URL`      | Yes      | Convex HTTP API. Local loopback or Railway `/_convex` proxy    |
+| `VITE_CONVEX_SITE_URL` | Yes      | Convex site URL for auth HTTP                                  |
+| `VITE_GT_PROJECT_ID`   | No       | Optional GT browser project id (CDN / dev hot-reload)          |
+| `VITE_GT_DEV_API_KEY`  | No       | Optional `gtx-dev-*` only — never put production API keys here |
+
+## General Translation CLI (`.env.local`)
+
+Committed locale files live under `client/src/_gt/`. `vite build` does not call the GT API.
+
+| Variable        | Required for `pnpm run translate` | Notes                                             |
+| --------------- | --------------------------------- | ------------------------------------------------- |
+| `GT_PROJECT_ID` | Yes                               | From `pnpm exec gt auth` (production key)         |
+| `GT_API_KEY`    | Yes                               | `gtx-api-*` production key — keep out of `VITE_*` |
+
+Regen after UI copy changes: `pnpm run translate`, then commit `client/src/_gt/pt-BR.json`. CI runs `pnpm run translate:check` to reject an empty stub.
 
 ## Convex backend env
 

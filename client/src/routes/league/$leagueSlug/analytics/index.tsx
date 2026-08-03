@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
-import { T } from 'gt-react';
+import { T, t } from 'gt-react';
 import type { ReactNode } from 'react';
 import { AnalyticsLoading } from '@/components/archive/analytics-board';
 import { api } from '../../../../../../convex/_generated/api';
@@ -12,44 +12,44 @@ export const Route = createFileRoute('/league/$leagueSlug/analytics/')({
 const LEAGUE_RECORDS = [
   {
     to: '/league/$leagueSlug/analytics/all-time' as const,
-    title: 'All-time standings',
-    blurb: 'Career W-L-T across every completed Matchup.',
+    title: t('All-time standings'),
+    blurb: t('Career W-L-T across every completed Matchup.'),
   },
   {
     to: '/league/$leagueSlug/analytics/placement-points' as const,
-    title: 'Placement points',
-    blurb: 'F1-scale career board from final Season place.',
+    title: t('Placement points'),
+    blurb: t('F1-scale career board from final Season place.'),
   },
   {
     to: '/league/$leagueSlug/analytics/top-scores' as const,
-    title: 'Highest & lowest scores',
-    blurb: 'Top-10 Team-side scoring performances.',
+    title: t('Highest & lowest scores'),
+    blurb: t('Top-10 Team-side scoring performances.'),
   },
   {
     to: '/league/$leagueSlug/analytics/blowouts' as const,
-    title: 'Largest blowouts',
-    blurb: 'Widest winning margins in completed Matchups.',
+    title: t('Largest blowouts'),
+    blurb: t('Widest winning margins in completed Matchups.'),
   },
   {
     to: '/league/$leagueSlug/analytics/margins' as const,
-    title: 'Thinnest margins',
-    blurb: 'Closest finishes — ties excluded.',
+    title: t('Thinnest margins'),
+    blurb: t('Closest finishes — ties excluded.'),
   },
 ];
 
 const SEASON_RECORDS = [
   {
     to: '/league/$leagueSlug/analytics/campaigns' as const,
-    title: 'Campaigns',
-    blurb: 'Best, worst, lucky, and unlucky Season campaigns.',
+    title: t('Campaigns'),
+    blurb: t('Best, worst, lucky, and unlucky Season campaigns.'),
   },
 ];
 
 const RIVALRY_RECORDS = [
   {
     to: '/league/$leagueSlug/analytics/rivalry' as const,
-    title: 'Head-to-head',
-    blurb: 'Owner-pair series across the archive.',
+    title: t('Head-to-head'),
+    blurb: t('Owner-pair series across the archive.'),
   },
 ];
 
@@ -110,11 +110,9 @@ function Category({
               className="group block border-b border-league-border pb-6"
             >
               <p className="font-display text-3xl text-league-accent transition group-hover:text-league-fg">
-                <T>{link.title}</T>
+                {link.title}
               </p>
-              <p className="mt-1 font-serif text-lg italic text-league-muted">
-                <T>{link.blurb}</T>
-              </p>
+              <p className="mt-1 font-serif text-lg italic text-league-muted">{link.blurb}</p>
             </Link>
           </li>
         ))}

@@ -255,16 +255,31 @@ export function resolveSleeperPlayerDisplay(
   return { playerName, playerPosition };
 }
 
+/** Sleeper empty starter sentinel — archive displays as `--none--`. */
+export const SLEEPER_EMPTY_STARTER_ID = '0';
+export const EMPTY_LINEUP_PLAYER_NAME = '--none--';
+
+function isSleeperEmptyStarterId(playerId: string | null | undefined): boolean {
+  return (
+    playerId === null ||
+    playerId === undefined ||
+    playerId === '' ||
+    playerId === SLEEPER_EMPTY_STARTER_ID
+  );
+}
+
 function slotsForMatchupRow(
   row: SleeperMatchupRowRaw,
   players: SleeperPlayersMap,
   rosterPositions: string[] | null | undefined
 ): ImportLineupSlotDto[] {
   const externalTeamId = String(row.roster_id);
-  // Keep index alignment with roster_positions / starters_points (null = empty starter slot).
+  // Keep index alignment with roster_positions / starters_points (null/"0" = empty starter slot).
   const starters = row.starters ?? [];
   const starterSet = new Set(
-    starters.filter((id): id is string => typeof id === 'string' && id.length > 0)
+    starters.filter(
+      (id): id is string => typeof id === 'string' && id.length > 0 && !isSleeperEmptyStarterId(id)
+    )
   );
   const playersPoints = row.players_points ?? {};
   const starterPoints = row.starters_points ?? [];
@@ -272,13 +287,26 @@ function slotsForMatchupRow(
 
   const slots: ImportLineupSlotDto[] = [];
   starters.forEach((playerId, index) => {
-    if (typeof playerId !== 'string' || playerId.length === 0) {
+    const slot = slotLabels[index] ?? `S${index + 1}`;
+    if (isSleeperEmptyStarterId(playerId)) {
+      slots.push({
+        externalTeamId,
+        slot,
+        playerId: SLEEPER_EMPTY_STARTER_ID,
+        playerName: EMPTY_LINEUP_PLAYER_NAME,
+        playerPosition: '',
+        points: 0,
+        status: 'starter',
+      });
+      return;
+    }
+    if (typeof playerId !== 'string') {
       return;
     }
     const { playerName, playerPosition } = resolveSleeperPlayerDisplay(playerId, players);
     slots.push({
       externalTeamId,
-      slot: slotLabels[index] ?? `S${index + 1}`,
+      slot,
       playerId,
       playerName,
       playerPosition,
@@ -288,7 +316,7 @@ function slotsForMatchupRow(
   });
 
   for (const playerId of row.players ?? []) {
-    if (!playerId || starterSet.has(playerId)) {
+    if (!playerId || isSleeperEmptyStarterId(playerId) || starterSet.has(playerId)) {
       continue;
     }
     const { playerName, playerPosition } = resolveSleeperPlayerDisplay(playerId, players);
@@ -304,6 +332,24 @@ function slotsForMatchupRow(
   }
 
   return slots;
+}
+
+/**
+ * Resolve a roster's Matchup score from a Sleeper matchup row.
+ *
+ * Prefer `points` unless `custom_points` is a non-zero commissioner override.
+ * Sleeper sometimes emits `custom_points: 0` alongside a real `points` total
+ * (observed on WYML 2025 week 16); treating that 0 as an override zeros the
+ * archive score while lineup slot points stay correct.
+ */
+export function sleeperRosterMatchupPoints(row: {
+  points?: number | null;
+  custom_points?: number | null;
+}): number {
+  if (typeof row.custom_points === 'number' && row.custom_points !== 0) {
+    return row.custom_points;
+  }
+  return row.points ?? 0;
 }
 
 export function pairMatchupRows(
@@ -332,8 +378,8 @@ export function pairMatchupRows(
     if (!first || !second) {
       continue;
     }
-    const teamAScore = first.custom_points ?? first.points ?? 0;
-    const teamBScore = second.custom_points ?? second.points ?? 0;
+    const teamAScore = sleeperRosterMatchupPoints(first);
+    const teamBScore = sleeperRosterMatchupPoints(second);
     let winnerExternalTeamId: string | null = null;
     if (teamAScore > teamBScore) {
       winnerExternalTeamId = String(first.roster_id);

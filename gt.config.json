@@ -5,5 +5,6 @@
     "gt": {
       "output": "client/src/_gt/[locale].json"
     }
-  }
+  },
+  "_versionId": "0474e9c61c4552098d60fa01c7396c961a1953662cead9c68b53d40ea5033d64"
 }

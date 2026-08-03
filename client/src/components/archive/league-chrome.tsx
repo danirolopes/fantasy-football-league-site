@@ -2,17 +2,17 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { useConvexAuth, useQuery } from 'convex/react';
-import { T } from 'gt-react';
+import { T, t } from 'gt-react';
 import { LocaleSelector } from '@/components/locale-selector';
 import { setLastVisitedLeagueSlug } from '@/lib/last-visited-league';
 import { formatSyncAsOf, isSleeperSyncStale } from '@/lib/sleeper-sync';
 import { api } from '../../../../convex/_generated/api';
 
 const primaryNav = [
-  { to: '/league/$leagueSlug' as const, label: 'Home', end: true },
-  { to: '/league/$leagueSlug/seasons' as const, label: 'Seasons', end: false },
-  { to: '/league/$leagueSlug/owners' as const, label: 'Owners', end: false },
-  { to: '/league/$leagueSlug/analytics' as const, label: 'Analytics', end: false },
+  { to: '/league/$leagueSlug' as const, label: t('Home'), end: true },
+  { to: '/league/$leagueSlug/seasons' as const, label: t('Seasons'), end: false },
+  { to: '/league/$leagueSlug/owners' as const, label: t('Owners'), end: false },
+  { to: '/league/$leagueSlug/analytics' as const, label: t('Analytics'), end: false },
 ];
 
 export function LeagueChrome({
@@ -149,7 +149,7 @@ export function LeagueChrome({
                 activeOptions={{ exact: item.end }}
                 className="hover:text-league-accent [&.active]:text-league-accent"
               >
-                <T>{item.label}</T>
+                {item.label}
               </Link>
             ))}
             {showSettings ? (

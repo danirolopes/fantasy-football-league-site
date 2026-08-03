@@ -75,6 +75,21 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
 
+  # Committed GT locale files only — no GT_API_KEY in CI/build.
+  translations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.1.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run translate:check
+
   build:
     runs-on: ubuntu-latest
     steps:

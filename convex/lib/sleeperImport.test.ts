@@ -5,9 +5,11 @@ import {
   computeRegularSeasonRanks,
   finalRanksFromWinnersBracket,
   inferMatchupPhase,
+  EMPTY_LINEUP_PLAYER_NAME,
   pairMatchupRows,
   resolveSleeperPlayerDisplay,
   sleeperAvatarUrl,
+  sleeperRosterMatchupPoints,
   starterSlotLabels,
   type SleeperBracketRowRaw,
   type SleeperLeagueRaw,
@@ -131,7 +133,115 @@ describe('resolveSleeperPlayerDisplay', () => {
   });
 });
 
+describe('sleeperRosterMatchupPoints', () => {
+  it('uses points when custom_points is null', () => {
+    expect(sleeperRosterMatchupPoints({ points: 114.13, custom_points: null })).toBe(114.13);
+  });
+
+  it('ignores custom_points: 0 when points are non-zero (Sleeper quirk)', () => {
+    // WYML 2025 week 16 roster 14 (Piti23): points 131.2, custom_points 0
+    expect(sleeperRosterMatchupPoints({ points: 131.2, custom_points: 0 })).toBe(131.2);
+  });
+
+  it('honors a non-zero custom_points override', () => {
+    expect(sleeperRosterMatchupPoints({ points: 100, custom_points: 105.5 })).toBe(105.5);
+  });
+
+  it('falls back to 0 when both are missing', () => {
+    expect(sleeperRosterMatchupPoints({})).toBe(0);
+  });
+});
+
 describe('pairMatchupRows', () => {
+  it('maps Sleeper empty starter ids to --none-- and keeps roster players on bench', () => {
+    const rows: SleeperMatchupRowRaw[] = [
+      {
+        roster_id: 1,
+        matchup_id: 1,
+        points: 90,
+        starters: ['10'],
+        players: ['10'],
+        starters_points: [90],
+        players_points: { '10': 90 },
+      },
+      {
+        roster_id: 2,
+        matchup_id: 1,
+        points: 0,
+        starters: ['0', '0'],
+        players: ['20', '21'],
+        starters_points: [0, 0],
+        players_points: { '20': 12, '21': 8 },
+      },
+    ];
+    const players: SleeperPlayersMap = {
+      '10': { first_name: 'Starter', last_name: 'One', position: 'QB' },
+      '20': { first_name: 'Bench', last_name: 'A', position: 'RB' },
+      '21': { first_name: 'Bench', last_name: 'B', position: 'WR' },
+    };
+    const matchups = pairMatchupRows(rows, 15, 15, players, ['QB', 'RB', 'BN']);
+    expect(matchups).toHaveLength(1);
+    const matchup = matchups[0];
+    expect(matchup).toBeDefined();
+    if (!matchup) {
+      throw new Error('expected matchup');
+    }
+    const emptyStarters = matchup.slots.filter(
+      (s) => s.externalTeamId === '2' && s.status === 'starter'
+    );
+    expect(emptyStarters).toEqual([
+      expect.objectContaining({
+        slot: 'QB',
+        playerId: '0',
+        playerName: EMPTY_LINEUP_PLAYER_NAME,
+        points: 0,
+      }),
+      expect.objectContaining({
+        slot: 'RB',
+        playerId: '0',
+        playerName: EMPTY_LINEUP_PLAYER_NAME,
+        points: 0,
+      }),
+    ]);
+    const bench = matchup.slots.filter((s) => s.externalTeamId === '2' && s.status === 'bench');
+    expect(bench).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ playerName: 'Bench A', points: 12 }),
+        expect.objectContaining({ playerName: 'Bench B', points: 8 }),
+      ])
+    );
+  });
+
+  it('does not zero a roster when Sleeper sends custom_points: 0 with real points', () => {
+    const rows: SleeperMatchupRowRaw[] = [
+      {
+        roster_id: 8,
+        matchup_id: 7,
+        points: 114.13,
+        custom_points: null,
+        starters: [],
+        players: [],
+      },
+      {
+        roster_id: 14,
+        matchup_id: 7,
+        points: 131.2,
+        custom_points: 0,
+        starters: [],
+        players: [],
+      },
+    ];
+    const matchups = pairMatchupRows(rows, 16, 15);
+    expect(matchups).toHaveLength(1);
+    expect(matchups[0]).toMatchObject({
+      teamAExternalTeamId: '8',
+      teamBExternalTeamId: '14',
+      teamAScore: 114.13,
+      teamBScore: 131.2,
+      winnerExternalTeamId: '14',
+    });
+  });
+
   it('pairs rows by matchup_id and records ties without a winner', () => {
     const rows: SleeperMatchupRowRaw[] = [
       {
@@ -162,7 +272,12 @@ describe('pairMatchupRows', () => {
     };
     const matchups = pairMatchupRows(rows, 1, 15, players, ['QB', 'BN']);
     expect(matchups).toHaveLength(1);
-    expect(matchups[0]).toMatchObject({
+    const matchup = matchups[0];
+    expect(matchup).toBeDefined();
+    if (!matchup) {
+      throw new Error('expected matchup');
+    }
+    expect(matchup).toMatchObject({
       week: 1,
       phase: 'regular',
       teamAExternalTeamId: '1',
@@ -171,13 +286,13 @@ describe('pairMatchupRows', () => {
       teamBScore: 100,
       winnerExternalTeamId: null,
     });
-    const bench = matchups[0]!.slots.find((s) => s.status === 'bench' && s.playerId === '11');
+    const bench = matchup.slots.find((s) => s.status === 'bench' && s.playerId === '11');
     expect(bench).toMatchObject({
       playerName: 'Bench Guy',
       playerPosition: 'WR',
       slot: 'BN',
     });
-    const starter = matchups[0]!.slots.find((s) => s.playerId === '10');
+    const starter = matchup.slots.find((s) => s.playerId === '10');
     expect(starter).toMatchObject({
       playerName: 'Alpha One',
       playerPosition: 'QB',
