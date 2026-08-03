@@ -27,14 +27,14 @@ function LeagueLayout() {
 
   if (data === null) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-hof-paper text-hof-ink">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-foreground">
         <h1 className="font-display text-3xl uppercase">
           <T>League not found</T>
         </h1>
         <Link
           to="/"
           search={{ directory: true }}
-          className="font-display text-xs tracking-[0.2em] text-hof-accent uppercase"
+          className="font-display text-xs tracking-[0.2em] text-brand uppercase"
         >
           <T>Browse public Leagues</T>
         </Link>
@@ -45,24 +45,31 @@ function LeagueLayout() {
   if (data.access === 'gated') {
     return (
       <div
-        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-league-bg px-6 text-league-fg"
+        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-foreground"
         data-league-palette="wyml"
       >
         <h1 className="font-display-heavy text-4xl uppercase">{data.league.name}</h1>
-        <p className="max-w-md text-center font-serif text-lg italic text-league-muted">
-          <T>This League is private. Ask a Member for an Invite Link.</T>
+        <p className="max-w-md text-center font-serif text-lg italic text-muted-foreground">
+          <T>
+            This League is private. Sign in if you already belong, or open an Invite Link from a
+            Member to join.
+          </T>
         </p>
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-2 flex flex-col items-center gap-4">
           <Link
             to="/login"
             search={{ redirect: `/league/${leagueSlug}` }}
-            className="border border-league-accent bg-league-accent px-4 py-2 font-display text-xs tracking-[0.2em] text-league-accent-foreground uppercase"
+            className="border border-primary bg-primary px-4 py-2 font-display text-xs tracking-[0.2em] text-primary-foreground uppercase active:scale-[0.96]"
           >
             <T>Sign in</T>
           </Link>
-          <p className="font-serif text-sm italic text-league-muted">
-            <T>Have an Invite Link? Open it to join.</T>
-          </p>
+          <Link
+            to="/"
+            search={{ directory: true }}
+            className="font-display text-xs tracking-[0.2em] text-muted-foreground uppercase hover:text-brand"
+          >
+            <T>Browse public Leagues</T>
+          </Link>
         </div>
       </div>
     );

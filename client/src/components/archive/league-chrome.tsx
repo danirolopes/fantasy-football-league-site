@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { useConvexAuth, useQuery } from 'convex/react';
@@ -34,10 +34,33 @@ export function LeagueChrome({
   const { signOut } = useAuthActions();
   const myLeagues = useQuery(api.leagues.listMyLeagues, isAuthenticated ? {} : 'skip');
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const switcherRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setLastVisitedLeagueSlug(leagueSlug);
   }, [leagueSlug]);
+
+  useEffect(() => {
+    if (!switcherOpen) {
+      return;
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (!switcherRef.current?.contains(event.target as Node)) {
+        setSwitcherOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSwitcherOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [switcherOpen]);
 
   const syncAsOf =
     sleeperSyncLastSuccessAt === undefined || sleeperSyncLastSuccessAt === null
@@ -55,12 +78,13 @@ export function LeagueChrome({
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-3 md:px-8">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-baseline gap-3">
-              <div className="relative">
+              <div className="relative" ref={switcherRef}>
                 <button
                   type="button"
-                  className="font-display text-lg tracking-wide uppercase hover:text-league-accent"
+                  className="font-display text-lg tracking-wide uppercase transition-colors hover:text-league-accent"
                   aria-expanded={switcherOpen}
                   aria-haspopup="listbox"
+                  aria-label={t('Switch League')}
                   data-testid="league-switcher"
                   onClick={() => setSwitcherOpen((open) => !open)}
                 >

@@ -82,8 +82,17 @@ export function AnalyticsTable({
 
 export function ArchiveUnavailable() {
   return (
-    <div className="px-6 py-20 font-serif italic text-league-muted">
-      <T>This archive is unavailable.</T>
+    <div className="flex flex-col items-start gap-4 px-6 py-20">
+      <p className="font-serif italic text-league-muted">
+        <T>This archive is unavailable.</T>
+      </p>
+      <Link
+        to="/"
+        search={{ directory: true }}
+        className="font-display text-xs tracking-[0.2em] text-league-accent uppercase"
+      >
+        <T>Browse public Leagues</T>
+      </Link>
     </div>
   );
 }

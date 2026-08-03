@@ -21,7 +21,7 @@ function LoginPage() {
         className="pointer-events-none absolute inset-0 opacity-80"
         style={{
           background:
-            'radial-gradient(ellipse 70% 50% at 50% 0%, hsl(var(--hof-accent) / 0.14) 0%, transparent 55%), linear-gradient(180deg, hsl(var(--hof-paper)) 0%, hsl(var(--background)) 55%)',
+            'radial-gradient(ellipse 70% 50% at 50% 0%, hsl(var(--brand) / 0.14) 0%, transparent 55%), linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--card)) 55%)',
         }}
       />
       <div className="relative z-10 w-full">

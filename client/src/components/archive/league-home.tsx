@@ -82,12 +82,21 @@ export function LeagueHomeView({
 
       <section className="relative px-6 py-20 md:px-14">
         <h2 className="mb-12 font-display text-3xl tracking-wide uppercase md:text-4xl">
-          <T>Title line</T>
+          <T>Champions</T>
         </h2>
         {champions.length === 0 ? (
-          <p className="font-serif italic text-league-muted">
-            <T>No seasons yet.</T>
-          </p>
+          <div className="space-y-3">
+            <p className="font-serif italic text-league-muted">
+              <T>No seasons yet.</T>
+            </p>
+            <Link
+              to="/league/$leagueSlug/seasons"
+              params={{ leagueSlug }}
+              className="inline-block font-display text-xs tracking-[0.2em] text-league-accent uppercase"
+            >
+              <T>Browse Seasons</T>
+            </Link>
+          </div>
         ) : (
           <ol className="relative mx-auto max-w-2xl border-l border-league-accent/40 pl-8">
             {timeline.map((entry) => {
@@ -109,7 +118,7 @@ export function LeagueHomeView({
                     params={{ leagueSlug, year: String(c.year) }}
                     className="group block text-left"
                   >
-                    <span className="font-display text-5xl font-bold text-league-accent/90 transition group-hover:text-league-accent">
+                    <span className="font-display text-5xl font-bold text-league-accent/90 transition-colors group-hover:text-league-accent">
                       {c.year}
                     </span>
                     <span className="mt-2 block text-2xl font-medium">{c.ownerDisplayName}</span>
@@ -155,8 +164,8 @@ export function LeagueHomeView({
                     params={{ leagueSlug, ownerId: owner.ownerId }}
                     className={
                       isMine
-                        ? 'flex flex-col gap-3 border-2 border-league-accent bg-league-accent/10 p-4 transition'
-                        : 'flex flex-col gap-3 border border-league-border bg-league-surface/60 p-4 transition hover:border-league-accent/50'
+                        ? 'flex flex-col gap-3 border-2 border-league-accent bg-league-accent/10 p-4 transition-colors'
+                        : 'flex flex-col gap-3 border border-league-border bg-league-surface/60 p-4 transition-colors hover:border-league-accent/50'
                     }
                     data-mine={isMine ? 'true' : 'false'}
                   >

@@ -2,69 +2,92 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+/*
+ * Fantasy HoF theme
+ * -----------------
+ * Layer 1 — Brand / League sources of truth (hof-*, league-*)
+ * Layer 2 — shadcn semantic roles derived from those sources
+ * Layer 3 — [data-league-palette] remaps semantics into the active League
+ *
+ * Prefer semantic utilities in product UI (bg-background, text-primary, text-brand).
+ * Prefer league-* in archive chrome when naming the League surface helps readability;
+ * inside [data-league-palette], semantic tokens already match league-*.
+ */
+
+/* LIGHT MODE — product (Fantasy HoF) */
 :root {
   --button-outline: rgba(0, 0, 0, 0.1);
   --badge-outline: rgba(0, 0, 0, 0.05);
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(0, 0, 0, 0.03);
   --elevate-2: rgba(0, 0, 0, 0.08);
-  --background: 0 0% 100%;
-  --foreground: 0 0% 9%;
-  --border: 0 0% 89%;
-  --card: 0 0% 98%;
-  --card-foreground: 0 0% 9%;
-  --card-border: 0 0% 94%;
-  --sidebar: 0 0% 96%;
-  --sidebar-foreground: 0 0% 9%;
-  --sidebar-border: 0 0% 91%;
-  --sidebar-primary: 217 91% 60%;
-  --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 0 0% 90%;
-  --sidebar-accent-foreground: 0 0% 9%;
-  --sidebar-ring: 217 91% 60%;
-  --popover: 0 0% 94%;
-  --popover-foreground: 0 0% 9%;
-  --popover-border: 0 0% 89%;
-  --primary: 217 91% 60%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 88%;
-  --secondary-foreground: 0 0% 9%;
-  --muted: 220 4% 90%;
-  --muted-foreground: 0 0% 45%;
-  --accent: 220 5% 92%;
-  --accent-foreground: 0 0% 9%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 70%;
-  --ring: 217 91% 60%;
-  --chart-1: 217 91% 45%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 42%;
-  --chart-4: 43 74% 49%;
-  --chart-5: 27 87% 55%;
-  /* Fantasy HoF type stack (archive visual direction: Oswald / Archivo Black + serif accents) */
+
+  /* —— Layer 1: brand —— */
+  --hof-ink: 0 0% 8%;
+  --hof-paper: 40 20% 97%;
+  --hof-surface: 40 16% 94%;
+  --hof-border: 40 10% 84%;
+  --hof-muted: 30 6% 42%;
+  --hof-accent: 43 68% 47%;
+  --hof-accent-foreground: 0 0% 8%;
+
+  /* —— Layer 1: default League (WYML) —— */
+  --league-bg: 0 0% 6%;
+  --league-fg: 0 0% 96%;
+  --league-muted: 0 0% 55%;
+  --league-surface: 0 0% 12%;
+  --league-border: 0 0% 22%;
+  --league-accent: 43 68% 47%;
+  --league-accent-foreground: 0 0% 8%;
+
+  /* —— Layer 2: shadcn semantics (derived from brand) —— */
+  --background: var(--hof-paper);
+  --foreground: var(--hof-ink);
+  --border: var(--hof-border);
+  --card: var(--hof-surface);
+  --card-foreground: var(--hof-ink);
+  --card-border: var(--hof-border);
+  --sidebar: 40 14% 92%;
+  --sidebar-foreground: var(--hof-ink);
+  --sidebar-border: var(--hof-border);
+  --sidebar-primary: var(--hof-ink);
+  --sidebar-primary-foreground: var(--hof-paper);
+  --sidebar-accent: 40 12% 88%;
+  --sidebar-accent-foreground: var(--hof-ink);
+  --sidebar-ring: var(--hof-accent);
+  --popover: var(--hof-surface);
+  --popover-foreground: var(--hof-ink);
+  --popover-border: var(--hof-border);
+  /* Primary CTA = ink fill (matches product home) */
+  --primary: var(--hof-ink);
+  --primary-foreground: var(--hof-paper);
+  --secondary: 40 12% 90%;
+  --secondary-foreground: var(--hof-ink);
+  --muted: 40 12% 92%;
+  --muted-foreground: var(--hof-muted);
+  --accent: 40 14% 91%;
+  --accent-foreground: var(--hof-ink);
+  /* Brand gold — links, focus, selected emphasis (not the filled CTA) */
+  --brand: var(--hof-accent);
+  --brand-foreground: var(--hof-accent-foreground);
+  --destructive: 0 72% 48%;
+  --destructive-foreground: 40 20% 98%;
+  --input: 40 8% 72%;
+  --ring: var(--hof-accent);
+  --chart-1: var(--hof-accent);
+  --chart-2: 0 0% 35%;
+  --chart-3: 40 20% 55%;
+  --chart-4: 43 74% 40%;
+  --chart-5: 0 0% 20%;
+
+  /* Type */
   --font-sans: 'DM Sans', sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', Menlo, monospace;
   --font-display: 'Oswald', sans-serif;
   --font-display-heavy: 'Archivo Black', 'Oswald', sans-serif;
 
-  /* Product (Fantasy HoF) archive accents — used by marketing / archive chrome */
-  --hof-ink: 0 0% 8%;
-  --hof-paper: 40 20% 97%;
-  --hof-accent: 43 68% 47%;
-
-  /* Default League palette = WYML (black / gray / white + gold). Override via [data-league-palette]. */
-  --league-bg: 0 0% 6%;
-  --league-fg: 0 0% 96%;
-  --league-muted: 0 0% 45%;
-  --league-surface: 0 0% 12%;
-  --league-border: 0 0% 22%;
-  --league-accent: 43 68% 47%;
-  --league-accent-foreground: 0 0% 8%;
-
-  --radius: 0.5rem;
+  --radius: 0.25rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
   --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
   --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 1px 2px -1px hsl(0 0% 0% / 0);
@@ -76,43 +99,31 @@
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
-  /* Fallback for older browsers */
+  /* Opaque control borders (elevate / plate) */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
   --sidebar-primary-border: hsl(
     from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --sidebar-accent-border: hsl(var(--sidebar-accent));
   --sidebar-accent-border: hsl(
     from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --primary-border: hsl(var(--primary));
   --primary-border: hsl(
     from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --secondary-border: hsl(var(--secondary));
   --secondary-border: hsl(
     from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --muted-border: hsl(var(--muted));
   --muted-border: hsl(
     from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --accent-border: hsl(var(--accent));
   --accent-border: hsl(
     from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
   --destructive-border: hsl(
     from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
@@ -130,46 +141,94 @@
   --league-accent-foreground: 0 0% 8%;
 }
 
+/* Layer 3 — bridge shadcn semantics into the active League palette */
+[data-league-palette] {
+  --background: var(--league-bg);
+  --foreground: var(--league-fg);
+  --card: var(--league-surface);
+  --card-foreground: var(--league-fg);
+  --card-border: var(--league-border);
+  --popover: var(--league-surface);
+  --popover-foreground: var(--league-fg);
+  --popover-border: var(--league-border);
+  --primary: var(--league-accent);
+  --primary-foreground: var(--league-accent-foreground);
+  --secondary: var(--league-surface);
+  --secondary-foreground: var(--league-fg);
+  --muted: var(--league-surface);
+  --muted-foreground: var(--league-muted);
+  --accent: var(--league-surface);
+  --accent-foreground: var(--league-fg);
+  --brand: var(--league-accent);
+  --brand-foreground: var(--league-accent-foreground);
+  --border: var(--league-border);
+  --input: var(--league-border);
+  --ring: var(--league-accent);
+  --sidebar: var(--league-surface);
+  --sidebar-foreground: var(--league-fg);
+  --sidebar-border: var(--league-border);
+  --sidebar-primary: var(--league-accent);
+  --sidebar-primary-foreground: var(--league-accent-foreground);
+  --sidebar-accent: var(--league-bg);
+  --sidebar-accent-foreground: var(--league-fg);
+  --sidebar-ring: var(--league-accent);
+  --chart-1: var(--league-accent);
+  --radius: 0;
+}
+
 .dark {
   --button-outline: rgba(255, 255, 255, 0.1);
   --badge-outline: rgba(255, 255, 255, 0.05);
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255, 255, 255, 0.04);
   --elevate-2: rgba(255, 255, 255, 0.09);
-  --background: 0 0% 7%;
-  --foreground: 0 0% 98%;
-  --border: 0 0% 18%;
-  --card: 0 0% 9%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 0 0% 12%;
-  --sidebar: 0 0% 11%;
-  --sidebar-foreground: 0 0% 98%;
-  --sidebar-border: 0 0% 15%;
-  --sidebar-primary: 217 91% 60%;
-  --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 0 0% 16%;
-  --sidebar-accent-foreground: 0 0% 98%;
-  --sidebar-ring: 217 91% 60%;
-  --popover: 0 0% 14%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 0 0% 18%;
-  --primary: 217 91% 60%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 20%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 220 4% 18%;
-  --muted-foreground: 0 0% 65%;
-  --accent: 220 5% 17%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 84% 60%;
+
+  /* Dark product shares the chronicle ink field; gold remains brand */
+  --hof-ink: 0 0% 96%;
+  --hof-paper: 0 0% 7%;
+  --hof-surface: 0 0% 11%;
+  --hof-border: 0 0% 18%;
+  --hof-muted: 0 0% 62%;
+  --hof-accent: 43 68% 52%;
+  --hof-accent-foreground: 0 0% 8%;
+
+  --background: var(--hof-paper);
+  --foreground: var(--hof-ink);
+  --border: var(--hof-border);
+  --card: var(--hof-surface);
+  --card-foreground: var(--hof-ink);
+  --card-border: var(--hof-border);
+  --sidebar: 0 0% 9%;
+  --sidebar-foreground: var(--hof-ink);
+  --sidebar-border: var(--hof-border);
+  --sidebar-primary: var(--hof-accent);
+  --sidebar-primary-foreground: var(--hof-accent-foreground);
+  --sidebar-accent: 0 0% 14%;
+  --sidebar-accent-foreground: var(--hof-ink);
+  --sidebar-ring: var(--hof-accent);
+  --popover: var(--hof-surface);
+  --popover-foreground: var(--hof-ink);
+  --popover-border: var(--hof-border);
+  --primary: var(--hof-accent);
+  --primary-foreground: var(--hof-accent-foreground);
+  --secondary: 0 0% 16%;
+  --secondary-foreground: var(--hof-ink);
+  --muted: 0 0% 14%;
+  --muted-foreground: var(--hof-muted);
+  --accent: 0 0% 14%;
+  --accent-foreground: var(--hof-ink);
+  --brand: var(--hof-accent);
+  --brand-foreground: var(--hof-accent-foreground);
+  --destructive: 0 72% 55%;
   --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 35%;
-  --ring: 217 91% 60%;
-  --chart-1: 217 91% 70%;
-  --chart-2: 173 58% 65%;
-  --chart-3: 197 37% 68%;
+  --input: 0 0% 28%;
+  --ring: var(--hof-accent);
+  --chart-1: var(--hof-accent);
+  --chart-2: 0 0% 70%;
+  --chart-3: 40 20% 65%;
   --chart-4: 43 74% 65%;
-  --chart-5: 27 87% 70%;
+  --chart-5: 0 0% 45%;
+
   --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
   --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
   --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 1px 2px -1px hsl(0 0% 0% / 0);
@@ -179,43 +238,30 @@
   --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 8px 10px -1px hsl(0 0% 0% / 0);
   --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0);
 
-  /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
   --sidebar-primary-border: hsl(
     from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --sidebar-accent-border: hsl(var(--sidebar-accent));
   --sidebar-accent-border: hsl(
     from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --primary-border: hsl(var(--primary));
   --primary-border: hsl(
     from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --secondary-border: hsl(var(--secondary));
   --secondary-border: hsl(
     from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --muted-border: hsl(var(--muted));
   --muted-border: hsl(
     from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --accent-border: hsl(var(--accent));
   --accent-border: hsl(
     from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
   );
-
-  /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
   --destructive-border: hsl(
     from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
@@ -229,6 +275,11 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  ::selection {
+    background-color: hsl(var(--brand) / 0.28);
+    color: hsl(var(--foreground));
   }
 }
 

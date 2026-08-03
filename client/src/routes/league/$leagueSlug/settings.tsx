@@ -174,7 +174,7 @@ function LeagueSettingsPage() {
                 .finally(() => setBusy(false));
             }}
           >
-            <T>Load Invite Link</T>
+            <T>Show Invite Link</T>
           </Button>
         )}
       </section>
@@ -188,15 +188,14 @@ function LeagueSettingsPage() {
       ) : null}
 
       <p className="mt-10 font-serif text-sm italic text-league-muted">
+        <T>If both Owners are Claimed, clear a Claim before merging.</T>{' '}
         <Link
           to="/league/$leagueSlug/owners"
           params={{ leagueSlug }}
           className="text-league-accent underline-offset-2 hover:underline"
         >
-          <T>Owners wall</T>
+          <T>Go to Owners</T>
         </Link>
-        {' — '}
-        <T>remove a Claim there if both merge candidates are Claimed.</T>
       </p>
     </div>
   );

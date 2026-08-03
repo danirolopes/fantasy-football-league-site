@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
-import { T } from 'gt-react';
+import { T, t } from 'gt-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { api } from '../../../../convex/_generated/api';
@@ -103,7 +103,7 @@ export function MatchupCommentThread({
               onChange={(event) => setBody(event.target.value)}
               rows={3}
               className="w-full border border-league-border bg-league-bg px-3 py-2 font-serif text-base text-league-fg"
-              placeholder="Add a comment…"
+              placeholder={t('Add a comment…')}
               data-testid="comment-input"
             />
           </label>

@@ -56,11 +56,13 @@ Run `pnpm dlx shadcn@latest docs <component>` before implementing unfamiliar com
 
 This template extends stock shadcn with:
 
+- **Fantasy HoF theme** in [client/src/index.css](../client/src/index.css): brand (`--hof-*`) and League (`--league-*`) sources feed shadcn semantic roles (`--background`, `--primary`, `--brand`, …). Product UI should prefer semantic utilities (`bg-background`, `text-primary`, `text-brand`). Archive chrome may use `league-*`; under `[data-league-palette]`, semantics already match the League.
+- **`text-brand` / `bg-brand`** — gold emphasis (links, labels, focus companions). Filled CTAs use `primary` (ink in light product, gold in League / dark).
 - **`hover-elevate` / `active-elevate-2`** on interactive elements (see [client/src/index.css](../client/src/index.css)).
-- **Semantic `-border` tokens** (`primary-border`, `card-border`, etc.) used by [button.tsx](../client/src/components/ui/button.tsx) and cards.
+- **Semantic `-border` tokens** (`primary-border`, `card-border`, etc.) used by cards and the elevate system.
 - **Dark mode** via `.dark` class ([ThemeProvider](../client/src/components/theme-provider.tsx)).
 
-Do not remove these when updating components from upstream.
+Do not remove these when updating components from upstream. Do not reintroduce a plate-default blue `--primary`.
 
 ## Toast (sonner)
 

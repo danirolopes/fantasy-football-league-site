@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
-import { T } from 'gt-react';
+import { T, t } from 'gt-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { api } from '../../../../convex/_generated/api';
@@ -95,7 +95,7 @@ export function WeekCommentThread({
                   onChange={(event) => setBody(event.target.value)}
                   rows={2}
                   className="w-full border border-league-border bg-league-bg px-2 py-1 font-serif text-sm"
-                  placeholder="Add a comment…"
+                  placeholder={t('Add a comment…')}
                 />
               </label>
               <Button

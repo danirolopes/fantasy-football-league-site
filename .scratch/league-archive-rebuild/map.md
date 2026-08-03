@@ -54,11 +54,13 @@ A polished, multi-league fantasy archive site (convexplate-based) where Platform
 - [Ship League Admin Owner-merge UI](issues/26-task-owner-merge-ui.md) — Settings Merge Owners; `owners.mergeOwners` moves Teams/refs/Claim; block both-Claimed; optional rename; no undo
 - [Ship draft browse pages](issues/27-task-draft-browse.md) — `/seasons/:year/draft` + `listSeasonDraftPicks`; Season/Matchup links; empty state; no analytics
 - [Fill PT-BR translations via gt translate (+ CI)](issues/28-task-gt-translate-ci.md) — in-repo `_gt/pt-BR.json` (186 keys); `pnpm translate` + CI empty-stub check; no GT secrets in vite build
+- [Interface, UX flow, and writing polish pass](issues/29-task-interface-ux-writing-pass.md) — auth/gated blanks fixed; Champions + CTA copy; Empty slot; switcher a11y; empty-state next actions; PT-BR → 192 keys
 
 ## Not yet specified
 
 <!-- Destination bar met; remaining fog is post-destination follow-up -->
 - Production env/secrets layout beyond plate defaults (incl. optional `VITE_GT_*`)
+- Toast i18n; Provider filter label i18n; archive vs shadcn radius consistency; horizontal nav/year-tab scroll hints
 
 ## Out of scope
 

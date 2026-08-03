@@ -36,11 +36,17 @@ export function ReactionBar({
           key={entry.emoji}
           type="button"
           disabled={!data.canReact}
+          aria-pressed={entry.reactedByMe}
+          aria-label={
+            entry.reactedByMe
+              ? `${entry.emoji}, ${entry.count}. Remove reaction`
+              : `${entry.emoji}, ${entry.count}. Add reaction`
+          }
           title={data.canReact ? undefined : 'Members can react'}
           className={
             entry.reactedByMe
-              ? 'inline-flex items-center gap-1 border border-league-accent bg-league-accent/15 px-2 py-1 font-display text-sm'
-              : 'inline-flex items-center gap-1 border border-league-border px-2 py-1 font-display text-sm hover:border-league-accent disabled:opacity-40'
+              ? 'inline-flex min-h-10 min-w-10 items-center gap-1 border border-league-accent bg-league-accent/15 px-2 py-1 font-display text-sm'
+              : 'inline-flex min-h-10 min-w-10 items-center gap-1 border border-league-border px-2 py-1 font-display text-sm transition-colors hover:border-league-accent disabled:opacity-40'
           }
           onClick={() => {
             void toggle({ leagueId, momentKey, emoji: entry.emoji }).catch((error: unknown) => {
@@ -49,9 +55,8 @@ export function ReactionBar({
           }}
         >
           <span aria-hidden>{entry.emoji}</span>
-          <span className="text-league-muted">{entry.count}</span>
-          <span className="sr-only">
-            <T>React</T>
+          <span className="text-league-muted" aria-hidden>
+            {entry.count}
           </span>
         </button>
       ))}

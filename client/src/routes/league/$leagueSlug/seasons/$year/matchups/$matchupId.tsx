@@ -31,8 +31,17 @@ function MatchupDetailPage() {
 
   if (data === null || data.access === 'gated') {
     return (
-      <div className="px-6 py-20">
-        <T>Matchup not found</T>
+      <div className="flex flex-col items-start gap-4 px-6 py-20">
+        <p className="font-serif italic text-league-muted">
+          <T>Matchup not found</T>
+        </p>
+        <Link
+          to="/league/$leagueSlug/seasons/$year"
+          params={{ leagueSlug, year: String(year) }}
+          className="font-display text-xs tracking-[0.2em] text-league-accent uppercase"
+        >
+          <T>Back to Season</T>
+        </Link>
       </div>
     );
   }

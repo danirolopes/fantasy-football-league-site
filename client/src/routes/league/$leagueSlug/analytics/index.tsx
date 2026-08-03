@@ -2,7 +2,7 @@ import { Link, createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
 import { T, t } from 'gt-react';
 import type { ReactNode } from 'react';
-import { AnalyticsLoading } from '@/components/archive/analytics-board';
+import { AnalyticsLoading, ArchiveUnavailable } from '@/components/archive/analytics-board';
 import { api } from '../../../../../../convex/_generated/api';
 
 export const Route = createFileRoute('/league/$leagueSlug/analytics/')({
@@ -61,7 +61,7 @@ function AnalyticsHubPage() {
     return <AnalyticsLoading />;
   }
   if (meta === null || meta.access === 'gated') {
-    return null;
+    return <ArchiveUnavailable />;
   }
 
   return (
@@ -109,7 +109,7 @@ function Category({
               params={{ leagueSlug }}
               className="group block border-b border-league-border pb-6"
             >
-              <p className="font-display text-3xl text-league-accent transition group-hover:text-league-fg">
+              <p className="font-display text-3xl text-league-accent transition-colors group-hover:text-league-fg">
                 {link.title}
               </p>
               <p className="mt-1 font-serif text-lg italic text-league-muted">{link.blurb}</p>

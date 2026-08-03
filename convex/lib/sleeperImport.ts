@@ -255,7 +255,7 @@ export function resolveSleeperPlayerDisplay(
   return { playerName, playerPosition };
 }
 
-/** Sleeper empty starter sentinel — archive displays as `--none--`. */
+/** Sleeper empty starter sentinel — UI renders as “Empty slot”. */
 export const SLEEPER_EMPTY_STARTER_ID = '0';
 export const EMPTY_LINEUP_PLAYER_NAME = '--none--';
 

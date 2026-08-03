@@ -48,7 +48,7 @@ function InviteRedeemPage() {
 
   if (preview === undefined || isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-hof-paper text-hof-ink">
+      <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
         <T>Loading invite…</T>
       </div>
     );
@@ -56,14 +56,14 @@ function InviteRedeemPage() {
 
   if (preview === null) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-hof-paper px-6 text-hof-ink">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-6 text-foreground">
         <h1 className="font-display text-3xl uppercase">
           <T>Invite Link invalid</T>
         </h1>
         <p className="font-serif italic text-muted-foreground">
           <T>Ask a League Admin for a fresh Invite Link.</T>
         </p>
-        <Link to="/" className="font-display text-sm tracking-widest uppercase text-hof-accent">
+        <Link to="/" className="font-display text-sm tracking-widest text-brand uppercase">
           <T>Home</T>
         </Link>
       </div>
@@ -72,14 +72,14 @@ function InviteRedeemPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-hof-paper px-6 text-hof-ink">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-6 text-foreground">
         <div className="max-w-md text-center">
-          <p className="font-display text-xs tracking-[0.3em] text-hof-accent uppercase">
+          <p className="font-display text-xs tracking-[0.3em] text-brand uppercase">
             <T>Invite Link</T>
           </p>
           <h1 className="mt-3 font-display-heavy text-4xl uppercase">{preview.leagueName}</h1>
           <p className="mt-4 font-serif text-lg italic text-muted-foreground">
-            <T>Sign in with Google to join this League.</T>
+            <T>Continue with Google to join this League.</T>
           </p>
         </div>
         <Button asChild>
@@ -92,7 +92,7 @@ function InviteRedeemPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-hof-paper text-hof-ink">
+    <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
       {redeeming ? <T>Joining League…</T> : <T>Almost there…</T>}
     </div>
   );

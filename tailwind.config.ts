@@ -10,9 +10,9 @@ export default {
   theme: {
     extend: {
       borderRadius: {
-        lg: '.5625rem' /* 9px */,
-        md: '.375rem' /* 6px */,
-        sm: '.1875rem' /* 3px */,
+        lg: 'var(--radius)',
+        md: 'max(0px, calc(var(--radius) - 2px))',
+        sm: 'max(0px, calc(var(--radius) - 4px))',
       },
       colors: {
         // Flat / base colors (regular buttons)
@@ -50,6 +50,11 @@ export default {
           foreground: 'hsl(var(--accent-foreground) / <alpha-value>)',
           border: 'var(--accent-border)',
         },
+        /* Gold emphasis — links, labels, focus companions (not the filled CTA) */
+        brand: {
+          DEFAULT: 'hsl(var(--brand) / <alpha-value>)',
+          foreground: 'hsl(var(--brand-foreground) / <alpha-value>)',
+        },
         destructive: {
           DEFAULT: 'hsl(var(--destructive) / <alpha-value>)',
           foreground: 'hsl(var(--destructive-foreground) / <alpha-value>)',
@@ -85,11 +90,17 @@ export default {
           busy: 'rgb(239 68 68)',
           offline: 'rgb(156 163 175)',
         },
+        /* Brand sources — prefer semantic (background/primary/brand) in product UI */
         hof: {
           ink: 'hsl(var(--hof-ink) / <alpha-value>)',
           paper: 'hsl(var(--hof-paper) / <alpha-value>)',
+          surface: 'hsl(var(--hof-surface) / <alpha-value>)',
+          border: 'hsl(var(--hof-border) / <alpha-value>)',
+          muted: 'hsl(var(--hof-muted) / <alpha-value>)',
           accent: 'hsl(var(--hof-accent) / <alpha-value>)',
+          'accent-foreground': 'hsl(var(--hof-accent-foreground) / <alpha-value>)',
         },
+        /* League sources — prefer inside archive chrome; semantics remap under data-league-palette */
         league: {
           bg: 'hsl(var(--league-bg) / <alpha-value>)',
           fg: 'hsl(var(--league-fg) / <alpha-value>)',

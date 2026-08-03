@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
 import { T } from 'gt-react';
+import { ArchiveUnavailable } from '@/components/archive/analytics-board';
 import { SeasonChapterView } from '@/components/archive/season-chapter';
 import { api } from '../../../../../../../convex/_generated/api';
 
@@ -35,16 +36,13 @@ function SeasonYearPage() {
     );
   }
 
-  if (standings === null || standings.access === 'gated') {
-    return (
-      <div className="px-6 py-20">
-        <T>Season not found</T>
-      </div>
-    );
-  }
-
-  if (years === null || years.access === 'gated') {
-    return null;
+  if (
+    standings === null ||
+    standings.access === 'gated' ||
+    years === null ||
+    years.access === 'gated'
+  ) {
+    return <ArchiveUnavailable />;
   }
 
   return (

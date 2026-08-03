@@ -1,4 +1,6 @@
-import { T } from 'gt-react';
+import { T, t } from 'gt-react';
+
+const emptySlotLabel = t('Empty slot');
 
 type LineupSlot = {
   slot: string;
@@ -12,16 +14,13 @@ function formatPoints(points: number): string {
   return Number.isInteger(points) ? String(points) : points.toFixed(2);
 }
 
-/** Sleeper empty starter id "0" (and stored `--none--`) → display sentinel. */
-function formatPlayerName(playerName: string): string {
-  if (playerName === '0' || playerName === '' || playerName === '--none--') {
-    return '--none--';
-  }
-  return playerName;
+/** Sleeper empty starter id "0" (and stored `--none--`) → empty UI slot. */
+function isEmptyLineupSlot(playerName: string): boolean {
+  return playerName === '0' || playerName === '' || playerName === '--none--';
 }
 
-function isEmptyLineupSlot(playerName: string): boolean {
-  return formatPlayerName(playerName) === '--none--';
+function formatPlayerName(playerName: string): string {
+  return isEmptyLineupSlot(playerName) ? '' : playerName;
 }
 
 function LineupColumn({
@@ -55,11 +54,11 @@ function LineupColumn({
           </h3>
           <ul className="space-y-2">
             {starters.map((slot) => {
-              const playerName = formatPlayerName(slot.playerName);
               const empty = isEmptyLineupSlot(slot.playerName);
+              const playerName = formatPlayerName(slot.playerName);
               return (
                 <li
-                  key={`${slot.slot}-${playerName}-${slot.points}`}
+                  key={`${slot.slot}-${empty ? 'empty' : playerName}-${slot.points}`}
                   className="flex items-baseline justify-between gap-3 border-b border-league-border/50 py-1.5"
                 >
                   <div className="min-w-0">
@@ -73,7 +72,7 @@ function LineupColumn({
                           : 'font-display text-sm'
                       }
                     >
-                      {playerName}
+                      {empty ? emptySlotLabel : playerName}
                     </span>
                     {!empty && slot.playerPosition ? (
                       <span className="ml-2 text-xs text-league-muted">{slot.playerPosition}</span>
@@ -91,25 +90,39 @@ function LineupColumn({
                 <T>Bench</T>
               </h3>
               <ul className="space-y-2 opacity-80">
-                {bench.map((slot) => (
-                  <li
-                    key={`${slot.slot}-${slot.playerName}-${slot.points}`}
-                    className="flex items-baseline justify-between gap-3 border-b border-league-border/40 py-1.5"
-                  >
-                    <div className="min-w-0">
-                      <span className="mr-2 font-display text-[10px] tracking-wider text-league-muted uppercase">
-                        {slot.slot}
-                      </span>
-                      <span className="font-display text-sm">{slot.playerName}</span>
-                      {slot.playerPosition ? (
-                        <span className="ml-2 text-xs text-league-muted">
-                          {slot.playerPosition}
+                {bench.map((slot) => {
+                  const empty = isEmptyLineupSlot(slot.playerName);
+                  const playerName = formatPlayerName(slot.playerName);
+                  return (
+                    <li
+                      key={`${slot.slot}-${empty ? 'empty' : playerName}-${slot.points}`}
+                      className="flex items-baseline justify-between gap-3 border-b border-league-border/40 py-1.5"
+                    >
+                      <div className="min-w-0">
+                        <span className="mr-2 font-display text-[10px] tracking-wider text-league-muted uppercase">
+                          {slot.slot}
                         </span>
-                      ) : null}
-                    </div>
-                    <span className="shrink-0 font-mono text-sm">{formatPoints(slot.points)}</span>
-                  </li>
-                ))}
+                        <span
+                          className={
+                            empty
+                              ? 'font-serif italic text-sm text-league-muted'
+                              : 'font-display text-sm'
+                          }
+                        >
+                          {empty ? emptySlotLabel : playerName}
+                        </span>
+                        {!empty && slot.playerPosition ? (
+                          <span className="ml-2 text-xs text-league-muted">
+                            {slot.playerPosition}
+                          </span>
+                        ) : null}
+                      </div>
+                      <span className="shrink-0 font-mono text-sm">
+                        {formatPoints(slot.points)}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </>
           ) : null}

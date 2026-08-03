@@ -68,8 +68,8 @@ export function ClaimModal({
           </DialogTitle>
           <DialogDescription className="font-serif text-base italic text-league-muted">
             <T>
-              Mark which Owner is yours for highlights. You can skip and claim later from the Owners
-              wall.
+              Choose your Owner for career highlights. Skip anytime — you can claim later from
+              Owners.
             </T>
           </DialogDescription>
         </DialogHeader>

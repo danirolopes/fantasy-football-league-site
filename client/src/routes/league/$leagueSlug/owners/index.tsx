@@ -52,7 +52,7 @@ function OwnersIndexPage() {
         <T>Owners</T>
       </h1>
       <p className="mt-3 font-serif text-xl italic text-league-muted">
-        <T>Claim an Owner for “mine” highlights — optional for comments.</T>
+        <T>Claim an Owner to highlight your career. Optional — you can comment either way.</T>
       </p>
       {isAdmin ? (
         <p className="mt-2 font-serif text-sm italic text-league-muted">
@@ -79,9 +79,18 @@ function OwnersIndexPage() {
         </Button>
       ) : null}
       {data.owners.length === 0 ? (
-        <p className="mt-12 font-serif italic text-league-muted">
-          <T>No Owners yet.</T>
-        </p>
+        <div className="mt-12 space-y-3">
+          <p className="font-serif italic text-league-muted">
+            <T>No Owners yet.</T>
+          </p>
+          <Link
+            to="/league/$leagueSlug"
+            params={{ leagueSlug }}
+            className="inline-block font-display text-xs tracking-[0.2em] text-league-accent uppercase"
+          >
+            <T>Back to League home</T>
+          </Link>
+        </div>
       ) : (
         <ul className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {data.owners.map((owner) => {
