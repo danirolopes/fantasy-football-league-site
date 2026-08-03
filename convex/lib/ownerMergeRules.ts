@@ -1,11 +1,11 @@
 /**
  * Pure Owner-merge Claim collision rules (ticket 07 / CONTEXT).
- * Merge when both Owners are Claimed is blocked until Admin removes one Claim.
+ * Merge when more than one Owner in the set is Claimed is blocked until Admin removes Claims.
  */
 
 export type OwnerMergeClaimCheck =
-  | { ok: true; moveClaimFromLoser: boolean }
-  | { ok: false; reason: 'both_claimed' | 'same_owner' };
+  | { ok: true; moveClaimFromLoserIds: string[] }
+  | { ok: false; reason: 'both_claimed' | 'same_owner' | 'no_losers' };
 
 export function canMergeOwners(args: {
   survivorId: string;
@@ -13,14 +13,34 @@ export function canMergeOwners(args: {
   survivorClaimed: boolean;
   loserClaimed: boolean;
 }): OwnerMergeClaimCheck {
-  if (args.survivorId === args.loserId) {
-    return { ok: false, reason: 'same_owner' };
+  return canMergeOwnerGroup({
+    survivorId: args.survivorId,
+    loserIds: [args.loserId],
+    claimedOwnerIds: [
+      ...(args.survivorClaimed ? [args.survivorId] : []),
+      ...(args.loserClaimed ? [args.loserId] : []),
+    ],
+  });
+}
+
+/** Multi-loser merge: at most one Claim among survivor + losers. */
+export function canMergeOwnerGroup(args: {
+  survivorId: string;
+  loserIds: string[];
+  claimedOwnerIds: string[];
+}): OwnerMergeClaimCheck {
+  const uniqueLosers = [...new Set(args.loserIds)].filter((id) => id !== args.survivorId);
+  if (uniqueLosers.length === 0) {
+    return { ok: false, reason: args.loserIds.length === 0 ? 'no_losers' : 'same_owner' };
   }
-  if (args.survivorClaimed && args.loserClaimed) {
+
+  const claimed = new Set(args.claimedOwnerIds.map(String));
+  const setIds = [args.survivorId, ...uniqueLosers];
+  const claimedInSet = setIds.filter((id) => claimed.has(String(id)));
+  if (claimedInSet.length > 1) {
     return { ok: false, reason: 'both_claimed' };
   }
-  return {
-    ok: true,
-    moveClaimFromLoser: args.loserClaimed && !args.survivorClaimed,
-  };
+
+  const moveClaimFromLoserIds = uniqueLosers.filter((id) => claimed.has(String(id)));
+  return { ok: true, moveClaimFromLoserIds };
 }

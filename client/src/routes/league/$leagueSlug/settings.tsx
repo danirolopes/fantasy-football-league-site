@@ -15,7 +15,6 @@ function LeagueSettingsPage() {
   const { leagueSlug } = Route.useParams();
   const league = useQuery(api.leagues.getBySlug, { slug: leagueSlug });
   const claimState = useQuery(api.claims.getClaimPromptState, { slug: leagueSlug });
-  const ownersData = useQuery(api.leagues.listLeagueOwners, { slug: leagueSlug });
   const ensureInvite = useMutation(api.inviteLinks.ensureInviteLink);
   const rotateInvite = useMutation(api.inviteLinks.rotateInviteLink);
   const setVisibility = useMutation(api.leagues.setLeagueVisibility);
@@ -31,7 +30,7 @@ function LeagueSettingsPage() {
     }
   }, [invite?.path]);
 
-  if (league === undefined || claimState === undefined || ownersData === undefined) {
+  if (league === undefined || claimState === undefined) {
     return (
       <div className="px-6 py-20 text-league-muted">
         <T>Loading…</T>
@@ -179,13 +178,7 @@ function LeagueSettingsPage() {
         )}
       </section>
 
-      {ownersData?.access === 'full' ? (
-        <OwnerMergePanel
-          leagueId={league.league._id}
-          owners={ownersData.owners}
-          claimedOwnerIds={claimState?.claimedOwnerIds ?? []}
-        />
-      ) : null}
+      <OwnerMergePanel leagueId={league.league._id} />
 
       <p className="mt-10 font-serif text-sm italic text-league-muted">
         <T>If both Owners are Claimed, clear a Claim before merging.</T>{' '}

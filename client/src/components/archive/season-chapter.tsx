@@ -2,6 +2,9 @@ import { Link } from '@tanstack/react-router';
 import { T } from 'gt-react';
 import { TeamLogo } from '@/components/archive/team-logo';
 import { WeekCommentThread } from '@/components/archive/week-comment-thread';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import type { Id } from '../../../../convex/_generated/dataModel';
 
 type StandingRow = {
@@ -32,6 +35,8 @@ type MatchupWeek = {
     matchupId: string;
     teamAOwnerName: string;
     teamBOwnerName: string;
+    teamAName: string;
+    teamBName: string;
     teamAScore: number;
     teamBScore: number;
   }>;
@@ -166,34 +171,90 @@ export function SeasonChapterView({
           <h2 className="mb-6 font-display text-2xl tracking-wide uppercase">
             <T>Matchups</T>
           </h2>
-          <div className="space-y-8">
+          <Tabs defaultValue={String(matchupWeeks[0]?.week)}>
+            <div className="-mx-1 overflow-x-auto px-1 pb-1">
+              <TabsList className="inline-flex h-auto w-max min-w-full justify-start gap-1 bg-league-surface/60 p-1">
+                {matchupWeeks.map((weekBlock) => (
+                  <TabsTrigger
+                    key={weekBlock.week}
+                    value={String(weekBlock.week)}
+                    className="font-display text-xs tracking-[0.15em] uppercase data-[state=active]:bg-league-surface data-[state=active]:text-league-accent data-[state=active]:shadow-none"
+                  >
+                    <T>Week</T> {weekBlock.week}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
             {matchupWeeks.map((weekBlock) => (
-              <div key={weekBlock.week}>
-                <h3 className="mb-3 font-display text-xs tracking-[0.2em] text-league-muted uppercase">
-                  <T>Week</T> {weekBlock.week}
-                </h3>
-                <ul className="space-y-2">
-                  {weekBlock.matchups.map((m) => (
-                    <li key={m.matchupId}>
-                      <Link
-                        to="/league/$leagueSlug/seasons/$year/matchups/$matchupId"
-                        params={{
-                          leagueSlug,
-                          year: String(year),
-                          matchupId: m.matchupId,
-                        }}
-                        className="flex flex-wrap items-baseline justify-between gap-2 border border-league-border/70 px-3 py-2 hover:border-league-accent"
-                      >
-                        <span className="font-display">
-                          {m.teamAOwnerName} <span className="text-league-muted">vs</span>{' '}
-                          {m.teamBOwnerName}
-                        </span>
-                        <span className="font-mono text-sm text-league-muted">
-                          {m.teamAScore} – {m.teamBScore}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
+              <TabsContent
+                key={weekBlock.week}
+                value={String(weekBlock.week)}
+                className="mt-6 focus-visible:ring-0 focus-visible:ring-offset-0"
+              >
+                <ul className="flex flex-col gap-3">
+                  {weekBlock.matchups.map((m) => {
+                    const aWins = m.teamAScore > m.teamBScore;
+                    const bWins = m.teamBScore > m.teamAScore;
+                    return (
+                      <li key={m.matchupId}>
+                        <Link
+                          to="/league/$leagueSlug/seasons/$year/matchups/$matchupId"
+                          params={{
+                            leagueSlug,
+                            year: String(year),
+                            matchupId: m.matchupId,
+                          }}
+                          className="block rounded-xl transition-[border-color,transform] active:scale-[0.99]"
+                        >
+                          <Card className="border-league-border/70 bg-league-surface/60 shadow-none transition-colors hover:border-league-accent">
+                            <CardContent className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 p-4 sm:gap-4 sm:p-5">
+                              <div className="min-w-0 text-left">
+                                <p
+                                  className={cn(
+                                    'truncate font-display text-base sm:text-lg',
+                                    aWins && 'text-league-accent'
+                                  )}
+                                >
+                                  {m.teamAOwnerName}
+                                </p>
+                                <p className="truncate text-sm text-league-muted">{m.teamAName}</p>
+                                <p
+                                  className={cn(
+                                    'mt-1 font-mono text-xl tabular-nums sm:text-2xl',
+                                    aWins ? 'text-league-fg' : 'text-league-muted'
+                                  )}
+                                >
+                                  {m.teamAScore.toFixed(1)}
+                                </p>
+                              </div>
+                              <span className="font-display text-[10px] tracking-[0.2em] text-league-muted uppercase">
+                                <T>vs</T>
+                              </span>
+                              <div className="min-w-0 text-right">
+                                <p
+                                  className={cn(
+                                    'truncate font-display text-base sm:text-lg',
+                                    bWins && 'text-league-accent'
+                                  )}
+                                >
+                                  {m.teamBOwnerName}
+                                </p>
+                                <p className="truncate text-sm text-league-muted">{m.teamBName}</p>
+                                <p
+                                  className={cn(
+                                    'mt-1 font-mono text-xl tabular-nums sm:text-2xl',
+                                    bWins ? 'text-league-fg' : 'text-league-muted'
+                                  )}
+                                >
+                                  {m.teamBScore.toFixed(1)}
+                                </p>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
                 {leagueId && seasonId ? (
                   <WeekCommentThread
@@ -203,9 +264,9 @@ export function SeasonChapterView({
                     week={weekBlock.week}
                   />
                 ) : null}
-              </div>
+              </TabsContent>
             ))}
-          </div>
+          </Tabs>
         </section>
       ) : null}
 

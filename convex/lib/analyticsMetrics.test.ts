@@ -7,6 +7,7 @@ import {
   computePlacementStandings,
   computeRivalries,
   computeTopScores,
+  isCompletedMatchup,
   matchupOutcome,
   placementPointsForRank,
   rankBestCampaigns,
@@ -104,7 +105,73 @@ describe('placementPointsForRank', () => {
   });
 });
 
+describe('isCompletedMatchup', () => {
+  it('requires finite non-zero scores on both sides', () => {
+    expect(
+      isCompletedMatchup(
+        m({
+          id: 'ok',
+          seasonId: 's2020',
+          week: 1,
+          teamAId: 't1',
+          teamBId: 't2',
+          teamAScore: 100,
+          teamBScore: 90,
+          winnerTeamId: null,
+        })
+      )
+    ).toBe(true);
+    expect(
+      isCompletedMatchup(
+        m({
+          id: 'forfeit',
+          seasonId: 's2020',
+          week: 15,
+          phase: 'playoff',
+          teamAId: 't1',
+          teamBId: 't2',
+          teamAScore: 96.13,
+          teamBScore: 0,
+          winnerTeamId: 't1',
+        })
+      )
+    ).toBe(false);
+    expect(
+      isCompletedMatchup(
+        m({
+          id: 'null',
+          seasonId: 's2020',
+          week: 1,
+          teamAId: 't1',
+          teamBId: 't2',
+          teamAScore: null,
+          teamBScore: 90,
+          winnerTeamId: null,
+        })
+      )
+    ).toBe(false);
+  });
+});
+
 describe('matchupOutcome', () => {
+  it('excludes zero-side Matchups from outcomes', () => {
+    expect(
+      matchupOutcome(
+        m({
+          id: 'forfeit',
+          seasonId: 's2022',
+          week: 15,
+          phase: 'playoff',
+          teamAId: 't4',
+          teamBId: 't5',
+          teamAScore: 101.38,
+          teamBScore: 0,
+          winnerTeamId: 't4',
+        })
+      )
+    ).toBeNull();
+  });
+
   it('prefers winnerTeamId, else score, and detects ties', () => {
     expect(
       matchupOutcome(

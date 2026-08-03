@@ -1,6 +1,7 @@
 /**
  * Pure analytics aggregations for Fantasy HoF record boards (ADR 0006).
- * Matchup universe: completed regular + playoff H2H; incomplete scores excluded.
+ * Matchup universe: completed regular + playoff H2H; incomplete or zero-side
+ * scores excluded (intentional empty-lineup forfeits are not analytics-worthy).
  */
 
 export type AnalyticsProvider = 'nfl_fantasy' | 'sleeper';
@@ -153,12 +154,11 @@ export function winPct(wins: number, losses: number, ties: number): number {
 }
 
 export function isCompletedMatchup(matchup: AnalyticsMatchup): boolean {
-  return (
-    matchup.teamAScore !== null &&
-    matchup.teamBScore !== null &&
-    Number.isFinite(matchup.teamAScore) &&
-    Number.isFinite(matchup.teamBScore)
-  );
+  const a = matchup.teamAScore;
+  const b = matchup.teamBScore;
+  // Zero on either side is treated as incomplete: e.g. WYML consolation teams
+  // forced empty lineups because Sleeper cannot run a 6-team consolation bracket.
+  return a !== null && b !== null && Number.isFinite(a) && Number.isFinite(b) && a !== 0 && b !== 0;
 }
 
 export type MatchupOutcome = 'a' | 'b' | 'tie';

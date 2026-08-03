@@ -63,6 +63,8 @@ function SeasonYearPage() {
                 matchupId: m.matchupId,
                 teamAOwnerName: m.teamAOwnerName,
                 teamBOwnerName: m.teamBOwnerName,
+                teamAName: m.teamAName,
+                teamBName: m.teamBName,
                 teamAScore: m.teamAScore,
                 teamBScore: m.teamBScore,
               })),
