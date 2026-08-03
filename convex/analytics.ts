@@ -213,7 +213,7 @@ export const getPlacementStandings = query({
           placementPoints: v.number(),
           championships: v.number(),
           seconds: v.number(),
-          seasonsScored: v.number(),
+          seasonsPlayed: v.number(),
         })
       ),
     }),

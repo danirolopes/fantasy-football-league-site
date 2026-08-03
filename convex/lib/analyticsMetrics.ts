@@ -61,7 +61,7 @@ export type PlacementStanding = {
   placementPoints: number;
   championships: number;
   seconds: number;
-  seasonsScored: number;
+  seasonsPlayed: number;
 };
 
 export type ScoreRow = {
@@ -397,7 +397,7 @@ export function computePlacementStandings(input: {
   const names = ownerNameMap(input.owners);
   const byOwner = new Map<
     string,
-    { placementPoints: number; championships: number; seconds: number; seasonsScored: number }
+    { placementPoints: number; championships: number; seconds: number; seasonsPlayed: number }
   >();
 
   for (const owner of input.owners) {
@@ -405,21 +405,21 @@ export function computePlacementStandings(input: {
       placementPoints: 0,
       championships: 0,
       seconds: 0,
-      seasonsScored: 0,
+      seasonsPlayed: 0,
     });
   }
 
   for (const team of teams) {
-    if (team.finalRank === null || team.finalRank === undefined) {
-      continue;
-    }
     const bucket = byOwner.get(team.ownerId);
     if (!bucket) {
       continue;
     }
+    bucket.seasonsPlayed += 1;
+    if (team.finalRank === null || team.finalRank === undefined) {
+      continue;
+    }
     const pts = placementPointsForRank(team.finalRank);
     bucket.placementPoints += pts;
-    bucket.seasonsScored += 1;
     if (team.finalRank === 1) {
       bucket.championships += 1;
     } else if (team.finalRank === 2) {
@@ -433,7 +433,7 @@ export function computePlacementStandings(input: {
       displayName: names.get(ownerId) ?? 'Unknown',
       ...row,
     }))
-    .filter((row) => row.seasonsScored > 0)
+    .filter((row) => row.seasonsPlayed > 0)
     .toSorted((a, b) => {
       if (b.placementPoints !== a.placementPoints) {
         return b.placementPoints - a.placementPoints;

@@ -3,6 +3,8 @@
  * One Owner per season slot; League Admin merges later.
  */
 
+import { resolveFinalRanks } from './finalRanks';
+
 export type NflProvider = 'nfl_fantasy';
 
 export type LogoManifestEntry = {
@@ -209,10 +211,21 @@ export function buildSeasonImport(args: {
 
   const regularByTeam = new Map(regularSeason.map((row) => [row.teamId, row]));
   const playoffByTeam = new Map(playoffs.map((row) => [row.teamId, row]));
+  const ownerList = Object.values(owners);
+  const finalRanks = resolveFinalRanks(
+    ownerList.map((owner) => {
+      const regular = regularByTeam.get(owner.id);
+      const playoff = playoffByTeam.get(owner.id);
+      return {
+        teamId: owner.id,
+        playoffRank: playoff ? Number(playoff.rank) : null,
+        regularSeasonRank: regular ? Number(regular.rank) : null,
+      };
+    })
+  );
 
-  const teams: ImportTeamDto[] = Object.values(owners).map((owner) => {
+  const teams: ImportTeamDto[] = ownerList.map((owner) => {
     const regular = regularByTeam.get(owner.id);
-    const playoff = playoffByTeam.get(owner.id);
     const record = regular ? parseRecord(regular.record) : null;
     return {
       externalTeamId: owner.id,
@@ -229,7 +242,7 @@ export function buildSeasonImport(args: {
       regularSeasonTies: record?.ties ?? null,
       pointsFor: regular?.pointsFor ?? null,
       pointsAgainst: regular?.pointsAgainst ?? null,
-      finalRank: playoff ? Number(playoff.rank) : null,
+      finalRank: finalRanks.get(owner.id) ?? null,
     };
   });
 

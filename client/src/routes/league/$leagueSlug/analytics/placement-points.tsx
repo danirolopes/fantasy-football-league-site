@@ -61,7 +61,7 @@ function PlacementPointsPage() {
             </td>
             <td className="py-3 pr-4">{row.championships}</td>
             <td className="py-3 pr-4">{row.seconds}</td>
-            <td className="py-3 pr-4">{row.seasonsScored}</td>
+            <td className="py-3 pr-4">{row.seasonsPlayed}</td>
           </tr>
         ))}
       </AnalyticsTable>

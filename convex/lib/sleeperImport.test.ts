@@ -409,9 +409,10 @@ describe('buildSleeperSeasonImport', () => {
       pointsFor: 1500.1,
       logoPath: 'https://sleepercdn.com/avatars/thumbs/ava1',
     });
-    expect(season.teams.find((t) => t.externalTeamId === '12')?.logoPath).toBe(
-      'https://cdn.example/bob.jpg'
-    );
+    expect(season.teams.find((t) => t.externalTeamId === '12')).toMatchObject({
+      finalRank: 2,
+      logoPath: 'https://cdn.example/bob.jpg',
+    });
     expect(season.matchups).toHaveLength(1);
     expect(season.matchups[0]?.winnerExternalTeamId).toBe('9');
     expect(season.matchups[0]?.slots.find((s) => s.playerId === '1')).toMatchObject({
@@ -430,5 +431,47 @@ describe('buildSleeperSeasonImport', () => {
         playerPosition: 'RB',
       },
     ]);
+  });
+
+  it('fills non-playoff finalRank after bracket places by regular season', () => {
+    const season = buildSleeperSeasonImport({
+      league: {
+        league_id: '1',
+        season: '2023',
+        status: 'complete',
+        previous_league_id: null,
+      },
+      users: [
+        { user_id: 'a', display_name: 'A' },
+        { user_id: 'b', display_name: 'B' },
+        { user_id: 'c', display_name: 'C' },
+      ],
+      rosters: [
+        {
+          roster_id: 1,
+          owner_id: 'a',
+          settings: { wins: 7, losses: 7, ties: 0, fpts: 1000, fpts_decimal: 0 },
+        },
+        {
+          roster_id: 2,
+          owner_id: 'b',
+          settings: { wins: 11, losses: 3, ties: 0, fpts: 1400, fpts_decimal: 0 },
+        },
+        {
+          roster_id: 3,
+          owner_id: 'c',
+          settings: { wins: 9, losses: 5, ties: 0, fpts: 1200, fpts_decimal: 0 },
+        },
+      ],
+      matchupsByWeek: {},
+      winnersBracket: [{ m: 1, r: 1, p: 1, w: 1, l: 3, t1: 1, t2: 3 }],
+      draftPicks: [],
+    });
+
+    expect(season.teams.find((t) => t.externalTeamId === '1')?.finalRank).toBe(1);
+    expect(season.teams.find((t) => t.externalTeamId === '3')?.finalRank).toBe(2);
+    // Regular-season leader (roster 2) missed playoffs → place 3, not 1
+    expect(season.teams.find((t) => t.externalTeamId === '2')?.finalRank).toBe(3);
+    expect(season.teams.find((t) => t.externalTeamId === '2')?.regularSeasonRank).toBe(1);
   });
 });

@@ -4,6 +4,8 @@
  * Logo CDN URLs are materialized into Convex file storage by sleeperSync.
  */
 
+import { resolveFinalRanks } from './finalRanks';
+
 export type SleeperProvider = 'sleeper';
 
 export type SleeperLeagueRaw = {
@@ -423,23 +425,35 @@ export function buildSleeperSeasonImport(args: {
 
   const usersById = new Map(users.map((user) => [user.user_id, user]));
   const regularRanks = computeRegularSeasonRanks(rosters);
-  const finalRanks = finalRanksFromWinnersBracket(winnersBracket);
+  const playoffRanks = finalRanksFromWinnersBracket(winnersBracket);
   const playoffWeekStart = league.settings?.playoff_week_start;
 
-  const teams: ImportTeamDto[] = [];
-  for (const roster of rosters) {
+  const ownedRosters = rosters.flatMap((roster) => {
     if (!roster.owner_id) {
-      continue;
+      return [];
     }
-    const user = usersById.get(roster.owner_id);
-    const displayName = user?.display_name?.trim() || roster.owner_id;
+    return [{ roster, ownerId: roster.owner_id }];
+  });
+  const finalRanks = resolveFinalRanks(
+    ownedRosters.map(({ roster }) => ({
+      teamId: String(roster.roster_id),
+      playoffRank: playoffRanks.get(roster.roster_id) ?? null,
+      regularSeasonRank: regularRanks.get(roster.roster_id) ?? null,
+    }))
+  );
+
+  const teams: ImportTeamDto[] = [];
+  for (const { roster, ownerId } of ownedRosters) {
+    const user = usersById.get(ownerId);
+    const displayName = user?.display_name?.trim() || ownerId;
     const teamName = user?.metadata?.team_name?.trim() || displayName;
     const logo = sleeperAvatarUrl(user?.metadata?.avatar) ?? sleeperAvatarUrl(user?.avatar) ?? null;
+    const externalTeamId = String(roster.roster_id);
 
     teams.push({
-      externalTeamId: String(roster.roster_id),
+      externalTeamId,
       ownerDisplayName: displayName,
-      ownerExternalId: roster.owner_id,
+      ownerExternalId: ownerId,
       name: teamName,
       logoUrl: logo ?? '',
       logoPath: logo,
@@ -454,7 +468,7 @@ export function buildSleeperSeasonImport(args: {
         roster.settings?.fpts_against,
         roster.settings?.fpts_against_decimal
       ),
-      finalRank: finalRanks.get(roster.roster_id) ?? null,
+      finalRank: finalRanks.get(externalTeamId) ?? null,
     });
   }
 

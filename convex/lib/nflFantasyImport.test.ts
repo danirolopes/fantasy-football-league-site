@@ -174,4 +174,46 @@ describe('buildSeasonImport', () => {
       expect.objectContaining({ pickOverall: 1, externalTeamId: '1', playerName: 'Andrew Luck' }),
     ]);
   });
+
+  it('fills missing playoff finalRank from regular season after playoff places', () => {
+    const season = buildSeasonImport({
+      year: 2016,
+      owners: {
+        '1': {
+          id: '1',
+          ownerName: 'A',
+          teamName: 'A',
+          teamLogo: 'https://cdn.example/a.png',
+        },
+        '2': {
+          id: '2',
+          ownerName: 'B',
+          teamName: 'B',
+          teamLogo: 'https://cdn.example/b.png',
+        },
+        '3': {
+          id: '3',
+          ownerName: 'C',
+          teamName: 'C',
+          teamLogo: 'https://cdn.example/c.png',
+        },
+      },
+      regularSeason: [
+        { teamId: '1', rank: '2', record: '9-5-0', pointsFor: 100, pointsAgainst: 90 },
+        { teamId: '2', rank: '1', record: '11-3-0', pointsFor: 120, pointsAgainst: 80 },
+        { teamId: '3', rank: '3', record: '7-7-0', pointsFor: 90, pointsAgainst: 100 },
+      ],
+      playoffs: [
+        { teamId: '1', rank: '1' },
+        { teamId: '3', rank: '2' },
+      ],
+      draft: {},
+      matchups: [],
+      logoManifest: {},
+    });
+
+    expect(season.teams.find((t) => t.externalTeamId === '1')?.finalRank).toBe(1);
+    expect(season.teams.find((t) => t.externalTeamId === '3')?.finalRank).toBe(2);
+    expect(season.teams.find((t) => t.externalTeamId === '2')?.finalRank).toBe(3);
+  });
 });

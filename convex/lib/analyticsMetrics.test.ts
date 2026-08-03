@@ -296,6 +296,28 @@ describe('computePlacementStandings', () => {
     expect(standings[0]?.placementPoints).toBe(43);
     expect(standings.map((s) => s.ownerId).toSorted()).toEqual(['o1', 'o2', 'o3']);
     expect(standings.find((s) => s.ownerId === 'o3')?.placementPoints).toBe(15);
+    expect(standings.find((s) => s.ownerId === 'o1')?.seasonsPlayed).toBe(2);
+  });
+
+  it('counts seasonsPlayed even when finalRank is null', () => {
+    const standings = computePlacementStandings({
+      owners: [{ id: 'o9', displayName: 'Danilo' }],
+      seasons: [{ id: 's1', year: 2024, provider: 'sleeper' }],
+      teams: [
+        {
+          id: 't9',
+          seasonId: 's1',
+          ownerId: 'o9',
+          name: 'Danilo 24',
+          logoPath: null,
+          finalRank: null,
+          pointsFor: 100,
+        },
+      ],
+    });
+    expect(standings).toHaveLength(1);
+    expect(standings[0]?.seasonsPlayed).toBe(1);
+    expect(standings[0]?.placementPoints).toBe(0);
   });
 });
 
