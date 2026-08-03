@@ -1,0 +1,19 @@
+packages:
+  - '.'
+
+# Supply chain hardening (pnpm v11)
+allowBuilds:
+  esbuild: true
+  bufferutil: true
+  '@parcel/watcher': true
+  protobufjs: true
+  cypress: true
+  core-js-pure: false
+  tree-sitter-python: false
+
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - '@talentum-ventures/convex-presence'
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 4320

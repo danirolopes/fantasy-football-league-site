@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display-a: "Oswald", sans-serif;
+  --font-body-a: "DM Sans", sans-serif;
+  --font-display-b: "Space Grotesk", sans-serif;
+  --font-mono-b: "JetBrains Mono", monospace;
+  --font-display-c: "Archivo Black", sans-serif;
+  --font-serif-c: "Instrument Serif", serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}

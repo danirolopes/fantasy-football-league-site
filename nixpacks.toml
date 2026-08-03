@@ -1,0 +1,11 @@
+[variables]
+NIXPACKS_NODE_VERSION = "22.22.2"
+CYPRESS_INSTALL_BINARY = "0"
+
+[phases.install]
+cmds = [
+  "npm install -g corepack@latest",
+  "corepack enable",
+  "corepack prepare pnpm@11.1.1 --activate",
+  "pnpm install --frozen-lockfile",
+]

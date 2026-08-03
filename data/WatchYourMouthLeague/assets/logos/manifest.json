@@ -1,0 +1,266 @@
+{
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/DEF.png": {
+    "file": "assets/logos/DEF.png",
+    "refs": [
+      "2015/1",
+      "2015/2",
+      "2015/3",
+      "2015/5",
+      "2015/6",
+      "2015/7",
+      "2016/1",
+      "2016/5",
+      "2016/9",
+      "2016/10",
+      "2017/1",
+      "2017/5",
+      "2017/6",
+      "2017/9",
+      "2017/10",
+      "2018/9",
+      "2018/10"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/NYG_1.png": {
+    "file": "assets/logos/NYG_1.png",
+    "refs": [
+      "2015/4",
+      "2016/4",
+      "2017/4",
+      "2018/4"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/MISC13.png": {
+    "file": null,
+    "error": "HTTP 404",
+    "refs": [
+      "2015/8",
+      "2016/8"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/NO_1.png": {
+    "file": "assets/logos/NO_1.png",
+    "refs": [
+      "2016/2",
+      "2017/2",
+      "2018/2"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/b1f0a678308fe424f4639fdf6568e26e.jpg?x=40&y=40&sig=a62bcdd04aa99ee2dc7ccc5803e69e95": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2016/3"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/PIT_1.png": {
+    "file": "assets/logos/PIT_1.png",
+    "refs": [
+      "2016/6"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/d153b19aa909e6f05e8852d9aa462b21.jpg?x=40&y=40&sig=479bf6eb2ae6be86f7eba8d291dfe032": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2016/7",
+      "2017/7",
+      "2018/7"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/6fca15421204af9bec3051326b0c1a86.jpg?x=40&y=40&sig=f7bfe89aa6a832eed50e97111e429702": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2017/3",
+      "2018/3"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/93021be58414a958c9d6d96227fdf679.jpg?x=40&y=40&sig=a4f9ebf1f9b590a0f9d346124bf82291": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2017/8",
+      "2018/8"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/9a9f288711edb6bca40c32fb6341b8f0.jpg?x=40&y=40&sig=112140ea1accca551c57f67d1ad873f5": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2018/1",
+      "2020/1",
+      "2021/1"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/GB_1.png": {
+    "file": "assets/logos/GB_1.png",
+    "refs": [
+      "2018/5"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/PHI_1.png": {
+    "file": "assets/logos/PHI_1.png",
+    "refs": [
+      "2018/6"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/TEN_1.png": {
+    "file": "assets/logos/TEN_1.png",
+    "refs": [
+      "2019/1"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/dfb6bb4092104bedc10dd48e177f1a2d.jpg?x=40&y=40&sig=3377b82bd16af9b22366361697ca1647": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2019/2",
+      "2020/2",
+      "2021/2"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/ab6029bee559213c76cb792b7777526f.jpg?x=40&y=40&sig=49cd446146346779fbc0d9003277c13e": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2019/3"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/NYG_4.png": {
+    "file": "assets/logos/NYG_4.png",
+    "refs": [
+      "2019/4",
+      "2020/4"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/JAX_4.png": {
+    "file": "assets/logos/JAX_4.png",
+    "refs": [
+      "2019/5",
+      "2020/5",
+      "2021/5"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/PHI_5.png": {
+    "file": "assets/logos/PHI_5.png",
+    "refs": [
+      "2019/6",
+      "2020/6",
+      "2021/6"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/b3e9d64c216c28c2de7e1e47cc7c85f1.jpg?x=40&y=40&sig=6e7866a88661ce6d8e9afc3967dfa453": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2019/7",
+      "2020/7",
+      "2021/7"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/972f3a704d9b0c02b5ad29a1dc165757.jpg?x=40&y=40&sig=3a225318cc903fe8d3976b46045734c7": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2019/8",
+      "2020/8",
+      "2021/8"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/CHI_1.png": {
+    "file": "assets/logos/CHI_1.png",
+    "refs": [
+      "2019/9",
+      "2020/9"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/NE_5.png": {
+    "file": "assets/logos/NE_5.png",
+    "refs": [
+      "2019/10"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/DEN_1.png": {
+    "file": "assets/logos/DEN_1.png",
+    "refs": [
+      "2019/11"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/PHI_4.png": {
+    "file": "assets/logos/PHI_4.png",
+    "refs": [
+      "2019/12",
+      "2020/12",
+      "2021/12"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/70a97053cf18603e757f58f25c6c262f.jpg?x=40&y=40&sig=30c9e2507002c358ea19ba80eee30e32": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2020/3"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/TB_4.png": {
+    "file": "assets/logos/TB_4.png",
+    "refs": [
+      "2020/10"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/4a2bb8ebc65a13ee2fccb639f32d2e74.jpg?x=40&y=40&sig=fb0bd43baa489331cb2d4f76919f13eb": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2020/11"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/c89dd4dc7eb61b9315c365374a4e4487.jpg?x=40&y=40&sig=c4aa4b45ec13ab940bd0d85b49340dc6": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2021/3"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/0015ba499b21b650d121e110570ded44.jpg?x=40&y=40&sig=34df69ed7487a763c80172c16b9bf831": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2021/4"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/6c2f5d4ac816620ec73d7ca300df352b.jpg?x=40&y=40&sig=3dd3bc34b1a7a38129d63302eab587ff": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2021/9"
+    ]
+  },
+  "https://static.www.nfl.com/league/apps/fantasy/logos/avatar/240x240/LAR_4.png": {
+    "file": "assets/logos/LAR_4.png",
+    "refs": [
+      "2021/10"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/ff9e5a7f972f8b2a549d1e72b9adc6be.jpg?x=40&y=40&sig=11152df2c44d13c8fb3e9613413e037f": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2021/11"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/03d0ea1f90b8adbfbc8a59ed9b452117.jpg?x=40&y=40&sig=f27b2a018761862f1794cbb9ad41cb94": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2021/13"
+    ]
+  },
+  "https://image.fantasy.nfl.com/image/45c79b38e780bec7428467ba46c6581d.jpg?x=40&y=40&sig=a1a9dab34a9f12509f38a0e40ad88f80": {
+    "file": null,
+    "error": "fetch failed",
+    "refs": [
+      "2021/14"
+    ]
+  }
+}

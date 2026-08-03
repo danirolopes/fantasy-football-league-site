@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useConvexAuth, useMutation, useQuery } from 'convex/react';
+import { T } from 'gt-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { api } from '../../../../convex/_generated/api';
+
+export const Route = createFileRoute('/invite/$token')({
+  component: InviteRedeemPage,
+});
+
+function InviteRedeemPage() {
+  const { token } = Route.useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  const preview = useQuery(api.inviteLinks.getInvitePreview, { token });
+  const redeem = useMutation(api.inviteLinks.redeemInviteLink);
+  const [redeeming, setRedeeming] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated || isLoading || preview === undefined || preview === null) {
+      return;
+    }
+    let cancelled = false;
+    setRedeeming(true);
+    void redeem({ token })
+      .then((result) => {
+        if (cancelled) {
+          return;
+        }
+        toast.success(result.alreadyMember ? 'Welcome back' : 'You joined the League');
+        void navigate({
+          to: '/league/$leagueSlug',
+          params: { leagueSlug: result.leagueSlug },
+        });
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          toast.error(error instanceof Error ? error.message : 'Could not redeem Invite Link');
+          setRedeeming(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, isLoading, preview, redeem, token, navigate]);
+
+  if (preview === undefined || isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-hof-paper text-hof-ink">
+        <T>Loading invite…</T>
+      </div>
+    );
+  }
+
+  if (preview === null) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-hof-paper px-6 text-hof-ink">
+        <h1 className="font-display text-3xl uppercase">
+          <T>Invite Link invalid</T>
+        </h1>
+        <p className="font-serif italic text-muted-foreground">
+          <T>Ask a League Admin for a fresh Invite Link.</T>
+        </p>
+        <Link to="/" className="font-display text-sm tracking-widest uppercase text-hof-accent">
+          <T>Home</T>
+        </Link>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-hof-paper px-6 text-hof-ink">
+        <div className="max-w-md text-center">
+          <p className="font-display text-xs tracking-[0.3em] text-hof-accent uppercase">
+            <T>Invite Link</T>
+          </p>
+          <h1 className="mt-3 font-display-heavy text-4xl uppercase">{preview.leagueName}</h1>
+          <p className="mt-4 font-serif text-lg italic text-muted-foreground">
+            <T>Sign in with Google to join this League.</T>
+          </p>
+        </div>
+        <Button asChild>
+          <Link to="/login" search={{ redirect: `/invite/${token}` }} data-testid="invite-signin">
+            <T>Continue with Google</T>
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-hof-paper text-hof-ink">
+      {redeeming ? <T>Joining League…</T> : <T>Almost there…</T>}
+    </div>
+  );
+}

@@ -1,0 +1,9 @@
+{
+  "defaultLocale": "en",
+  "locales": ["pt-BR"],
+  "files": {
+    "gt": {
+      "output": "client/src/_gt/[locale].json"
+    }
+  }
+}
