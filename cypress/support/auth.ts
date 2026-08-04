@@ -1,4 +1,5 @@
 import type { E2eContext } from './e2e-context';
+import { pinEnglishLocale, pinEnglishLocaleOnWindow } from './locale';
 import { type E2ePersona, type LoginMode, resolvePersonaEmail } from './personas';
 
 const AUTH_SURFACE_SELECTOR =
@@ -57,6 +58,8 @@ function visitWithFreshTokens(
   cy.visit(url, {
     ...visitOptions,
     onBeforeLoad(win) {
+      // cy.session restore clears cookies; set before gt-bootstrap runs.
+      pinEnglishLocaleOnWindow(win);
       seedAuthTokensInWindow(win, tokens);
       onBeforeLoad?.(win);
     },
@@ -76,6 +79,7 @@ function assertProgrammaticAuth(validateSelector: string) {
 
 function resetEmulatedGoogleSession() {
   cy.clearCookies();
+  pinEnglishLocale();
 }
 
 function clickEmulatedOAuthUser(email: string, displayName?: string) {
@@ -176,6 +180,8 @@ function visitProgrammatically(
   validatePath: string
 ) {
   establishProgrammaticSession(email, sessionKey, validateSelector, validatePath);
+  // Session restore wipes cookies set in beforeEach.
+  pinEnglishLocale();
 
   mintAuthTokens(email).then((tokens) => {
     visitWithFreshTokens(url, tokens);
@@ -226,6 +232,7 @@ Cypress.Commands.add('signOut', () => {
   // Server signOut can leave the client authenticated; clear tokens then reload login.
   cy.window().then(clearConvexAuthStorage);
   cy.clearCookies();
+  pinEnglishLocale();
   cy.visit('/login');
   cy.get('[data-testid="button-google-signin"]', { timeout: 20000 }).should('be.visible');
 });
