@@ -28,13 +28,15 @@ export const importLineupSlotValidator = v.object({
   status: v.union(v.literal('starter'), v.literal('bench')),
 });
 
+/** Neutral A/B Import Matchup (ADR 0008). Winner may be null (tie / incomplete). */
 export const importMatchupValidator = v.object({
   week: v.number(),
   phase: v.union(v.literal('regular'), v.literal('playoff')),
-  winnerExternalTeamId: v.string(),
-  loserExternalTeamId: v.string(),
-  winnerScore: v.number(),
-  loserScore: v.number(),
+  teamAExternalTeamId: v.string(),
+  teamBExternalTeamId: v.string(),
+  teamAScore: v.number(),
+  teamBScore: v.number(),
+  winnerExternalTeamId: v.union(v.string(), v.null()),
   slots: v.array(importLineupSlotValidator),
 });
 

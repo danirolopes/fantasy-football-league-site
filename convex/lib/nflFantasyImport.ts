@@ -123,10 +123,11 @@ export type ImportLineupSlotDto = {
 export type ImportMatchupDto = {
   week: number;
   phase: 'regular' | 'playoff';
-  winnerExternalTeamId: string;
-  loserExternalTeamId: string;
-  winnerScore: number;
-  loserScore: number;
+  teamAExternalTeamId: string;
+  teamBExternalTeamId: string;
+  teamAScore: number;
+  teamBScore: number;
+  winnerExternalTeamId: string | null;
   slots: ImportLineupSlotDto[];
 };
 
@@ -272,13 +273,15 @@ export function buildSeasonImport(args: {
         });
       }
     }
+    // Scrape is winner/loser-oriented; map to peer A/B (winner → A) at parse (ADR 0008).
     return {
       week: m.week,
       phase: inferMatchupPhase(m.week),
+      teamAExternalTeamId: m.teamWinner.teamId,
+      teamBExternalTeamId: m.teamLoser.teamId,
+      teamAScore: m.teamWinner.points,
+      teamBScore: m.teamLoser.points,
       winnerExternalTeamId: m.teamWinner.teamId,
-      loserExternalTeamId: m.teamLoser.teamId,
-      winnerScore: m.teamWinner.points,
-      loserScore: m.teamLoser.points,
       slots,
     };
   });

@@ -33,6 +33,8 @@ Guides for forked B2B startups using this template. Domain vocabulary in [AGENTS
 | [0004 B2B tenancy and platform admin](./adr/0004-b2b-tenancy-and-platform-admin.md)         | Organizations, onboarding, authz (plate machinery)          |
 | [0005 Yjs collab and org-scoped presence](./adr/0005-yjs-collab-and-org-scoped-presence.md) | RichText collab, presence                                   |
 | [0006 Analytics metric definitions](./adr/0006-analytics-metric-definitions.md)             | Campaign/luck/all-time/placement points/top-10/H2H formulas |
+| [0007 Claim prompt on League entry](./adr/0007-claim-prompt-on-league-entry.md)             | Blocking Claim modal, session Skip, admin-only clear        |
+| [0008 Archive Season import write path](./adr/0008-archive-season-import-write-path.md)     | Import Matchup, Teardown + Writer seams, Provider policies  |
 
 ## Also see
 

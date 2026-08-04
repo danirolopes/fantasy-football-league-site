@@ -20,7 +20,7 @@ type TeamMatchupRow = {
   opponentTeamName: string;
   teamScore: number;
   opponentScore: number;
-  result: 'win' | 'loss' | 'tie';
+  result: 'win' | 'loss' | 'tie' | 'incomplete';
 };
 
 type TeamDraftPick = {
@@ -68,9 +68,9 @@ export function TeamSeasonView({
   provider: 'nfl_fantasy' | 'sleeper';
   isComplete: boolean;
   switchedLeague: boolean;
-  wins: number | null;
-  losses: number | null;
-  ties: number | null;
+  wins: number;
+  losses: number;
+  ties: number;
   winPct: number | null;
   regularSeasonRank: number | null;
   finalRank: number | null;
@@ -85,7 +85,7 @@ export function TeamSeasonView({
   const locale = useLocale();
   const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   const providerLabel = provider === 'nfl_fantasy' ? 'NFL Fantasy' : 'Sleeper';
-  const record = wins !== null && losses !== null ? formatRecord(wins, losses, ties ?? 0) : '—';
+  const record = formatRecord(wins, losses, ties);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12 md:px-10">
@@ -284,7 +284,7 @@ function formatScore(score: number): string {
   return Number.isInteger(score) ? String(score) : score.toFixed(2);
 }
 
-function resultLabel(result: 'win' | 'loss' | 'tie'): ReactNode {
+function resultLabel(result: 'win' | 'loss' | 'tie' | 'incomplete'): ReactNode {
   switch (result) {
     case 'win':
       return <T>Win</T>;
@@ -292,6 +292,8 @@ function resultLabel(result: 'win' | 'loss' | 'tie'): ReactNode {
       return <T>Loss</T>;
     case 'tie':
       return <T>Tie</T>;
+    case 'incomplete':
+      return <T>Incomplete</T>;
     default: {
       const _exhaustive: never = result;
       return _exhaustive;

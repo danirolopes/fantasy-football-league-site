@@ -1,8 +1,17 @@
 /**
  * Pure analytics aggregations for Fantasy HoF record boards (ADR 0006).
- * Matchup universe: completed regular + playoff H2H; incomplete or zero-side
- * scores excluded (intentional empty-lineup forfeits are not analytics-worthy).
+ * Matchup universe: completed regular + playoff H2H — see matchupOutcome.ts.
  */
+
+import {
+  isCompletedMatchup,
+  matchupOutcome,
+  type MatchupOutcomeSide,
+  type MatchupSides,
+} from './matchupOutcome';
+
+export { isCompletedMatchup, matchupOutcome };
+export type { MatchupOutcomeSide as MatchupOutcome, MatchupSides };
 
 export type AnalyticsProvider = 'nfl_fantasy' | 'sleeper';
 
@@ -22,16 +31,11 @@ export type AnalyticsSeason = {
   provider: AnalyticsProvider;
 };
 
-export type AnalyticsMatchup = {
+export type AnalyticsMatchup = MatchupSides & {
   id: string;
   seasonId: string;
   week: number;
   phase: 'regular' | 'playoff';
-  teamAId: string;
-  teamBId: string;
-  teamAScore: number | null;
-  teamBScore: number | null;
-  winnerTeamId: string | null;
 };
 
 export type AnalyticsOwner = {
@@ -192,34 +196,6 @@ export function winPct(wins: number, losses: number, ties: number): number {
   return (wins + 0.5 * ties) / gp;
 }
 
-export function isCompletedMatchup(matchup: AnalyticsMatchup): boolean {
-  const a = matchup.teamAScore;
-  const b = matchup.teamBScore;
-  // Zero on either side is treated as incomplete: e.g. WYML consolation teams
-  // forced empty lineups because Sleeper cannot run a 6-team consolation bracket.
-  return a !== null && b !== null && Number.isFinite(a) && Number.isFinite(b) && a !== 0 && b !== 0;
-}
-
-export type MatchupOutcome = 'a' | 'b' | 'tie';
-
-export function matchupOutcome(matchup: AnalyticsMatchup): MatchupOutcome | null {
-  if (!isCompletedMatchup(matchup)) {
-    return null;
-  }
-  const a = matchup.teamAScore!;
-  const b = matchup.teamBScore!;
-  if (a === b) {
-    return 'tie';
-  }
-  if (matchup.winnerTeamId === matchup.teamAId) {
-    return 'a';
-  }
-  if (matchup.winnerTeamId === matchup.teamBId) {
-    return 'b';
-  }
-  return a > b ? 'a' : 'b';
-}
-
 function emptyLine(): RecordLine {
   return { wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, gamesPlayed: 0 };
 }
@@ -337,7 +313,7 @@ export function campaignLuck(
   return { actualWins, expectedWins, luck: actualWins - expectedWins };
 }
 
-function teamRecordFromMatchups(teamId: string, matchups: AnalyticsMatchup[]): RecordLine {
+export function teamRecordFromMatchups(teamId: string, matchups: AnalyticsMatchup[]): RecordLine {
   const line = emptyLine();
   for (const matchup of matchups) {
     const outcome = matchupOutcome(matchup);

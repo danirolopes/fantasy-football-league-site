@@ -169,6 +169,13 @@ describe('buildSeasonImport', () => {
     expect(lucas?.finalRank).toBe(3);
 
     expect(season.matchups).toHaveLength(1);
+    expect(season.matchups[0]).toMatchObject({
+      teamAExternalTeamId: '2',
+      teamBExternalTeamId: '1',
+      teamAScore: 100,
+      teamBScore: 90,
+      winnerExternalTeamId: '2',
+    });
     expect(season.matchups[0]?.slots).toHaveLength(3);
     expect(season.draftPicks).toEqual([
       expect.objectContaining({ pickOverall: 1, externalTeamId: '1', playerName: 'Andrew Luck' }),

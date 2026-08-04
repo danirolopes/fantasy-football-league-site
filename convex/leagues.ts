@@ -13,9 +13,11 @@ import { generateInviteToken } from './lib/inviteToken';
 import {
   campaignLuck,
   placementPointsForRank,
+  teamRecordFromMatchups,
   winPct,
   type AnalyticsMatchup,
 } from './lib/analyticsMetrics';
+import { teamMatchupResult } from './lib/matchupOutcome';
 import { canBrowseLeagueArchive, optionalAuthUserId } from './lib/leagueArchiveAccess';
 import { requireLeagueAdminOrPlatformAdmin } from './lib/leagueMembership';
 import { findOwnerBySlug, ownerPublicSlug } from './lib/ownerSlugs';
@@ -1019,7 +1021,7 @@ const teamMatchupRowValidator = v.object({
   opponentTeamName: v.string(),
   teamScore: v.number(),
   opponentScore: v.number(),
-  result: v.union(v.literal('win'), v.literal('loss'), v.literal('tie')),
+  result: v.union(v.literal('win'), v.literal('loss'), v.literal('tie'), v.literal('incomplete')),
 });
 
 const teamDraftPickValidator = v.object({
@@ -1055,9 +1057,9 @@ export const getTeamSeasonDossier = query({
         teamId: v.id('teams'),
         name: v.string(),
         logoPath: v.union(v.string(), v.null()),
-        wins: v.union(v.number(), v.null()),
-        losses: v.union(v.number(), v.null()),
-        ties: v.union(v.number(), v.null()),
+        wins: v.number(),
+        losses: v.number(),
+        ties: v.number(),
         winPct: v.union(v.number(), v.null()),
         regularSeasonRank: v.union(v.number(), v.null()),
         finalRank: v.union(v.number(), v.null()),
@@ -1148,12 +1150,11 @@ export const getTeamSeasonDossier = query({
       winnerTeamId: matchup.winnerTeamId ?? null,
     }));
     const { luck, expectedWins } = campaignLuck(team._id, analyticsMatchups);
-
-    const wins = team.regularSeasonWins ?? null;
-    const losses = team.regularSeasonLosses ?? null;
-    const ties = team.regularSeasonTies ?? null;
-    const computedWinPct =
-      wins !== null && losses !== null ? winPct(wins, losses, ties ?? 0) : null;
+    const record = teamRecordFromMatchups(team._id, analyticsMatchups);
+    const wins = record.wins;
+    const losses = record.losses;
+    const ties = record.ties;
+    const computedWinPct = record.gamesPlayed > 0 ? winPct(wins, losses, ties) : null;
     const finalRank = seasonComplete ? (team.finalRank ?? null) : null;
     const placementPoints =
       seasonComplete && finalRank !== null ? placementPointsForRank(finalRank) : null;
@@ -1175,12 +1176,13 @@ export const getTeamSeasonDossier = query({
       }
       const teamScore = isTeamA ? matchup.teamAScore : matchup.teamBScore;
       const opponentScore = isTeamA ? matchup.teamBScore : matchup.teamAScore;
-      const result =
-        teamScore > opponentScore
-          ? ('win' as const)
-          : teamScore < opponentScore
-            ? ('loss' as const)
-            : ('tie' as const);
+      const result = teamMatchupResult(team._id, {
+        teamAId: matchup.teamAId,
+        teamBId: matchup.teamBId,
+        teamAScore: matchup.teamAScore,
+        teamBScore: matchup.teamBScore,
+        winnerTeamId: matchup.winnerTeamId ?? null,
+      });
       matchupRows.push({
         matchupId: matchup._id,
         week: matchup.week,

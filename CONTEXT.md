@@ -33,7 +33,7 @@ One competition year within a League (regular season, playoffs, draft, standings
 _Avoid_: Year (alone), campaign
 
 **Matchup**:
-One head-to-head contest between two Teams in a Season week (or playoff round).
+One head-to-head contest between two Teams in a Season week (or playoff round). The two sides are peers (not a winner/loser orientation); who won, tied, or is incomplete is derived from scores and completeness rules, not from how the Matchup is stored or imported. A **completed** Matchup has real scores on both sides (empty/forfeit-zero sides do not count); incomplete Matchups may still appear on a Season schedule but do not count toward records or analytics.
 _Avoid_: Game (ambiguous with NFL games), fixture
 
 **Provider**:
