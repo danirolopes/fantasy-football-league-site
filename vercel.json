@@ -5,7 +5,7 @@
   "outputDirectory": "dist/public",
   "installCommand": "pnpm install",
   "functions": {
-    "api/og.tsx": {
+    "api/og.ts": {
       "includeFiles": "package.json"
     },
     "api/invite-meta.ts": {

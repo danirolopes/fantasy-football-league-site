@@ -42,7 +42,7 @@ export function getDefaultOgImagePath(): string {
 
 /** Dynamic OG image that paints the league (or product) title into the card. */
 export function buildOgImagePath(title: string): string {
-  // Vercel function (`api/og.tsx`). Local Vite has no /api — use the static card.
+  // Vercel function (`api/og.ts`). Local Vite has no /api — use the static card.
   if (import.meta.env.DEV) {
     return DEFAULT_OG_IMAGE_PATH;
   }

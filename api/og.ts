@@ -1,5 +1,7 @@
+import { createElement, type ReactElement, type ReactNode } from 'react';
 import { ImageResponse } from '@vercel/og';
 
+// Plain .ts (no JSX) — Vite+Vercel Node can load this as ESM without a TSX transpile step.
 // @vercel/og is supported on the Node.js runtime (not Edge) for /api routes.
 export const config = {
   runtime: 'nodejs',
@@ -16,6 +18,14 @@ function clampTitle(raw: string | null): string {
   return `${trimmed.slice(0, MAX_TITLE_LENGTH - 1).trimEnd()}…`;
 }
 
+function el(
+  type: string,
+  style: Record<string, string | number>,
+  ...children: ReactNode[]
+): ReactElement {
+  return createElement(type, { style }, ...children);
+}
+
 export function GET(req: Request): ImageResponse {
   const url = new URL(req.url);
   const title = clampTitle(url.searchParams.get('title'));
@@ -23,8 +33,9 @@ export function GET(req: Request): ImageResponse {
   const titleSize = isProduct ? 96 : title.length > 28 ? 64 : 80;
 
   return new ImageResponse(
-    <div
-      style={{
+    el(
+      'div',
+      {
         height: '100%',
         width: '100%',
         display: 'flex',
@@ -36,10 +47,10 @@ export function GET(req: Request): ImageResponse {
           'radial-gradient(ellipse 55% 50% at 85% 15%, rgba(201, 162, 39, 0.28) 0%, transparent 60%)',
         color: '#f5f0e8',
         fontFamily: 'Georgia, "Times New Roman", serif',
-      }}
-    >
-      <div
-        style={{
+      },
+      el(
+        'div',
+        {
           display: 'flex',
           fontSize: 28,
           letterSpacing: '0.28em',
@@ -48,12 +59,12 @@ export function GET(req: Request): ImageResponse {
           fontFamily: 'Arial, Helvetica, sans-serif',
           fontWeight: 700,
           marginBottom: 28,
-        }}
-      >
-        Fantasy HoF
-      </div>
-      <div
-        style={{
+        },
+        'Fantasy HoF'
+      ),
+      el(
+        'div',
+        {
           display: 'flex',
           fontSize: titleSize,
           lineHeight: 1.05,
@@ -62,31 +73,28 @@ export function GET(req: Request): ImageResponse {
           textTransform: 'uppercase',
           fontFamily: 'Arial Black, Arial, Helvetica, sans-serif',
           maxWidth: 980,
-        }}
-      >
-        {title}
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          marginTop: 28,
-          width: 96,
-          height: 3,
-          backgroundColor: '#c9a227',
-        }}
-      />
-      <div
-        style={{
+        },
+        title
+      ),
+      el('div', {
+        display: 'flex',
+        marginTop: 28,
+        width: 96,
+        height: 3,
+        backgroundColor: '#c9a227',
+      }),
+      el(
+        'div',
+        {
           display: 'flex',
           marginTop: 28,
           fontSize: 32,
           fontStyle: 'italic',
           color: 'rgba(245, 240, 232, 0.65)',
-        }}
-      >
-        Hall of Fame do seu Fantasy
-      </div>
-    </div>,
+        },
+        'Hall of Fame do seu Fantasy'
+      )
+    ),
     {
       width: 1200,
       height: 630,
