@@ -93,7 +93,7 @@ export function LeagueMembersPanel({ leagueId }: { leagueId: Id<'leagues'> }) {
                           });
                       }}
                     >
-                      {isAdmin ? <T>Demote</T> : <T>Make League Admin</T>}
+                      {isAdmin ? <T>Demote</T> : <T>Turn Admin</T>}
                     </Button>
                     {member.claimedOwnerId ? (
                       <Button
