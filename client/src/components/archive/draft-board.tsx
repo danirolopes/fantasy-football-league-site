@@ -14,12 +14,14 @@ type DraftPickRow = {
   teamName: string;
   logoPath: string | null;
   ownerId: string;
+  ownerSlug: string;
   ownerDisplayName: string;
 };
 
 type DraftColumn = {
   key: string;
   ownerId: string;
+  ownerSlug: string;
   ownerDisplayName: string;
   teamName: string;
   logoPath: string | null;
@@ -49,6 +51,7 @@ function deriveColumns(picks: DraftPickRow[]): DraftColumn[] {
     columns.push({
       key,
       ownerId: pick.ownerId,
+      ownerSlug: pick.ownerSlug,
       ownerDisplayName: pick.ownerDisplayName,
       teamName: pick.teamName,
       logoPath: pick.logoPath,
@@ -128,8 +131,8 @@ function DraftBoardGrid({
               className="h-9 w-9 shrink-0"
             />
             <Link
-              to="/league/$leagueSlug/owners/$ownerId"
-              params={{ leagueSlug, ownerId: column.ownerId }}
+              to="/league/$leagueSlug/owners/$ownerSlug"
+              params={{ leagueSlug, ownerSlug: column.ownerSlug }}
               className="max-w-full truncate font-display text-xs tracking-wide uppercase hover:text-league-accent"
             >
               {column.ownerDisplayName}
@@ -211,8 +214,8 @@ function DraftPicksList({
           </div>
           <div className="min-w-0 text-right">
             <Link
-              to="/league/$leagueSlug/owners/$ownerId"
-              params={{ leagueSlug, ownerId: pick.ownerId }}
+              to="/league/$leagueSlug/owners/$ownerSlug"
+              params={{ leagueSlug, ownerSlug: pick.ownerSlug }}
               className="block truncate font-display text-sm hover:text-league-accent"
             >
               {pick.ownerDisplayName}
@@ -256,7 +259,7 @@ export function DraftBoardView({
         <p className="mt-8 font-display text-xs tracking-[0.3em] text-league-accent uppercase">
           <T>Draft</T>
         </p>
-        <h1 className="mt-2 font-display-heavy text-5xl tracking-tight uppercase md:text-6xl">
+        <h1 className="mt-2 font-display-heavy text-3xl tracking-tight uppercase md:text-6xl">
           {year}
         </h1>
         <p className="mt-3 max-w-xl font-serif text-lg italic text-league-muted">

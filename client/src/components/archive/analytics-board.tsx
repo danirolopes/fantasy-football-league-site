@@ -40,7 +40,7 @@ export function AnalyticsBoardShell({
       <p className="mt-8 font-display text-xs tracking-[0.3em] text-league-accent uppercase">
         {eyebrow}
       </p>
-      <h1 className="mt-2 font-display-heavy text-5xl tracking-tight uppercase md:text-6xl">
+      <h1 className="mt-2 break-words font-display-heavy text-3xl tracking-tight uppercase md:text-6xl">
         {title}
       </h1>
       <p className="mt-3 font-serif text-xl italic text-league-muted">{blurb}</p>
@@ -115,17 +115,19 @@ export function AnalyticsLoading() {
 export function OwnerLink({
   leagueSlug,
   ownerId,
+  ownerSlug,
   children,
 }: {
   leagueSlug: string;
   ownerId: string;
+  ownerSlug: string;
   children: ReactNode;
 }) {
   const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   return (
     <Link
-      to="/league/$leagueSlug/owners/$ownerId"
-      params={{ leagueSlug, ownerId }}
+      to="/league/$leagueSlug/owners/$ownerSlug"
+      params={{ leagueSlug, ownerSlug }}
       className="hover:text-league-accent"
     >
       {children}

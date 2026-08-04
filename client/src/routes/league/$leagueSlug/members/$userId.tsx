@@ -55,7 +55,7 @@ function MemberProfilePage() {
           </div>
         )}
         <div>
-          <h1 className="font-display-heavy text-4xl uppercase tracking-tight">
+          <h1 className="break-words font-display-heavy text-3xl uppercase tracking-tight md:text-4xl">
             {profile.name ?? <T>Member</T>}
           </h1>
           {profile.isLeagueAdmin ? (
@@ -72,9 +72,17 @@ function MemberProfilePage() {
         </h2>
         {profile.claimedOwnerId && profile.claimedOwnerName ? (
           <div className="mt-3 font-display text-3xl">
-            <OwnerLink leagueSlug={leagueSlug} ownerId={profile.claimedOwnerId}>
-              {profile.claimedOwnerName}
-            </OwnerLink>
+            {profile.claimedOwnerSlug ? (
+              <OwnerLink
+                leagueSlug={leagueSlug}
+                ownerId={profile.claimedOwnerId}
+                ownerSlug={profile.claimedOwnerSlug}
+              >
+                {profile.claimedOwnerName}
+              </OwnerLink>
+            ) : (
+              profile.claimedOwnerName
+            )}
           </div>
         ) : (
           <p className="mt-3 font-serif italic text-league-muted">

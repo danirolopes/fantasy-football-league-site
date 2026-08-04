@@ -63,7 +63,7 @@ function PlacementPointsPage() {
           <tr key={row.ownerId} className="border-b border-league-border/60">
             <td className="py-3 pr-4 font-display text-league-accent">{index + 1}</td>
             <td className="py-3 pr-4 font-display text-lg">
-              <OwnerLink leagueSlug={leagueSlug} ownerId={row.ownerId}>
+              <OwnerLink leagueSlug={leagueSlug} ownerId={row.ownerId} ownerSlug={row.ownerSlug}>
                 {row.displayName}
               </OwnerLink>
             </td>

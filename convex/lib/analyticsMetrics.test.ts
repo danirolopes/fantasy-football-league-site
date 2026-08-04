@@ -652,8 +652,8 @@ describe('computeOwnerCareer', () => {
     expect(career?.seasons[0]?.teamCount).toBe(2);
     expect(career?.seasons[1]?.teamCount).toBe(3);
     expect(career?.seasons).toHaveLength(2);
+    expect(career?.rivalHighlights.algoz).toBeNull();
     expect(career?.rivalHighlights.fregues).toBeNull();
-    expect(career?.rivalHighlights.dominance).toBeNull();
     expect(career?.placementTimeline.map((point) => point.year)).toEqual([2020, 2021, 2022]);
     expect(career?.placementTimeline[1]).toEqual({
       year: 2021,
@@ -718,10 +718,10 @@ describe('pickOwnerRivalHighlights', () => {
     },
   ];
 
-  it('picks lowest win% as freguês and highest as dominance (min 3 GP)', () => {
+  it('picks lowest win% as algoz and highest as freguês (min 3 GP)', () => {
     const highlights = pickOwnerRivalHighlights(series);
-    expect(highlights.fregues?.opponentDisplayName).toBe('Bob');
-    expect(highlights.dominance?.opponentDisplayName).toBe('Cara');
+    expect(highlights.algoz?.opponentDisplayName).toBe('Bob');
+    expect(highlights.fregues?.opponentDisplayName).toBe('Cara');
   });
 
   it('limits career rivals to Owners active in the latest Season', () => {
@@ -821,8 +821,8 @@ describe('pickOwnerRivalHighlights', () => {
     });
 
     // Cara (o3) is Alice’s worst series but inactive in 2022 — ignored.
+    expect(career?.rivalHighlights.algoz?.opponentOwnerId).toBe('o2');
     expect(career?.rivalHighlights.fregues?.opponentOwnerId).toBe('o2');
-    expect(career?.rivalHighlights.dominance?.opponentOwnerId).toBe('o2');
   });
 
   it('flips rivalry rows to the Owner’s perspective', () => {

@@ -8,6 +8,7 @@ type Champion = {
   year: number;
   provider: ArchiveProvider;
   ownerId: string;
+  ownerSlug: string;
   ownerDisplayName: string;
   teamName: string;
   logoPath: string | null;
@@ -15,6 +16,7 @@ type Champion = {
 
 type OwnerWallEntry = {
   ownerId: string;
+  ownerSlug: string;
   displayName: string;
   teamName: string;
   logoPath: string | null;
@@ -59,7 +61,7 @@ export function LeagueHomeView({
             <T>Archive</T>
             {earliestYear ? ` · ${earliestYear}` : null}
           </p>
-          <h1 className="max-w-4xl font-display-heavy text-[clamp(3rem,11vw,6.5rem)] leading-[0.9] tracking-tight uppercase">
+          <h1 className="max-w-4xl break-words font-display-heavy text-[clamp(1.875rem,9vw,6.5rem)] leading-[0.9] tracking-tight uppercase">
             {leagueName}
           </h1>
           <p className="mt-5 max-w-2xl font-serif text-2xl italic text-league-fg/75 md:text-3xl">
@@ -71,9 +73,9 @@ export function LeagueHomeView({
                 <T>Champion</T> {latest.year}
               </p>
               <Link
-                to="/league/$leagueSlug/owners/$ownerId"
-                params={{ leagueSlug, ownerId: latest.ownerId }}
-                className="mt-2 block break-words font-display text-5xl font-bold hover:text-league-accent md:text-6xl"
+                to="/league/$leagueSlug/owners/$ownerSlug"
+                params={{ leagueSlug, ownerSlug: latest.ownerSlug }}
+                className="mt-2 block break-words font-display text-3xl font-bold hover:text-league-accent md:text-6xl"
               >
                 {latest.ownerDisplayName}
                 {isMyClaimedOwner(myClaimOwnerId, latest.ownerId) ? <YouTag /> : null}
@@ -162,8 +164,8 @@ export function LeagueHomeView({
               return (
                 <li key={owner.ownerId} className="min-w-0">
                   <Link
-                    to="/league/$leagueSlug/owners/$ownerId"
-                    params={{ leagueSlug, ownerId: owner.ownerId }}
+                    to="/league/$leagueSlug/owners/$ownerSlug"
+                    params={{ leagueSlug, ownerSlug: owner.ownerSlug }}
                     className={
                       isMine
                         ? 'flex h-full min-w-0 flex-col gap-3 border-2 border-league-accent bg-league-accent/10 p-4 transition-colors'

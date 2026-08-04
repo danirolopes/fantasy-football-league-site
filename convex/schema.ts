@@ -86,7 +86,11 @@ const schema = defineSchema({
   owners: defineTable({
     leagueId: v.id('leagues'),
     displayName: v.string(),
-  }).index('by_league', ['leagueId']),
+    /** URL segment under `/owners/:ownerSlug` and `/teams/:ownerSlug`. */
+    slug: v.optional(v.string()),
+  })
+    .index('by_league', ['leagueId'])
+    .index('by_league_and_slug', ['leagueId', 'slug']),
 
   ownerProviderRefs: defineTable({
     leagueId: v.id('leagues'),

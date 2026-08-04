@@ -63,11 +63,11 @@ function RivalryPage() {
           <tr key={`${row.ownerAId}-${row.ownerBId}`} className="border-b border-league-border/60">
             <td className="py-3 pr-4 font-display text-league-accent">{index + 1}</td>
             <td className="py-3 pr-4 font-display text-lg">
-              <OwnerLink leagueSlug={leagueSlug} ownerId={row.ownerAId}>
+              <OwnerLink leagueSlug={leagueSlug} ownerId={row.ownerAId} ownerSlug={row.ownerASlug}>
                 {row.ownerADisplayName}
               </OwnerLink>
               <span className="text-league-muted"> vs </span>
-              <OwnerLink leagueSlug={leagueSlug} ownerId={row.ownerBId}>
+              <OwnerLink leagueSlug={leagueSlug} ownerId={row.ownerBId} ownerSlug={row.ownerBSlug}>
                 {row.ownerBDisplayName}
               </OwnerLink>
             </td>

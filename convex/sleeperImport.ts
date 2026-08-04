@@ -11,6 +11,7 @@ import {
   importTeamValidator,
   sleeperImportMatchupValidator,
 } from './lib/sleeperImportValidators';
+import { allocateOwnerSlug } from './lib/ownerSlugs';
 
 async function requireLeague(ctx: MutationCtx, leagueId: Id<'leagues'>) {
   const league = await ctx.db.get(leagueId);
@@ -79,14 +80,21 @@ async function upsertOwnerBySleeperUserId(
   if (existingRef) {
     const owner = await ctx.db.get(existingRef.ownerId);
     if (owner && owner.displayName !== args.displayName) {
+      // Keep slug stable across provider display-name syncs.
       await ctx.db.patch(owner._id, { displayName: args.displayName });
+    }
+    if (owner && !owner.slug) {
+      const slug = await allocateOwnerSlug(ctx, args.leagueId, owner.displayName, owner._id);
+      await ctx.db.patch(owner._id, { slug });
     }
     return existingRef.ownerId;
   }
 
+  const slug = await allocateOwnerSlug(ctx, args.leagueId, args.displayName);
   const ownerId = await ctx.db.insert('owners', {
     leagueId: args.leagueId,
     displayName: args.displayName,
+    slug,
   });
   await ctx.db.insert('ownerProviderRefs', {
     leagueId: args.leagueId,

@@ -126,10 +126,10 @@ export type OwnerH2HSeries = {
 };
 
 export type OwnerRivalHighlights = {
-  /** Lowest series win% against (Maior freguês). */
+  /** Lowest series win% against (Biggest nemesis / Maior algoz). */
+  algoz: OwnerH2HSeries | null;
+  /** Highest series win% against (Biggest punching bag / Maior freguês). */
   fregues: OwnerH2HSeries | null;
-  /** Highest series win% against (Maior dominância). */
-  dominance: OwnerH2HSeries | null;
 };
 
 /** Minimum completed H2H games before a series can be a career rival highlight. */
@@ -1025,7 +1025,8 @@ export function buildRivalryMatrix(
 }
 
 /**
- * Maior freguês = lowest series win% against; Maior dominância = highest.
+ * Biggest nemesis (algoz) = lowest series win% against;
+ * Biggest punching bag (freguês) = highest.
  * Ties: more games played, then opponent display name.
  */
 export function pickOwnerRivalHighlights(
@@ -1034,7 +1035,7 @@ export function pickOwnerRivalHighlights(
 ): OwnerRivalHighlights {
   const qualified = series.filter((entry) => entry.gamesPlayed >= minGames);
   if (qualified.length === 0) {
-    return { fregues: null, dominance: null };
+    return { algoz: null, fregues: null };
   }
 
   const byLowestWinPct = [...qualified].toSorted((a, b) => {
@@ -1057,8 +1058,8 @@ export function pickOwnerRivalHighlights(
   });
 
   return {
-    fregues: byLowestWinPct[0] ?? null,
-    dominance: byHighestWinPct[0] ?? null,
+    algoz: byLowestWinPct[0] ?? null,
+    fregues: byHighestWinPct[0] ?? null,
   };
 }
 

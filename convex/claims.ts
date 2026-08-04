@@ -8,6 +8,7 @@ import {
   requireLeagueAdminOrPlatformAdmin,
   requireLeagueMember,
 } from './lib/leagueMembership';
+import { ownerPublicSlug } from './lib/ownerSlugs';
 import { tenantsClient } from './lib/tenantsClient';
 
 const claimStateValidator = v.object({
@@ -222,6 +223,7 @@ export const getMemberProfile = query({
       name: v.union(v.string(), v.null()),
       image: v.union(v.string(), v.null()),
       claimedOwnerId: v.union(v.id('owners'), v.null()),
+      claimedOwnerSlug: v.union(v.string(), v.null()),
       claimedOwnerName: v.union(v.string(), v.null()),
       isLeagueAdmin: v.boolean(),
     }),
@@ -259,6 +261,7 @@ export const getMemberProfile = query({
       name: user.name ?? null,
       image: user.image ?? null,
       claimedOwnerId: claim?.ownerId ?? null,
+      claimedOwnerSlug: owner ? ownerPublicSlug(owner) : null,
       claimedOwnerName: owner?.displayName ?? null,
       isLeagueAdmin: await isLeagueAdmin(ctx, league.organizationId, args.userId),
     };

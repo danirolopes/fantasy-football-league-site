@@ -65,7 +65,11 @@ function RivalryMatrixPage() {
                     className="max-w-[7rem] truncate px-2 py-3 text-center font-normal"
                     title={owner.displayName}
                   >
-                    <OwnerLink leagueSlug={leagueSlug} ownerId={owner.ownerId}>
+                    <OwnerLink
+                      leagueSlug={leagueSlug}
+                      ownerId={owner.ownerId}
+                      ownerSlug={owner.ownerSlug}
+                    >
                       {owner.displayName}
                     </OwnerLink>
                   </th>
@@ -79,7 +83,11 @@ function RivalryMatrixPage() {
                     scope="row"
                     className="sticky left-0 z-10 bg-league-bg py-3 pr-4 text-left font-display text-sm font-normal"
                   >
-                    <OwnerLink leagueSlug={leagueSlug} ownerId={row.ownerId}>
+                    <OwnerLink
+                      leagueSlug={leagueSlug}
+                      ownerId={row.ownerId}
+                      ownerSlug={row.ownerSlug}
+                    >
                       {row.displayName}
                     </OwnerLink>
                   </th>

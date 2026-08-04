@@ -36,6 +36,7 @@ export function TeamSeasonView({
   year,
   ownerYears,
   ownerId,
+  ownerSlug,
   ownerDisplayName,
   teamName,
   logoPath,
@@ -60,6 +61,7 @@ export function TeamSeasonView({
   year: number;
   ownerYears: number[];
   ownerId: string;
+  ownerSlug: string;
   ownerDisplayName: string;
   teamName: string;
   logoPath: string | null;
@@ -91,8 +93,8 @@ export function TeamSeasonView({
         {ownerYears.map((y) => (
           <Link
             key={y}
-            to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
-            params={{ leagueSlug, year: String(y), ownerId }}
+            to="/league/$leagueSlug/seasons/$year/teams/$ownerSlug"
+            params={{ leagueSlug, year: String(y), ownerSlug }}
             className={y === year ? 'text-league-accent' : 'hover:text-league-fg'}
           >
             {y}
@@ -122,10 +124,10 @@ export function TeamSeasonView({
               </span>
             ) : null}
           </p>
-          <h1 className="mt-2 break-words font-display-heavy text-4xl tracking-tight uppercase md:text-5xl">
+          <h1 className="mt-2 break-words font-display-heavy text-3xl tracking-tight uppercase md:text-4xl">
             <Link
-              to="/league/$leagueSlug/owners/$ownerId"
-              params={{ leagueSlug, ownerId }}
+              to="/league/$leagueSlug/owners/$ownerSlug"
+              params={{ leagueSlug, ownerSlug }}
               className="hover:text-league-accent"
             >
               {teamName}

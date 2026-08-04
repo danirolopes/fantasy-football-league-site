@@ -105,13 +105,13 @@ function MatchupDetailPage() {
         ) : null}
       </p>
 
-      <h1 className="mt-3 break-words font-display-heavy text-4xl tracking-tight uppercase md:text-5xl">
+      <h1 className="mt-3 break-words font-display-heavy text-3xl tracking-tight uppercase md:text-4xl">
         <Link
-          to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+          to="/league/$leagueSlug/seasons/$year/teams/$ownerSlug"
           params={{
             leagueSlug,
             year: String(year),
-            ownerId: matchup.teamAOwnerId,
+            ownerSlug: matchup.teamAOwnerSlug,
           }}
           className="hover:text-league-accent"
         >
@@ -120,11 +120,11 @@ function MatchupDetailPage() {
         </Link>{' '}
         <span className="text-league-muted">vs</span>{' '}
         <Link
-          to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+          to="/league/$leagueSlug/seasons/$year/teams/$ownerSlug"
           params={{
             leagueSlug,
             year: String(year),
-            ownerId: matchup.teamBOwnerId,
+            ownerSlug: matchup.teamBOwnerSlug,
           }}
           className="hover:text-league-accent"
         >

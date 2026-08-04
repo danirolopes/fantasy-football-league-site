@@ -14,7 +14,7 @@ export function LeagueDirectory() {
       <ProductHeader signInRedirect="/leagues" />
 
       <main className="mx-auto max-w-5xl px-6 pb-20 pt-10 md:px-10">
-        <h1 className="font-display-heavy text-4xl tracking-tight uppercase md:text-5xl">
+        <h1 className="font-display-heavy text-3xl tracking-tight uppercase md:text-4xl">
           <T>Public Leagues</T>
         </h1>
         <p className="mt-3 font-serif text-xl italic text-foreground/70">

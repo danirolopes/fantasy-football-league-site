@@ -18,6 +18,7 @@ import {
 } from './lib/analyticsMetrics';
 import { canBrowseLeagueArchive, optionalAuthUserId } from './lib/leagueArchiveAccess';
 import { requireLeagueAdminOrPlatformAdmin } from './lib/leagueMembership';
+import { findOwnerBySlug, ownerPublicSlug } from './lib/ownerSlugs';
 import { inferSeasonStatus, isSeasonComplete } from './lib/seasonStatus';
 import { tenantsClient } from './lib/tenantsClient';
 import {
@@ -203,6 +204,7 @@ export const listLeagueOwners = query({
       owners: v.array(
         v.object({
           ownerId: v.id('owners'),
+          ownerSlug: v.string(),
           displayName: v.string(),
           teamName: v.string(),
           logoPath: v.union(v.string(), v.null()),
@@ -257,6 +259,7 @@ export const listLeagueOwners = query({
 
       result.push({
         ownerId: owner._id,
+        ownerSlug: ownerPublicSlug(owner),
         displayName: owner.displayName,
         teamName: latestTeam?.name ?? owner.displayName,
         logoPath: latestTeam?.logoPath ?? null,
@@ -333,6 +336,7 @@ const championValidator = v.object({
   year: v.number(),
   provider: providerValidator,
   ownerId: v.id('owners'),
+  ownerSlug: v.string(),
   ownerDisplayName: v.string(),
   teamName: v.string(),
   logoPath: v.union(v.string(), v.null()),
@@ -340,6 +344,7 @@ const championValidator = v.object({
 
 const ownerWallEntryValidator = v.object({
   ownerId: v.id('owners'),
+  ownerSlug: v.string(),
   displayName: v.string(),
   teamName: v.string(),
   logoPath: v.union(v.string(), v.null()),
@@ -396,6 +401,7 @@ export const getLeagueHome = query({
       year: number;
       provider: 'nfl_fantasy' | 'sleeper';
       ownerId: Id<'owners'>;
+      ownerSlug: string;
       ownerDisplayName: string;
       teamName: string;
       logoPath: string | null;
@@ -426,6 +432,7 @@ export const getLeagueHome = query({
         year: season.year,
         provider: season.provider,
         ownerId: owner._id,
+        ownerSlug: ownerPublicSlug(owner),
         ownerDisplayName: owner.displayName,
         teamName: champ.name,
         logoPath: champ.logoPath ?? null,
@@ -435,6 +442,7 @@ export const getLeagueHome = query({
     const currentSeason = seasons[0] ?? null;
     const ownerWall: Array<{
       ownerId: Id<'owners'>;
+      ownerSlug: string;
       displayName: string;
       teamName: string;
       logoPath: string | null;
@@ -465,6 +473,7 @@ export const getLeagueHome = query({
         }
         ownerWall.push({
           ownerId: owner._id,
+          ownerSlug: ownerPublicSlug(owner),
           displayName: owner.displayName,
           teamName: team.name,
           logoPath: team.logoPath ?? null,
@@ -543,6 +552,7 @@ export const getSeasonStandings = query({
       standings: v.array(
         v.object({
           ownerId: v.id('owners'),
+          ownerSlug: v.string(),
           ownerDisplayName: v.string(),
           teamName: v.string(),
           logoPath: v.union(v.string(), v.null()),
@@ -607,6 +617,7 @@ export const getSeasonStandings = query({
       }
       standings.push({
         ownerId: owner._id,
+        ownerSlug: ownerPublicSlug(owner),
         ownerDisplayName: owner.displayName,
         teamName: team.name,
         logoPath: team.logoPath ?? null,
@@ -642,6 +653,8 @@ const matchupSummaryValidator = v.object({
   teamBScore: v.number(),
   teamAOwnerId: v.id('owners'),
   teamBOwnerId: v.id('owners'),
+  teamAOwnerSlug: v.string(),
+  teamBOwnerSlug: v.string(),
   teamAOwnerName: v.string(),
   teamBOwnerName: v.string(),
 });
@@ -722,6 +735,8 @@ export const listSeasonMatchups = query({
           teamBScore: matchup.teamBScore,
           teamAOwnerId: ownerA._id,
           teamBOwnerId: ownerB._id,
+          teamAOwnerSlug: ownerPublicSlug(ownerA),
+          teamBOwnerSlug: ownerPublicSlug(ownerB),
           teamAOwnerName: ownerA.displayName,
           teamBOwnerName: ownerB.displayName,
         });
@@ -893,6 +908,8 @@ export const getMatchupDetail = query({
         teamBScore: matchup.teamBScore,
         teamAOwnerId: ownerA._id,
         teamBOwnerId: ownerB._id,
+        teamAOwnerSlug: ownerPublicSlug(ownerA),
+        teamBOwnerSlug: ownerPublicSlug(ownerB),
         teamAOwnerName: ownerA.displayName,
         teamBOwnerName: ownerB.displayName,
       },
@@ -912,6 +929,7 @@ const draftPickSummaryValidator = v.object({
   teamName: v.string(),
   logoPath: v.union(v.string(), v.null()),
   ownerId: v.id('owners'),
+  ownerSlug: v.string(),
   ownerDisplayName: v.string(),
 });
 
@@ -977,6 +995,7 @@ export const listSeasonDraftPicks = query({
         teamName: team.name,
         logoPath: team.logoPath ?? null,
         ownerId: owner._id,
+        ownerSlug: ownerPublicSlug(owner),
         ownerDisplayName: owner.displayName,
       });
     }
@@ -1017,7 +1036,7 @@ export const getTeamSeasonDossier = query({
   args: {
     slug: v.string(),
     year: v.number(),
-    ownerId: v.id('owners'),
+    ownerSlug: v.string(),
   },
   returns: v.union(
     v.object({
@@ -1029,6 +1048,7 @@ export const getTeamSeasonDossier = query({
       }),
       owner: v.object({
         ownerId: v.id('owners'),
+        ownerSlug: v.string(),
         displayName: v.string(),
       }),
       team: v.object({
@@ -1068,8 +1088,8 @@ export const getTeamSeasonDossier = query({
       return { access: 'gated' as const };
     }
 
-    const owner = await ctx.db.get(args.ownerId);
-    if (!owner || owner.leagueId !== league._id) {
+    const owner = await findOwnerBySlug(ctx, league._id, args.ownerSlug);
+    if (!owner) {
       return null;
     }
 
@@ -1085,7 +1105,7 @@ export const getTeamSeasonDossier = query({
       .query('teams')
       .withIndex('by_season', (q) => q.eq('seasonId', season._id))
       .collect();
-    const team = seasonTeams.find((row) => row.ownerId === args.ownerId);
+    const team = seasonTeams.find((row) => row.ownerId === owner._id);
     if (!team) {
       return null;
     }
@@ -1100,7 +1120,7 @@ export const getTeamSeasonDossier = query({
 
     const ownerTeams = await ctx.db
       .query('teams')
-      .withIndex('by_owner', (q) => q.eq('ownerId', args.ownerId))
+      .withIndex('by_owner', (q) => q.eq('ownerId', owner._id))
       .collect();
     const ownerYearSet = new Set<number>();
     for (const ownerTeam of ownerTeams) {
@@ -1200,6 +1220,7 @@ export const getTeamSeasonDossier = query({
       },
       owner: {
         ownerId: owner._id,
+        ownerSlug: ownerPublicSlug(owner),
         displayName: owner.displayName,
       },
       team: {

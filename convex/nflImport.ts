@@ -13,6 +13,7 @@ import {
   importMatchupValidator,
   importTeamValidator,
 } from './lib/nflImportValidators';
+import { allocateOwnerSlug } from './lib/ownerSlugs';
 
 type ImportTeam = Infer<typeof importTeamValidator>;
 type ImportMatchup = Infer<typeof importMatchupValidator>;
@@ -115,9 +116,11 @@ async function upsertSeasonTeams(
   });
 
   for (const team of args.teams) {
+    const ownerSlug = await allocateOwnerSlug(ctx, args.leagueId, team.ownerDisplayName);
     const ownerId = await ctx.db.insert('owners', {
       leagueId: args.leagueId,
       displayName: team.ownerDisplayName,
+      slug: ownerSlug,
     });
     await ctx.db.insert('ownerProviderRefs', {
       leagueId: args.leagueId,

@@ -36,6 +36,7 @@ type CareerSeason = {
 
 type RivalSeries = {
   opponentOwnerId: string;
+  opponentOwnerSlug: string;
   opponentDisplayName: string;
   wins: number;
   losses: number;
@@ -47,6 +48,7 @@ type RivalSeries = {
 export function OwnerCareerView({
   leagueSlug,
   ownerId,
+  ownerSlug,
   displayName,
   career,
   seasons,
@@ -57,6 +59,7 @@ export function OwnerCareerView({
 }: {
   leagueSlug: string;
   ownerId: string;
+  ownerSlug: string;
   displayName: string;
   career: {
     wins: number;
@@ -77,8 +80,8 @@ export function OwnerCareerView({
     played: boolean;
   }>;
   rivalHighlights: {
+    algoz: RivalSeries | null;
     fregues: RivalSeries | null;
-    dominance: RivalSeries | null;
   };
   provider: AnalyticsProviderFilter;
   switchedLeague: boolean;
@@ -86,7 +89,7 @@ export function OwnerCareerView({
   const locale = useLocale();
   const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   const rows = withEraDividers(seasons.map((s) => ({ ...s, year: s.year, provider: s.provider })));
-  const hasRivalHighlights = rivalHighlights.fregues !== null || rivalHighlights.dominance !== null;
+  const hasRivalHighlights = rivalHighlights.algoz !== null || rivalHighlights.fregues !== null;
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12 md:px-10">
@@ -100,7 +103,7 @@ export function OwnerCareerView({
       <p className="mt-8 font-display text-xs tracking-[0.3em] text-league-accent uppercase">
         <T>Owner</T>
       </p>
-      <h1 className="mt-2 break-words font-display-heavy text-5xl tracking-tight uppercase md:text-6xl">
+      <h1 className="mt-2 break-words font-display-heavy text-3xl tracking-tight uppercase md:text-6xl">
         {displayName}
         {isMyClaimedOwner(myClaimOwnerId, ownerId) ? <YouTag /> : null}
       </h1>
@@ -127,15 +130,15 @@ export function OwnerCareerView({
           <div className="grid gap-8 md:grid-cols-2">
             <RivalCard
               leagueSlug={leagueSlug}
-              label={<T>Maior freguês</T>}
+              label={<T>Biggest nemesis</T>}
               hint={<T>Lowest series win% among active Owners</T>}
-              series={rivalHighlights.fregues}
+              series={rivalHighlights.algoz}
             />
             <RivalCard
               leagueSlug={leagueSlug}
-              label={<T>Maior dominância</T>}
+              label={<T>Biggest punching bag</T>}
               hint={<T>Highest series win% among active Owners</T>}
-              series={rivalHighlights.dominance}
+              series={rivalHighlights.fregues}
             />
           </div>
         </section>
@@ -167,11 +170,11 @@ export function OwnerCareerView({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-3">
                   <Link
-                    to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+                    to="/league/$leagueSlug/seasons/$year/teams/$ownerSlug"
                     params={{
                       leagueSlug,
                       year: String(season.year),
-                      ownerId,
+                      ownerSlug,
                     }}
                     className="font-display text-3xl text-league-accent hover:text-league-fg"
                   >
@@ -240,7 +243,11 @@ function RivalCard({
       <p className="font-display text-xs tracking-[0.2em] text-league-muted uppercase">{label}</p>
       <p className="mt-1 font-serif text-sm italic text-league-muted">{hint}</p>
       <p className="mt-3 font-display text-3xl">
-        <OwnerLink leagueSlug={leagueSlug} ownerId={series.opponentOwnerId}>
+        <OwnerLink
+          leagueSlug={leagueSlug}
+          ownerId={series.opponentOwnerId}
+          ownerSlug={series.opponentOwnerSlug}
+        >
           {series.opponentDisplayName}
         </OwnerLink>
       </p>

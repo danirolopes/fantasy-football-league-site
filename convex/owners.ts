@@ -1,9 +1,10 @@
 import { ConvexError, v } from 'convex/values';
-import { mutation, query } from './_generated/server';
+import { internalMutation, mutation, query } from './_generated/server';
 import type { Id } from './_generated/dataModel';
 import { requireUserId } from './lib/auth';
 import { isLeagueAdmin, requireLeagueAdminOrPlatformAdmin } from './lib/leagueMembership';
 import { canMergeOwnerGroup } from './lib/ownerMergeRules';
+import { allocateOwnerSlug, ownerPublicSlug } from './lib/ownerSlugs';
 
 export const listOwnersForMerge = query({
   args: { leagueId: v.id('leagues') },
@@ -13,6 +14,7 @@ export const listOwnersForMerge = query({
         v.object({
           ownerId: v.id('owners'),
           displayName: v.string(),
+          ownerSlug: v.string(),
           sampleTeamName: v.union(v.string(), v.null()),
           sampleTeamYear: v.union(v.number(), v.null()),
           seasonsPlayed: v.number(),
@@ -75,6 +77,7 @@ export const listOwnersForMerge = query({
         return {
           ownerId: owner._id,
           displayName: owner.displayName,
+          ownerSlug: ownerPublicSlug(owner),
           sampleTeamName: sample?.name ?? null,
           sampleTeamYear: sample ? (yearBySeasonId.get(sample.seasonId) ?? null) : null,
           seasonsPlayed: ownerTeams.length,
@@ -199,7 +202,16 @@ export const mergeOwners = mutation({
 
     const trimmedName = args.displayName?.trim();
     if (trimmedName && trimmedName.length > 0 && trimmedName !== survivor.displayName) {
-      await ctx.db.patch(args.survivorOwnerId, { displayName: trimmedName });
+      const slug = await allocateOwnerSlug(ctx, args.leagueId, trimmedName, args.survivorOwnerId);
+      await ctx.db.patch(args.survivorOwnerId, { displayName: trimmedName, slug });
+    } else if (!survivor.slug) {
+      const slug = await allocateOwnerSlug(
+        ctx,
+        args.leagueId,
+        survivor.displayName,
+        args.survivorOwnerId
+      );
+      await ctx.db.patch(args.survivorOwnerId, { slug });
     }
 
     return {
@@ -209,5 +221,35 @@ export const mergeOwners = mutation({
       refsMoved,
       claimMoved,
     };
+  },
+});
+
+/** One-shot: assign unique `slug` on every Owner missing one. */
+export const backfillOwnerSlugs = internalMutation({
+  args: {},
+  returns: v.object({ updated: v.number() }),
+  handler: async (ctx) => {
+    const owners = await ctx.db.query('owners').collect();
+    const byLeague = new Map<Id<'leagues'>, typeof owners>();
+    for (const owner of owners) {
+      const list = byLeague.get(owner.leagueId) ?? [];
+      list.push(owner);
+      byLeague.set(owner.leagueId, list);
+    }
+
+    let updated = 0;
+    for (const [leagueId, leagueOwners] of byLeague) {
+      for (const owner of leagueOwners.toSorted((a, b) =>
+        a.displayName.localeCompare(b.displayName)
+      )) {
+        if (owner.slug) {
+          continue;
+        }
+        const slug = await allocateOwnerSlug(ctx, leagueId, owner.displayName, owner._id);
+        await ctx.db.patch(owner._id, { slug });
+        updated += 1;
+      }
+    }
+    return { updated };
   },
 });

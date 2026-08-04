@@ -46,7 +46,7 @@ function OwnersIndexPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-16 md:px-10">
-      <h1 className="font-display-heavy text-5xl tracking-tight uppercase">
+      <h1 className="font-display-heavy text-3xl tracking-tight uppercase md:text-4xl">
         <T>Owners</T>
       </h1>
       <p className="mt-3 font-serif text-xl italic text-league-muted">
@@ -84,8 +84,8 @@ function OwnersIndexPage() {
             return (
               <li key={owner.ownerId} className="flex min-w-0 flex-col gap-2">
                 <Link
-                  to="/league/$leagueSlug/owners/$ownerId"
-                  params={{ leagueSlug, ownerId: owner.ownerId }}
+                  to="/league/$leagueSlug/owners/$ownerSlug"
+                  params={{ leagueSlug, ownerSlug: owner.ownerSlug }}
                   className={
                     isMine
                       ? 'flex h-full min-w-0 flex-1 flex-col gap-3 border-2 border-league-accent bg-league-accent/10 p-4'

@@ -28,6 +28,7 @@ import {
   type AnalyticsTeam,
 } from './lib/analyticsMetrics';
 import { canBrowseLeagueArchive, optionalAuthUserId } from './lib/leagueArchiveAccess';
+import { findOwnerBySlug, ownerPublicSlug } from './lib/ownerSlugs';
 import { inferSeasonStatus, isSeasonComplete } from './lib/seasonStatus';
 import { providerValidator } from './schema';
 
@@ -45,6 +46,7 @@ const gatedOrNull = {
 const ownerH2HSeriesValidator = v.union(
   v.object({
     opponentOwnerId: v.id('owners'),
+    opponentOwnerSlug: v.string(),
     opponentDisplayName: v.string(),
     wins: v.number(),
     losses: v.number(),
@@ -60,10 +62,15 @@ type HistoryBundle = {
   seasons: AnalyticsSeason[];
   allSeasons: AnalyticsSeason[];
   owners: AnalyticsOwner[];
+  ownerSlugById: Map<string, string>;
   teams: AnalyticsTeam[];
   matchups: AnalyticsMatchup[];
   switchedLeague: boolean;
 };
+
+function ownerSlugFromBundle(bundle: HistoryBundle, ownerId: string): string {
+  return bundle.ownerSlugById.get(ownerId) ?? 'owner';
+}
 
 async function loadHistoryBundle(
   ctx: QueryCtx,
@@ -127,6 +134,9 @@ async function loadHistoryBundle(
     id: o._id,
     displayName: o.displayName,
   }));
+  const ownerSlugById = new Map(
+    ownerDocs.map((o) => [o._id as string, ownerPublicSlug(o)] as const)
+  );
 
   const teams: AnalyticsTeam[] = teamDocs.map((t) => ({
     id: t._id,
@@ -154,7 +164,16 @@ async function loadHistoryBundle(
     winnerTeamId: m.winnerTeamId ?? null,
   }));
 
-  return { league, seasons, allSeasons, owners, teams, matchups, switchedLeague };
+  return {
+    league,
+    seasons,
+    allSeasons,
+    owners,
+    ownerSlugById,
+    teams,
+    matchups,
+    switchedLeague,
+  };
 }
 
 const ownerScopeValidator = v.union(v.literal('active'), v.literal('all_time'));
@@ -214,6 +233,7 @@ export const getAllTimeStandings = query({
       rows: v.array(
         v.object({
           ownerId: v.id('owners'),
+          ownerSlug: v.string(),
           displayName: v.string(),
           wins: v.number(),
           losses: v.number(),
@@ -243,6 +263,7 @@ export const getAllTimeStandings = query({
     const rows = filterByOwnerId(computeAllTimeStandings(bundle), ownerIds).map((row) => ({
       ...row,
       ownerId: row.ownerId as Id<'owners'>,
+      ownerSlug: ownerSlugFromBundle(bundle, row.ownerId),
     }));
     return {
       access: 'full' as const,
@@ -266,6 +287,7 @@ export const getPlacementStandings = query({
       rows: v.array(
         v.object({
           ownerId: v.id('owners'),
+          ownerSlug: v.string(),
           displayName: v.string(),
           placementPoints: v.number(),
           championships: v.number(),
@@ -291,6 +313,7 @@ export const getPlacementStandings = query({
     const rows = filterByOwnerId(computePlacementStandings(bundle), ownerIds).map((row) => ({
       ...row,
       ownerId: row.ownerId as Id<'owners'>,
+      ownerSlug: ownerSlugFromBundle(bundle, row.ownerId),
     }));
     return {
       access: 'full' as const,
@@ -319,6 +342,7 @@ export const getTopScores = query({
           week: v.number(),
           phase: v.union(v.literal('regular'), v.literal('playoff')),
           ownerId: v.id('owners'),
+          ownerSlug: v.string(),
           displayName: v.string(),
           teamName: v.string(),
           score: v.number(),
@@ -349,6 +373,7 @@ export const getTopScores = query({
         ...row,
         matchupId: row.matchupId as Id<'matchups'>,
         ownerId: row.ownerId as Id<'owners'>,
+        ownerSlug: ownerSlugFromBundle(bundle, row.ownerId),
       }));
     return {
       access: 'full' as const,
@@ -423,6 +448,7 @@ export const getMarginBoard = query({
 
 const campaignRowValidator = v.object({
   ownerId: v.id('owners'),
+  ownerSlug: v.string(),
   displayName: v.string(),
   teamName: v.string(),
   seasonYear: v.number(),
@@ -436,8 +462,12 @@ const campaignRowValidator = v.object({
   expectedWins: v.number(),
 });
 
-function asCampaignRows(rows: ReturnType<typeof rankBestCampaigns>): Array<{
+function asCampaignRows(
+  rows: ReturnType<typeof rankBestCampaigns>,
+  bundle: HistoryBundle
+): Array<{
   ownerId: Id<'owners'>;
+  ownerSlug: string;
   displayName: string;
   teamName: string;
   seasonYear: number;
@@ -453,6 +483,7 @@ function asCampaignRows(rows: ReturnType<typeof rankBestCampaigns>): Array<{
   return rows.map((row) => ({
     ...row,
     ownerId: row.ownerId as Id<'owners'>,
+    ownerSlug: ownerSlugFromBundle(bundle, row.ownerId),
   }));
 }
 
@@ -513,15 +544,17 @@ export const getSeasonRecords = query({
       providerFilter: provider,
       scope,
       board: args.board,
-      rows: asCampaignRows(ranked),
+      rows: asCampaignRows(ranked, bundle),
     };
   },
 });
 
 const rivalryRowValidator = v.object({
   ownerAId: v.id('owners'),
+  ownerASlug: v.string(),
   ownerADisplayName: v.string(),
   ownerBId: v.id('owners'),
+  ownerBSlug: v.string(),
   ownerBDisplayName: v.string(),
   wins: v.number(),
   losses: v.number(),
@@ -574,7 +607,9 @@ export const getRivalries = query({
     ).map((row) => ({
       ...row,
       ownerAId: row.ownerAId as Id<'owners'>,
+      ownerASlug: ownerSlugFromBundle(bundle, row.ownerAId),
       ownerBId: row.ownerBId as Id<'owners'>,
+      ownerBSlug: ownerSlugFromBundle(bundle, row.ownerBId),
     }));
     return {
       access: 'full' as const,
@@ -599,12 +634,14 @@ export const getRivalryMatrix = query({
       owners: v.array(
         v.object({
           ownerId: v.id('owners'),
+          ownerSlug: v.string(),
           displayName: v.string(),
         })
       ),
       rows: v.array(
         v.object({
           ownerId: v.id('owners'),
+          ownerSlug: v.string(),
           displayName: v.string(),
           cells: v.array(rivalryMatrixCellValidator),
         })
@@ -632,10 +669,12 @@ export const getRivalryMatrix = query({
       scope,
       owners: matrix.owners.map((owner) => ({
         ownerId: owner.ownerId as Id<'owners'>,
+        ownerSlug: ownerSlugFromBundle(bundle, owner.ownerId),
         displayName: owner.displayName,
       })),
       rows: matrix.rows.map((row) => ({
         ownerId: row.ownerId as Id<'owners'>,
+        ownerSlug: ownerSlugFromBundle(bundle, row.ownerId),
         displayName: row.displayName,
         cells: row.cells,
       })),
@@ -646,13 +685,14 @@ export const getRivalryMatrix = query({
 export const getOwnerCareer = query({
   args: {
     slug: v.string(),
-    ownerId: v.id('owners'),
+    ownerSlug: v.string(),
     provider: v.optional(providerFilterValidator),
   },
   returns: v.union(
     v.object({
       ...fullMetaFields,
       ownerId: v.id('owners'),
+      ownerSlug: v.string(),
       displayName: v.string(),
       career: v.object({
         wins: v.number(),
@@ -693,8 +733,8 @@ export const getOwnerCareer = query({
         })
       ),
       rivalHighlights: v.object({
+        algoz: ownerH2HSeriesValidator,
         fregues: ownerH2HSeriesValidator,
-        dominance: ownerH2HSeriesValidator,
       }),
     }),
     gatedOrNull.gated,
@@ -709,13 +749,18 @@ export const getOwnerCareer = query({
     if (bundle === 'gated') {
       return { access: 'gated' as const };
     }
-    const career = computeOwnerCareer({ ...bundle, ownerId: args.ownerId });
+    const owner = await findOwnerBySlug(ctx, bundle.league._id, args.ownerSlug);
+    if (!owner) {
+      return null;
+    }
+    const career = computeOwnerCareer({ ...bundle, ownerId: owner._id });
     if (!career) {
       return null;
     }
 
     type H2HReturn = {
       opponentOwnerId: Id<'owners'>;
+      opponentOwnerSlug: string;
       opponentDisplayName: string;
       wins: number;
       losses: number;
@@ -740,6 +785,7 @@ export const getOwnerCareer = query({
       }
       return {
         opponentOwnerId: series.opponentOwnerId as Id<'owners'>,
+        opponentOwnerSlug: ownerSlugFromBundle(bundle, series.opponentOwnerId),
         opponentDisplayName: series.opponentDisplayName,
         wins: series.wins,
         losses: series.losses,
@@ -754,13 +800,14 @@ export const getOwnerCareer = query({
       switchedLeague: bundle.switchedLeague,
       providerFilter: provider,
       ownerId: career.ownerId as Id<'owners'>,
+      ownerSlug: ownerPublicSlug(owner),
       displayName: career.displayName,
       career: career.career,
       seasons: career.seasons,
       placementTimeline: career.placementTimeline,
       rivalHighlights: {
+        algoz: castSeries(career.rivalHighlights.algoz),
         fregues: castSeries(career.rivalHighlights.fregues),
-        dominance: castSeries(career.rivalHighlights.dominance),
       },
     };
   },

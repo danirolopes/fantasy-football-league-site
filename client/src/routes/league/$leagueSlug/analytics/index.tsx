@@ -86,7 +86,7 @@ function AnalyticsHubPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16 md:px-10">
-      <h1 className="font-display-heavy text-5xl tracking-tight uppercase md:text-6xl">
+      <h1 className="font-display-heavy text-3xl tracking-tight uppercase md:text-6xl">
         <T>Analytics</T>
       </h1>
       <p className="mt-3 font-serif text-xl italic text-league-muted">

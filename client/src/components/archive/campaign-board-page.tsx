@@ -102,7 +102,7 @@ export function CampaignBoardPage({
           >
             <td className="py-3 pr-4 font-display text-league-accent">{index + 1}</td>
             <td className="py-3 pr-4">
-              <OwnerLink leagueSlug={leagueSlug} ownerId={row.ownerId}>
+              <OwnerLink leagueSlug={leagueSlug} ownerId={row.ownerId} ownerSlug={row.ownerSlug}>
                 <span className="font-display text-lg">{row.displayName}</span>
               </OwnerLink>
               <p className="font-serif text-sm italic text-league-muted">{row.teamName}</p>
