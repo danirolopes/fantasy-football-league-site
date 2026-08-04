@@ -312,7 +312,7 @@ function seasonWeekScores(
  * Expected wins sum weekly all-play shares (Teams outscored / opponents that week).
  * Totals are for that Season’s completed week count (season-length native).
  */
-function campaignLuck(
+export function campaignLuck(
   teamId: string,
   matchups: AnalyticsMatchup[]
 ): { actualWins: number; expectedWins: number; luck: number } {

@@ -97,7 +97,7 @@ function Hero() {
             </WhatsAppCta>
             <Link
               to="/league/$leagueSlug"
-              params={{ leagueSlug: 'watch-your-mouth' }}
+              params={{ leagueSlug: 'wyml' }}
               className="group inline-flex items-center gap-2 font-display text-xs tracking-[0.25em] text-brand uppercase"
             >
               <T>See a live archive</T>
@@ -280,7 +280,7 @@ function LiveDemo() {
         <Reveal>
           <Link
             to="/league/$leagueSlug"
-            params={{ leagueSlug: 'watch-your-mouth' }}
+            params={{ leagueSlug: 'wyml' }}
             className="group flex flex-wrap items-center justify-between gap-6 border border-foreground/15 px-6 py-8 transition-colors hover:border-brand md:px-10"
           >
             <div>

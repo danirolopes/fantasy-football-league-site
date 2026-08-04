@@ -3,6 +3,7 @@ import { useQuery } from 'convex/react';
 import { T } from 'gt-react';
 import { MatchupCommentThread } from '@/components/archive/comment-thread';
 import { MatchupLineups } from '@/components/archive/matchup-lineups';
+import { MatchupWeekNav } from '@/components/archive/matchup-week-nav';
 import { ReactionBar } from '@/components/archive/reaction-bar';
 import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
 import { api } from '../../../../../../../../convex/_generated/api';
@@ -21,6 +22,10 @@ function MatchupDetailPage() {
     Number.isFinite(year)
       ? { slug: leagueSlug, year, matchupId: matchupId as Id<'matchups'> }
       : 'skip'
+  );
+  const seasonMatchups = useQuery(
+    api.leagues.listSeasonMatchups,
+    Number.isFinite(year) ? { slug: leagueSlug, year } : 'skip'
   );
 
   if (data === undefined) {
@@ -52,6 +57,17 @@ function MatchupDetailPage() {
   const momentKey = `matchup:${matchup.matchupId}`;
   const teamAIsMine = isMyClaimedOwner(myClaimOwnerId, matchup.teamAOwnerId);
   const teamBIsMine = isMyClaimedOwner(myClaimOwnerId, matchup.teamBOwnerId);
+  const navWeeks =
+    seasonMatchups && seasonMatchups.access === 'full'
+      ? seasonMatchups.weeks.map((week) => ({
+          week: week.week,
+          matchups: week.matchups.map((m) => ({
+            matchupId: m.matchupId,
+            teamAOwnerName: m.teamAOwnerName,
+            teamBOwnerName: m.teamBOwnerName,
+          })),
+        }))
+      : [];
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12 md:px-10">
@@ -72,6 +88,14 @@ function MatchupDetailPage() {
         </Link>
       </div>
 
+      <MatchupWeekNav
+        leagueSlug={leagueSlug}
+        year={year}
+        weeks={navWeeks}
+        currentWeek={matchup.week}
+        currentMatchupId={matchup.matchupId}
+      />
+
       <p className="mt-8 font-display text-xs tracking-[0.3em] text-league-accent uppercase">
         <T>Week</T> {matchup.week}
         {matchup.phase === 'playoff' ? (
@@ -82,10 +106,31 @@ function MatchupDetailPage() {
       </p>
 
       <h1 className="mt-3 break-words font-display-heavy text-4xl tracking-tight uppercase md:text-5xl">
-        {matchup.teamAOwnerName}
-        {teamAIsMine ? <YouTag /> : null} <span className="text-league-muted">vs</span>{' '}
-        {matchup.teamBOwnerName}
-        {teamBIsMine ? <YouTag /> : null}
+        <Link
+          to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+          params={{
+            leagueSlug,
+            year: String(year),
+            ownerId: matchup.teamAOwnerId,
+          }}
+          className="hover:text-league-accent"
+        >
+          {matchup.teamAOwnerName}
+          {teamAIsMine ? <YouTag /> : null}
+        </Link>{' '}
+        <span className="text-league-muted">vs</span>{' '}
+        <Link
+          to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+          params={{
+            leagueSlug,
+            year: String(year),
+            ownerId: matchup.teamBOwnerId,
+          }}
+          className="hover:text-league-accent"
+        >
+          {matchup.teamBOwnerName}
+          {teamBIsMine ? <YouTag /> : null}
+        </Link>
       </h1>
 
       <MatchupLineups

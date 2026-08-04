@@ -13,10 +13,13 @@ export function LuckValue({
   luck,
   expectedWins,
   className,
+  stacked = false,
 }: {
   luck: number;
   expectedWins: number;
   className?: string;
+  /** Put EW on its own line under the luck delta (e.g. tight stat grids). */
+  stacked?: boolean;
 }) {
   const tone = luckTone(luck);
 
@@ -25,7 +28,8 @@ export function LuckValue({
       <TooltipTrigger asChild>
         <span
           className={cn(
-            'inline-flex cursor-help items-baseline gap-1.5 font-mono tabular-nums underline decoration-dotted decoration-league-muted/70 underline-offset-4',
+            'inline-flex cursor-help font-mono tabular-nums underline decoration-dotted decoration-league-muted/70 underline-offset-4',
+            stacked ? 'flex-col items-start gap-0.5' : 'items-baseline gap-1.5',
             className
           )}
         >

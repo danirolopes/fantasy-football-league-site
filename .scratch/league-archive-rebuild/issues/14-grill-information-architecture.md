@@ -24,7 +24,8 @@ With champion-chronicle visuals ([ticket 05](05-prototype-archive-visual-directi
 - **Seasons** (`/league/:slug/seasons` → `/seasons/:year`): year-rail lives here; Season chapter has standings, weeks → Matchups, draft link.
   - Matchup: `/league/:slug/seasons/:year/matchups/:matchupId`
   - Draft: `/league/:slug/seasons/:year/draft`
-- **Owners** (`/league/:slug/owners` → `/owners/:ownerId`): full Owner wall; Claimed “mine” highlighted; career chapters.
+  - Team (Owner × Season dossier): `/league/:slug/seasons/:year/teams/:ownerId` — campaign stats, chronological Matchups, that Team’s draft picks; Owner-scoped year-rail; entry from career year rows, standings, Champion/RU/Last, Matchup participants.
+- **Owners** (`/league/:slug/owners` → `/owners/:ownerId`): full Owner wall; Claimed “mine” highlighted; career chapters (year → Team page).
 - **Analytics** (`/league/:slug/analytics`): hub categorized into standalone pages:
   - **League records** — all-time standings; placement-points leaderboard (F1 scale); top-10 lowest-scoring games; top-10 highest-scoring games; top-10 largest blowouts; top-10 thinnest margins
   - **Season records** — best campaigns; worst campaigns; most lucky; most unlucky

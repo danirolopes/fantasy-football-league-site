@@ -41,6 +41,7 @@ import { Route as LeagueLeagueSlugAnalyticsBestCampaignsRouteImport } from './ro
 import { Route as LeagueLeagueSlugAnalyticsAllTimeRouteImport } from './routes/league/$leagueSlug/analytics/all-time'
 import { Route as LeagueLeagueSlugSeasonsYearIndexRouteImport } from './routes/league/$leagueSlug/seasons/$year/index'
 import { Route as LeagueLeagueSlugSeasonsYearDraftRouteImport } from './routes/league/$leagueSlug/seasons/$year/draft'
+import { Route as LeagueLeagueSlugSeasonsYearTeamsOwnerIdRouteImport } from './routes/league/$leagueSlug/seasons/$year/teams/$ownerId'
 import { Route as LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRouteImport } from './routes/league/$leagueSlug/seasons/$year/matchups/$matchupId'
 
 const LoginRoute = LoginRouteImport.update({
@@ -225,6 +226,12 @@ const LeagueLeagueSlugSeasonsYearDraftRoute =
     path: '/draft',
     getParentRoute: () => LeagueLeagueSlugSeasonsYearRoute,
   } as any)
+const LeagueLeagueSlugSeasonsYearTeamsOwnerIdRoute =
+  LeagueLeagueSlugSeasonsYearTeamsOwnerIdRouteImport.update({
+    id: '/teams/$ownerId',
+    path: '/teams/$ownerId',
+    getParentRoute: () => LeagueLeagueSlugSeasonsYearRoute,
+  } as any)
 const LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRoute =
   LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRouteImport.update({
     id: '/matchups/$matchupId',
@@ -265,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/league/$leagueSlug/seasons/$year/draft': typeof LeagueLeagueSlugSeasonsYearDraftRoute
   '/league/$leagueSlug/seasons/$year/': typeof LeagueLeagueSlugSeasonsYearIndexRoute
   '/league/$leagueSlug/seasons/$year/matchups/$matchupId': typeof LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRoute
+  '/league/$leagueSlug/seasons/$year/teams/$ownerId': typeof LeagueLeagueSlugSeasonsYearTeamsOwnerIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -297,6 +305,7 @@ export interface FileRoutesByTo {
   '/league/$leagueSlug/seasons/$year/draft': typeof LeagueLeagueSlugSeasonsYearDraftRoute
   '/league/$leagueSlug/seasons/$year': typeof LeagueLeagueSlugSeasonsYearIndexRoute
   '/league/$leagueSlug/seasons/$year/matchups/$matchupId': typeof LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRoute
+  '/league/$leagueSlug/seasons/$year/teams/$ownerId': typeof LeagueLeagueSlugSeasonsYearTeamsOwnerIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -333,6 +342,7 @@ export interface FileRoutesById {
   '/league/$leagueSlug/seasons/$year/draft': typeof LeagueLeagueSlugSeasonsYearDraftRoute
   '/league/$leagueSlug/seasons/$year/': typeof LeagueLeagueSlugSeasonsYearIndexRoute
   '/league/$leagueSlug/seasons/$year/matchups/$matchupId': typeof LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRoute
+  '/league/$leagueSlug/seasons/$year/teams/$ownerId': typeof LeagueLeagueSlugSeasonsYearTeamsOwnerIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -369,6 +379,7 @@ export interface FileRouteTypes {
     | '/league/$leagueSlug/seasons/$year/draft'
     | '/league/$leagueSlug/seasons/$year/'
     | '/league/$leagueSlug/seasons/$year/matchups/$matchupId'
+    | '/league/$leagueSlug/seasons/$year/teams/$ownerId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -401,6 +412,7 @@ export interface FileRouteTypes {
     | '/league/$leagueSlug/seasons/$year/draft'
     | '/league/$leagueSlug/seasons/$year'
     | '/league/$leagueSlug/seasons/$year/matchups/$matchupId'
+    | '/league/$leagueSlug/seasons/$year/teams/$ownerId'
   id:
     | '__root__'
     | '/'
@@ -436,6 +448,7 @@ export interface FileRouteTypes {
     | '/league/$leagueSlug/seasons/$year/draft'
     | '/league/$leagueSlug/seasons/$year/'
     | '/league/$leagueSlug/seasons/$year/matchups/$matchupId'
+    | '/league/$leagueSlug/seasons/$year/teams/$ownerId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -674,6 +687,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeagueLeagueSlugSeasonsYearDraftRouteImport
       parentRoute: typeof LeagueLeagueSlugSeasonsYearRoute
     }
+    '/league/$leagueSlug/seasons/$year/teams/$ownerId': {
+      id: '/league/$leagueSlug/seasons/$year/teams/$ownerId'
+      path: '/teams/$ownerId'
+      fullPath: '/league/$leagueSlug/seasons/$year/teams/$ownerId'
+      preLoaderRoute: typeof LeagueLeagueSlugSeasonsYearTeamsOwnerIdRouteImport
+      parentRoute: typeof LeagueLeagueSlugSeasonsYearRoute
+    }
     '/league/$leagueSlug/seasons/$year/matchups/$matchupId': {
       id: '/league/$leagueSlug/seasons/$year/matchups/$matchupId'
       path: '/matchups/$matchupId'
@@ -706,6 +726,7 @@ interface LeagueLeagueSlugSeasonsYearRouteChildren {
   LeagueLeagueSlugSeasonsYearDraftRoute: typeof LeagueLeagueSlugSeasonsYearDraftRoute
   LeagueLeagueSlugSeasonsYearIndexRoute: typeof LeagueLeagueSlugSeasonsYearIndexRoute
   LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRoute: typeof LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRoute
+  LeagueLeagueSlugSeasonsYearTeamsOwnerIdRoute: typeof LeagueLeagueSlugSeasonsYearTeamsOwnerIdRoute
 }
 
 const LeagueLeagueSlugSeasonsYearRouteChildren: LeagueLeagueSlugSeasonsYearRouteChildren =
@@ -716,6 +737,8 @@ const LeagueLeagueSlugSeasonsYearRouteChildren: LeagueLeagueSlugSeasonsYearRoute
       LeagueLeagueSlugSeasonsYearIndexRoute,
     LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRoute:
       LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRoute,
+    LeagueLeagueSlugSeasonsYearTeamsOwnerIdRoute:
+      LeagueLeagueSlugSeasonsYearTeamsOwnerIdRoute,
   }
 
 const LeagueLeagueSlugSeasonsYearRouteWithChildren =

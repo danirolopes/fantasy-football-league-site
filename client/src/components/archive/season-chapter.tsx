@@ -53,11 +53,13 @@ function sortStandings(rows: StandingRow[], mode: StandingsMode): StandingRow[] 
 
 function StandingsList({
   leagueSlug,
+  year,
   standings,
   mode,
   myClaimOwnerId,
 }: {
   leagueSlug: string;
+  year: number;
   standings: StandingRow[];
   mode: StandingsMode;
   myClaimOwnerId: string | null;
@@ -78,8 +80,8 @@ function StandingsList({
           <TeamLogo name={row.teamName} logoPath={row.logoPath} className="h-10 w-10" />
           <div className="min-w-0 flex-1">
             <Link
-              to="/league/$leagueSlug/owners/$ownerId"
-              params={{ leagueSlug, ownerId: row.ownerId }}
+              to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+              params={{ leagueSlug, year: String(year), ownerId: row.ownerId }}
               className="truncate font-display text-lg hover:text-league-accent"
             >
               {row.ownerDisplayName}
@@ -200,8 +202,8 @@ export function SeasonChapterView({
                 <T>Champion</T>
               </p>
               <Link
-                to="/league/$leagueSlug/owners/$ownerId"
-                params={{ leagueSlug, ownerId: champion.ownerId }}
+                to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+                params={{ leagueSlug, year: String(year), ownerId: champion.ownerId }}
                 className="mt-2 block break-words font-display text-4xl hover:text-league-accent"
               >
                 {champion.ownerDisplayName}
@@ -227,8 +229,8 @@ export function SeasonChapterView({
                     <T>Runner-up</T>
                   </p>
                   <Link
-                    to="/league/$leagueSlug/owners/$ownerId"
-                    params={{ leagueSlug, ownerId: runnerUp.ownerId }}
+                    to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+                    params={{ leagueSlug, year: String(year), ownerId: runnerUp.ownerId }}
                     className="mt-2 block break-words font-display text-2xl hover:text-league-accent"
                   >
                     {runnerUp.ownerDisplayName}
@@ -246,8 +248,8 @@ export function SeasonChapterView({
                     <T>Last place</T>
                   </p>
                   <Link
-                    to="/league/$leagueSlug/owners/$ownerId"
-                    params={{ leagueSlug, ownerId: lastPlace.ownerId }}
+                    to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+                    params={{ leagueSlug, year: String(year), ownerId: lastPlace.ownerId }}
                     className="mt-2 block break-words font-display text-2xl hover:text-league-accent"
                   >
                     {lastPlace.ownerDisplayName}
@@ -303,6 +305,7 @@ export function SeasonChapterView({
             >
               <StandingsList
                 leagueSlug={leagueSlug}
+                year={year}
                 standings={standings}
                 mode="final"
                 myClaimOwnerId={myClaimOwnerId}
@@ -314,6 +317,7 @@ export function SeasonChapterView({
             >
               <StandingsList
                 leagueSlug={leagueSlug}
+                year={year}
                 standings={standings}
                 mode="regular"
                 myClaimOwnerId={myClaimOwnerId}
@@ -323,6 +327,7 @@ export function SeasonChapterView({
         ) : (
           <StandingsList
             leagueSlug={leagueSlug}
+            year={year}
             standings={standings}
             mode="regular"
             myClaimOwnerId={myClaimOwnerId}

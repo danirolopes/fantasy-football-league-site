@@ -3,20 +3,50 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { T, t } from 'gt-react';
+import { BarChart3, CalendarRange, Settings, Users, type LucideIcon } from 'lucide-react';
 import { LocaleSelector } from '@/components/locale-selector';
+import { cn } from '@/lib/utils';
 import { setLastVisitedLeagueSlug } from '@/lib/last-visited-league';
 import { api } from '../../../../convex/_generated/api';
 
 type PrimaryNavItem =
-  | { to: '/league/$leagueSlug'; label: string; active: 'seasons' }
-  | { to: '/league/$leagueSlug/owners'; label: string; active: 'prefix' }
-  | { to: '/league/$leagueSlug/analytics'; label: string; active: 'prefix' };
+  | {
+      to: '/league/$leagueSlug';
+      label: string;
+      active: 'seasons';
+      icon: LucideIcon;
+    }
+  | {
+      to: '/league/$leagueSlug/owners';
+      label: string;
+      active: 'prefix';
+      icon: LucideIcon;
+    }
+  | {
+      to: '/league/$leagueSlug/analytics';
+      label: string;
+      active: 'prefix';
+      icon: LucideIcon;
+    }
+  | {
+      to: '/league/$leagueSlug/settings';
+      label: string;
+      active: 'settings';
+      icon: LucideIcon;
+    };
 
 const primaryNav: PrimaryNavItem[] = [
-  { to: '/league/$leagueSlug', label: t('Seasons'), active: 'seasons' },
-  { to: '/league/$leagueSlug/owners', label: t('Owners'), active: 'prefix' },
-  { to: '/league/$leagueSlug/analytics', label: t('Analytics'), active: 'prefix' },
+  { to: '/league/$leagueSlug', label: t('Seasons'), active: 'seasons', icon: CalendarRange },
+  { to: '/league/$leagueSlug/owners', label: t('Owners'), active: 'prefix', icon: Users },
+  { to: '/league/$leagueSlug/analytics', label: t('Analytics'), active: 'prefix', icon: BarChart3 },
 ];
+
+const settingsNavItem: PrimaryNavItem = {
+  to: '/league/$leagueSlug/settings',
+  label: t('Settings'),
+  active: 'settings',
+  icon: Settings,
+};
 
 function isPrimaryNavActive(item: PrimaryNavItem, pathname: string, leagueSlug: string): boolean {
   const base = `/league/${leagueSlug}`;
@@ -25,6 +55,9 @@ function isPrimaryNavActive(item: PrimaryNavItem, pathname: string, leagueSlug: 
   }
   if (item.active === 'prefix') {
     return pathname.startsWith(item.to.replace('$leagueSlug', leagueSlug));
+  }
+  if (item.active === 'settings') {
+    return pathname.startsWith(`${base}/settings`);
   }
   const _exhaustive: never = item;
   return _exhaustive;
@@ -76,9 +109,11 @@ export function LeagueChrome({
     };
   }, [switcherOpen]);
 
+  const navItems = showSettings ? [...primaryNav, settingsNavItem] : primaryNav;
+
   return (
     <div
-      className="min-h-screen bg-league-bg text-league-fg"
+      className="min-h-screen bg-league-bg pb-[calc(4.25rem+env(safe-area-inset-bottom))] text-league-fg md:pb-0"
       data-league-palette={paletteKey}
       data-testid="league-archive"
     >
@@ -156,10 +191,13 @@ export function LeagueChrome({
               )}
             </div>
           </div>
-          <nav className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-1 font-display text-xs tracking-[0.2em] whitespace-nowrap text-league-muted uppercase">
-            {primaryNav.map((item) => (
+          <nav
+            className="-mx-1 hidden gap-4 overflow-x-auto px-1 pb-1 font-display text-xs tracking-[0.2em] whitespace-nowrap text-league-muted uppercase md:flex"
+            aria-label={t('League')}
+          >
+            {navItems.map((item) => (
               <Link
-                key={item.label}
+                key={item.to}
                 to={item.to}
                 params={{ leagueSlug }}
                 className={
@@ -171,19 +209,43 @@ export function LeagueChrome({
                 {item.label}
               </Link>
             ))}
-            {showSettings ? (
-              <Link
-                to="/league/$leagueSlug/settings"
-                params={{ leagueSlug }}
-                className="hover:text-league-accent [&.active]:text-league-accent"
-              >
-                <T>Settings</T>
-              </Link>
-            ) : null}
           </nav>
         </div>
       </header>
       {children}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-league-border/80 bg-league-bg/95 backdrop-blur md:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        aria-label={t('League')}
+        data-testid="league-bottom-nav"
+      >
+        <ul className="mx-auto flex max-w-lg">
+          {navItems.map((item) => {
+            const active = isPrimaryNavActive(item, pathname, leagueSlug);
+            const Icon = item.icon;
+            return (
+              <li key={item.to} className="min-w-0 flex-1">
+                <Link
+                  to={item.to}
+                  params={{ leagueSlug }}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 pb-1 font-display text-[10px] tracking-[0.12em] uppercase transition-colors',
+                    active ? 'text-league-accent' : 'text-league-muted'
+                  )}
+                >
+                  <Icon
+                    className="size-5 shrink-0"
+                    strokeWidth={active ? 2.25 : 1.75}
+                    aria-hidden
+                  />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 }

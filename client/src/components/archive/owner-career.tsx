@@ -167,8 +167,12 @@ export function OwnerCareerView({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-3">
                   <Link
-                    to="/league/$leagueSlug/seasons/$year"
-                    params={{ leagueSlug, year: String(season.year) }}
+                    to="/league/$leagueSlug/seasons/$year/teams/$ownerId"
+                    params={{
+                      leagueSlug,
+                      year: String(season.year),
+                      ownerId,
+                    }}
                     className="font-display text-3xl text-league-accent hover:text-league-fg"
                   >
                     {season.year}

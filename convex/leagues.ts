@@ -10,6 +10,12 @@ import {
   updateLeagueProfileSchema,
 } from './lib/forms';
 import { generateInviteToken } from './lib/inviteToken';
+import {
+  campaignLuck,
+  placementPointsForRank,
+  winPct,
+  type AnalyticsMatchup,
+} from './lib/analyticsMetrics';
 import { canBrowseLeagueArchive, optionalAuthUserId } from './lib/leagueArchiveAccess';
 import { requireLeagueAdminOrPlatformAdmin } from './lib/leagueMembership';
 import { inferSeasonStatus, isSeasonComplete } from './lib/seasonStatus';
@@ -981,6 +987,240 @@ export const listSeasonDraftPicks = query({
       year: season.year,
       provider: season.provider,
       picks,
+    };
+  },
+});
+
+const teamMatchupRowValidator = v.object({
+  matchupId: v.id('matchups'),
+  week: v.number(),
+  phase: matchupPhaseValidator,
+  opponentOwnerId: v.id('owners'),
+  opponentOwnerName: v.string(),
+  opponentTeamName: v.string(),
+  teamScore: v.number(),
+  opponentScore: v.number(),
+  result: v.union(v.literal('win'), v.literal('loss'), v.literal('tie')),
+});
+
+const teamDraftPickValidator = v.object({
+  pickOverall: v.number(),
+  round: v.number(),
+  pickInRound: v.number(),
+  playerId: v.string(),
+  playerName: v.string(),
+  playerPosition: v.string(),
+});
+
+/** Season dossier for one Team (Owner × Season). */
+export const getTeamSeasonDossier = query({
+  args: {
+    slug: v.string(),
+    year: v.number(),
+    ownerId: v.id('owners'),
+  },
+  returns: v.union(
+    v.object({
+      access: v.literal('full'),
+      season: v.object({
+        year: v.number(),
+        provider: providerValidator,
+        isComplete: v.boolean(),
+      }),
+      owner: v.object({
+        ownerId: v.id('owners'),
+        displayName: v.string(),
+      }),
+      team: v.object({
+        teamId: v.id('teams'),
+        name: v.string(),
+        logoPath: v.union(v.string(), v.null()),
+        wins: v.union(v.number(), v.null()),
+        losses: v.union(v.number(), v.null()),
+        ties: v.union(v.number(), v.null()),
+        winPct: v.union(v.number(), v.null()),
+        regularSeasonRank: v.union(v.number(), v.null()),
+        finalRank: v.union(v.number(), v.null()),
+        pointsFor: v.union(v.number(), v.null()),
+        pointsAgainst: v.union(v.number(), v.null()),
+        luck: v.number(),
+        expectedWins: v.number(),
+        placementPoints: v.union(v.number(), v.null()),
+      }),
+      ownerYears: v.array(v.number()),
+      matchups: v.array(teamMatchupRowValidator),
+      draftPicks: v.array(teamDraftPickValidator),
+    }),
+    v.object({ access: v.literal('gated') }),
+    v.null()
+  ),
+  handler: async (ctx, args) => {
+    const league = await ctx.db
+      .query('leagues')
+      .withIndex('by_slug', (q) => q.eq('slug', args.slug))
+      .unique();
+    if (!league) {
+      return null;
+    }
+
+    const userId = await optionalAuthUserId(ctx);
+    if (!(await canBrowseLeagueArchive(ctx, league, userId))) {
+      return { access: 'gated' as const };
+    }
+
+    const owner = await ctx.db.get(args.ownerId);
+    if (!owner || owner.leagueId !== league._id) {
+      return null;
+    }
+
+    const season = await ctx.db
+      .query('seasons')
+      .withIndex('by_league_and_year', (q) => q.eq('leagueId', league._id).eq('year', args.year))
+      .unique();
+    if (!season) {
+      return null;
+    }
+
+    const seasonTeams = await ctx.db
+      .query('teams')
+      .withIndex('by_season', (q) => q.eq('seasonId', season._id))
+      .collect();
+    const team = seasonTeams.find((row) => row.ownerId === args.ownerId);
+    if (!team) {
+      return null;
+    }
+
+    const seasonComplete = isSeasonComplete({
+      status: inferSeasonStatus({
+        provider: season.provider,
+        status: season.status,
+        teams: seasonTeams,
+      }),
+    });
+
+    const ownerTeams = await ctx.db
+      .query('teams')
+      .withIndex('by_owner', (q) => q.eq('ownerId', args.ownerId))
+      .collect();
+    const ownerYearSet = new Set<number>();
+    for (const ownerTeam of ownerTeams) {
+      const ownerSeason = await ctx.db.get(ownerTeam.seasonId);
+      if (ownerSeason && ownerSeason.leagueId === league._id) {
+        ownerYearSet.add(ownerSeason.year);
+      }
+    }
+    const ownerYears = [...ownerYearSet].toSorted((a, b) => a - b);
+
+    const seasonMatchups = await ctx.db
+      .query('matchups')
+      .withIndex('by_season', (q) => q.eq('seasonId', season._id))
+      .collect();
+
+    const analyticsMatchups: AnalyticsMatchup[] = seasonMatchups.map((matchup) => ({
+      id: matchup._id,
+      seasonId: matchup.seasonId,
+      week: matchup.week,
+      phase: matchup.phase,
+      teamAId: matchup.teamAId,
+      teamBId: matchup.teamBId,
+      teamAScore: matchup.teamAScore,
+      teamBScore: matchup.teamBScore,
+      winnerTeamId: matchup.winnerTeamId ?? null,
+    }));
+    const { luck, expectedWins } = campaignLuck(team._id, analyticsMatchups);
+
+    const wins = team.regularSeasonWins ?? null;
+    const losses = team.regularSeasonLosses ?? null;
+    const ties = team.regularSeasonTies ?? null;
+    const computedWinPct =
+      wins !== null && losses !== null ? winPct(wins, losses, ties ?? 0) : null;
+    const finalRank = seasonComplete ? (team.finalRank ?? null) : null;
+    const placementPoints =
+      seasonComplete && finalRank !== null ? placementPointsForRank(finalRank) : null;
+
+    const teamMatchups = seasonMatchups
+      .filter((matchup) => matchup.teamAId === team._id || matchup.teamBId === team._id)
+      .toSorted((a, b) => a.week - b.week || a._creationTime - b._creationTime);
+
+    const matchupRows = [];
+    for (const matchup of teamMatchups) {
+      const isTeamA = matchup.teamAId === team._id;
+      const opponentTeam = await ctx.db.get(isTeamA ? matchup.teamBId : matchup.teamAId);
+      if (!opponentTeam) {
+        continue;
+      }
+      const opponentOwner = await ctx.db.get(opponentTeam.ownerId);
+      if (!opponentOwner) {
+        continue;
+      }
+      const teamScore = isTeamA ? matchup.teamAScore : matchup.teamBScore;
+      const opponentScore = isTeamA ? matchup.teamBScore : matchup.teamAScore;
+      const result =
+        teamScore > opponentScore
+          ? ('win' as const)
+          : teamScore < opponentScore
+            ? ('loss' as const)
+            : ('tie' as const);
+      matchupRows.push({
+        matchupId: matchup._id,
+        week: matchup.week,
+        phase: matchup.phase,
+        opponentOwnerId: opponentOwner._id,
+        opponentOwnerName: opponentOwner.displayName,
+        opponentTeamName: opponentTeam.name,
+        teamScore,
+        opponentScore,
+        result,
+      });
+    }
+
+    const draftPicks = (
+      await ctx.db
+        .query('draftPicks')
+        .withIndex('by_season_and_overall', (q) => q.eq('seasonId', season._id))
+        .collect()
+    )
+      .filter((pick) => pick.teamId === team._id)
+      .toSorted((a, b) => a.pickOverall - b.pickOverall)
+      .map((pick) => ({
+        pickOverall: pick.pickOverall,
+        round: pick.round,
+        pickInRound: pick.pickInRound,
+        playerId: pick.playerId,
+        playerName: pick.playerName,
+        playerPosition: pick.playerPosition,
+      }));
+
+    return {
+      access: 'full' as const,
+      season: {
+        year: season.year,
+        provider: season.provider,
+        isComplete: seasonComplete,
+      },
+      owner: {
+        ownerId: owner._id,
+        displayName: owner.displayName,
+      },
+      team: {
+        teamId: team._id,
+        name: team.name,
+        logoPath: team.logoPath ?? null,
+        wins,
+        losses,
+        ties,
+        winPct: computedWinPct,
+        regularSeasonRank: team.regularSeasonRank ?? null,
+        finalRank,
+        pointsFor: team.pointsFor ?? null,
+        pointsAgainst: team.pointsAgainst ?? null,
+        luck,
+        expectedWins,
+        placementPoints,
+      },
+      ownerYears,
+      matchups: matchupRows,
+      draftPicks,
     };
   },
 });
