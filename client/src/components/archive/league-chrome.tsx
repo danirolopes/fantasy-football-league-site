@@ -3,7 +3,7 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { T, t } from 'gt-react';
-import { BarChart3, CalendarRange, Settings, Users, type LucideIcon } from 'lucide-react';
+import { BarChart3, CalendarRange, Settings, Shirt, Users, type LucideIcon } from 'lucide-react';
 import { LocaleSelector } from '@/components/locale-selector';
 import { cn } from '@/lib/utils';
 import { setLastVisitedLeagueSlug } from '@/lib/last-visited-league';
@@ -11,65 +11,74 @@ import { api } from '../../../../convex/_generated/api';
 
 type PrimaryNavItem =
   | {
+      key: string;
       to: '/league/$leagueSlug';
+      params: { leagueSlug: string };
       label: ReactNode;
       active: 'seasons';
       icon: LucideIcon;
     }
   | {
+      key: string;
       to: '/league/$leagueSlug/owners';
+      params: { leagueSlug: string };
       label: ReactNode;
-      active: 'prefix';
+      active: 'owners';
       icon: LucideIcon;
     }
   | {
+      key: string;
+      to: '/league/$leagueSlug/owners/$ownerSlug';
+      params: { leagueSlug: string; ownerSlug: string };
+      label: ReactNode;
+      active: 'my-team';
+      icon: LucideIcon;
+    }
+  | {
+      key: string;
       to: '/league/$leagueSlug/analytics';
+      params: { leagueSlug: string };
       label: ReactNode;
-      active: 'prefix';
+      active: 'analytics';
       icon: LucideIcon;
     }
   | {
+      key: string;
       to: '/league/$leagueSlug/settings';
+      params: { leagueSlug: string };
       label: ReactNode;
       active: 'settings';
       icon: LucideIcon;
     };
 
-const primaryNav: PrimaryNavItem[] = [
-  {
-    to: '/league/$leagueSlug',
-    label: <T>Seasons</T>,
-    active: 'seasons',
-    icon: CalendarRange,
-  },
-  {
-    to: '/league/$leagueSlug/owners',
-    label: <T>Owners</T>,
-    active: 'prefix',
-    icon: Users,
-  },
-  {
-    to: '/league/$leagueSlug/analytics',
-    label: <T>Analytics</T>,
-    active: 'prefix',
-    icon: BarChart3,
-  },
-];
-
-const settingsNavItem: PrimaryNavItem = {
-  to: '/league/$leagueSlug/settings',
-  label: <T>Settings</T>,
-  active: 'settings',
-  icon: Settings,
-};
-
-function isPrimaryNavActive(item: PrimaryNavItem, pathname: string, leagueSlug: string): boolean {
+function isPrimaryNavActive(
+  item: PrimaryNavItem,
+  pathname: string,
+  leagueSlug: string,
+  myClaimOwnerSlug: string | null
+): boolean {
   const base = `/league/${leagueSlug}`;
   if (item.active === 'seasons') {
     return pathname === base || pathname === `${base}/` || pathname.startsWith(`${base}/seasons`);
   }
-  if (item.active === 'prefix') {
-    return pathname.startsWith(item.to.replace('$leagueSlug', leagueSlug));
+  if (item.active === 'owners') {
+    if (pathname === `${base}/owners` || pathname === `${base}/owners/`) {
+      return true;
+    }
+    if (!pathname.startsWith(`${base}/owners/`)) {
+      return false;
+    }
+    // Claimed Owner career is "My Team"; other Owner pages stay under Owners.
+    if (myClaimOwnerSlug && pathname === `${base}/owners/${myClaimOwnerSlug}`) {
+      return false;
+    }
+    return true;
+  }
+  if (item.active === 'my-team') {
+    return pathname === `${base}/owners/${item.params.ownerSlug}`;
+  }
+  if (item.active === 'analytics') {
+    return pathname.startsWith(`${base}/analytics`);
   }
   if (item.active === 'settings') {
     return pathname.startsWith(`${base}/settings`);
@@ -94,6 +103,19 @@ export function LeagueChrome({
   const { isAuthenticated } = useConvexAuth();
   const { signOut } = useAuthActions();
   const myLeagues = useQuery(api.leagues.listMyLeagues, isAuthenticated ? {} : 'skip');
+  const claimState = useQuery(
+    api.claims.getClaimPromptState,
+    isAuthenticated ? { slug: leagueSlug } : 'skip'
+  );
+  const ownersData = useQuery(
+    api.leagues.listLeagueOwners,
+    isAuthenticated && claimState?.myClaimOwnerId ? { slug: leagueSlug } : 'skip'
+  );
+  const myClaimOwnerSlug =
+    ownersData?.access === 'full' && claimState?.myClaimOwnerId
+      ? (ownersData.owners.find((owner) => owner.ownerId === claimState.myClaimOwnerId)
+          ?.ownerSlug ?? null)
+      : null;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
@@ -124,7 +146,52 @@ export function LeagueChrome({
     };
   }, [switcherOpen]);
 
-  const navItems = showSettings ? [...primaryNav, settingsNavItem] : primaryNav;
+  const navItems: PrimaryNavItem[] = [
+    {
+      key: 'seasons',
+      to: '/league/$leagueSlug',
+      params: { leagueSlug },
+      label: <T>Seasons</T>,
+      active: 'seasons',
+      icon: CalendarRange,
+    },
+    {
+      key: 'owners',
+      to: '/league/$leagueSlug/owners',
+      params: { leagueSlug },
+      label: <T>Owners</T>,
+      active: 'owners',
+      icon: Users,
+    },
+  ];
+  if (isAuthenticated && myClaimOwnerSlug) {
+    navItems.push({
+      key: 'my-team',
+      to: '/league/$leagueSlug/owners/$ownerSlug',
+      params: { leagueSlug, ownerSlug: myClaimOwnerSlug },
+      label: <T>My Team</T>,
+      active: 'my-team',
+      icon: Shirt,
+    });
+  }
+  navItems.push({
+    key: 'analytics',
+    to: '/league/$leagueSlug/analytics',
+    params: { leagueSlug },
+    label: <T>Analytics</T>,
+    active: 'analytics',
+    icon: BarChart3,
+  });
+  if (showSettings) {
+    navItems.push({
+      key: 'settings',
+      to: '/league/$leagueSlug/settings',
+      params: { leagueSlug },
+      label: <T>Settings</T>,
+      active: 'settings',
+      icon: Settings,
+    });
+  }
 
   return (
     <div
@@ -212,11 +279,12 @@ export function LeagueChrome({
           >
             {navItems.map((item) => (
               <Link
-                key={item.to}
+                key={item.key}
                 to={item.to}
-                params={{ leagueSlug }}
+                params={item.params}
+                data-testid={item.key === 'my-team' ? 'nav-my-team' : undefined}
                 className={
-                  isPrimaryNavActive(item, pathname, leagueSlug)
+                  isPrimaryNavActive(item, pathname, leagueSlug, myClaimOwnerSlug)
                     ? 'text-league-accent hover:text-league-accent'
                     : 'hover:text-league-accent'
                 }
@@ -236,14 +304,15 @@ export function LeagueChrome({
       >
         <ul className="mx-auto flex max-w-lg">
           {navItems.map((item) => {
-            const active = isPrimaryNavActive(item, pathname, leagueSlug);
+            const active = isPrimaryNavActive(item, pathname, leagueSlug, myClaimOwnerSlug);
             const Icon = item.icon;
             return (
-              <li key={item.to} className="min-w-0 flex-1">
+              <li key={item.key} className="min-w-0 flex-1">
                 <Link
                   to={item.to}
-                  params={{ leagueSlug }}
+                  params={item.params}
                   aria-current={active ? 'page' : undefined}
+                  data-testid={item.key === 'my-team' ? 'nav-my-team-mobile' : undefined}
                   className={cn(
                     'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 pb-1 font-display text-[10px] tracking-[0.12em] uppercase transition-colors',
                     active ? 'text-league-accent' : 'text-league-muted'
