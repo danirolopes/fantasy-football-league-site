@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
-import { T, t } from 'gt-react';
+import { T } from 'gt-react';
 import type { ReactNode } from 'react';
 import { AnalyticsLoading, ArchiveUnavailable } from '@/components/archive/analytics-board';
 import { api } from '../../../../../../convex/_generated/api';
@@ -12,64 +12,64 @@ export const Route = createFileRoute('/league/$leagueSlug/analytics/')({
 const LEAGUE_RECORDS = [
   {
     to: '/league/$leagueSlug/analytics/all-time' as const,
-    title: t('All-time standings'),
-    blurb: t('Career W-L-T across every completed Matchup.'),
+    title: <T>All-time standings</T>,
+    blurb: <T>Career W-L-T across every completed Matchup.</T>,
   },
   {
     to: '/league/$leagueSlug/analytics/placement-points' as const,
-    title: t('Placement points'),
-    blurb: t('F1-scale career board from final Season place.'),
+    title: <T>Placement points</T>,
+    blurb: <T>F1-scale career board from final Season place.</T>,
   },
   {
     to: '/league/$leagueSlug/analytics/top-scores' as const,
-    title: t('Highest & lowest scores'),
-    blurb: t('Top-10 Team-side scoring performances.'),
+    title: <T>Highest & lowest scores</T>,
+    blurb: <T>Top-10 Team-side scoring performances.</T>,
   },
   {
     to: '/league/$leagueSlug/analytics/blowouts' as const,
-    title: t('Largest blowouts'),
-    blurb: t('Widest winning margins in completed Matchups.'),
+    title: <T>Largest blowouts</T>,
+    blurb: <T>Widest winning margins in completed Matchups.</T>,
   },
   {
     to: '/league/$leagueSlug/analytics/margins' as const,
-    title: t('Thinnest margins'),
-    blurb: t('Closest finishes — ties excluded.'),
+    title: <T>Thinnest margins</T>,
+    blurb: <T>Closest finishes — ties excluded.</T>,
   },
 ];
 
 const SEASON_RECORDS = [
   {
     to: '/league/$leagueSlug/analytics/best-campaigns' as const,
-    title: t('Best campaigns'),
-    blurb: t('Highest win% for one Owner’s Team in one Season.'),
+    title: <T>Best campaigns</T>,
+    blurb: <T>Highest win% for one Owner’s Team in one Season.</T>,
   },
   {
     to: '/league/$leagueSlug/analytics/worst-campaigns' as const,
-    title: t('Worst campaigns'),
-    blurb: t('Lowest win% for one Owner’s Team in one Season.'),
+    title: <T>Worst campaigns</T>,
+    blurb: <T>Lowest win% for one Owner’s Team in one Season.</T>,
   },
   {
     to: '/league/$leagueSlug/analytics/most-lucky' as const,
-    title: t('Most lucky'),
-    blurb: t('Biggest surplus of actual wins over expected.'),
+    title: <T>Most lucky</T>,
+    blurb: <T>Biggest surplus of actual wins over expected.</T>,
   },
   {
     to: '/league/$leagueSlug/analytics/most-unlucky' as const,
-    title: t('Most unlucky'),
-    blurb: t('Biggest deficit of actual wins versus expected.'),
+    title: <T>Most unlucky</T>,
+    blurb: <T>Biggest deficit of actual wins versus expected.</T>,
   },
 ];
 
 const RIVALRY_RECORDS = [
   {
     to: '/league/$leagueSlug/analytics/rivalry' as const,
-    title: t('Most lopsided'),
-    blurb: t('Top-10 series farthest from .500.'),
+    title: <T>Most lopsided</T>,
+    blurb: <T>Top-10 series farthest from .500.</T>,
   },
   {
     to: '/league/$leagueSlug/analytics/rivalry-matrix' as const,
-    title: t('Record matrix'),
-    blurb: t('Owner head-to-head grid.'),
+    title: <T>Record matrix</T>,
+    blurb: <T>Owner head-to-head grid.</T>,
   },
 ];
 
@@ -111,8 +111,8 @@ function Category({
       | (typeof LEAGUE_RECORDS)[number]['to']
       | (typeof SEASON_RECORDS)[number]['to']
       | (typeof RIVALRY_RECORDS)[number]['to'];
-    title: string;
-    blurb: string;
+    title: ReactNode;
+    blurb: ReactNode;
   }>;
   leagueSlug: string;
 }) {

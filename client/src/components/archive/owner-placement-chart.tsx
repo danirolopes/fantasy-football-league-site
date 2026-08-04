@@ -16,18 +16,18 @@ type PlacementPoint = {
   played: boolean;
 };
 
-const chartConfig = {
-  place: {
-    label: t('Place'),
-    color: 'hsl(var(--chart-1))',
-  },
-  teamCount: {
-    label: t('League size'),
-    color: 'hsl(var(--muted-foreground))',
-  },
-} satisfies ChartConfig;
-
 export function OwnerPlacementChart({ timeline }: { timeline: PlacementPoint[] }) {
+  const chartConfig = {
+    place: {
+      label: t('Place'),
+      color: 'hsl(var(--chart-1))',
+    },
+    teamCount: {
+      label: t('League size'),
+      color: 'hsl(var(--muted-foreground))',
+    },
+  } satisfies ChartConfig;
+
   const chartData = [...timeline]
     .toSorted((a, b) => a.year - b.year)
     .map((point) => ({

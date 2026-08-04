@@ -115,14 +115,16 @@ export function LeagueHomeView({
                     params={{ leagueSlug, year: String(c.year) }}
                     className="group block text-left"
                   >
-                    <span className="font-display text-5xl font-bold text-league-accent/90 transition-colors group-hover:text-league-accent">
+                    <span className="font-display text-5xl font-bold text-league-accent/90 transition-[color,filter] group-hover:text-league-accent group-hover:brightness-125">
                       {c.year}
                     </span>
-                    <span className="mt-2 block break-words text-2xl font-medium">
+                    <span className="mt-2 block break-words text-2xl font-medium transition-colors group-hover:text-league-accent">
                       {c.ownerDisplayName}
                       {isMyClaimedOwner(myClaimOwnerId, c.ownerId) ? <YouTag /> : null}
                     </span>
-                    <span className="block break-words text-league-muted">{c.teamName}</span>
+                    <span className="block break-words text-league-muted transition-colors group-hover:text-league-accent/80">
+                      {c.teamName}
+                    </span>
                   </Link>
                 </li>
               );

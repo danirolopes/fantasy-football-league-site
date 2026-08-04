@@ -1,7 +1,5 @@
-import { T, t } from 'gt-react';
+import { T } from 'gt-react';
 import { YouTag } from '@/components/archive/you-tag';
-
-const emptySlotLabel = t('Empty slot');
 
 type LineupSlot = {
   slot: string;
@@ -78,7 +76,7 @@ function LineupColumn({
                           : 'font-display text-sm'
                       }
                     >
-                      {empty ? emptySlotLabel : playerName}
+                      {empty ? <T>Empty slot</T> : playerName}
                     </span>
                     {!empty && slot.playerPosition ? (
                       <span className="ml-2 text-xs text-league-muted">{slot.playerPosition}</span>
@@ -115,7 +113,7 @@ function LineupColumn({
                               : 'font-display text-sm'
                           }
                         >
-                          {empty ? emptySlotLabel : playerName}
+                          {empty ? <T>Empty slot</T> : playerName}
                         </span>
                         {!empty && slot.playerPosition ? (
                           <span className="ml-2 text-xs text-league-muted">

@@ -12,38 +12,53 @@ import { api } from '../../../../convex/_generated/api';
 type PrimaryNavItem =
   | {
       to: '/league/$leagueSlug';
-      label: string;
+      label: ReactNode;
       active: 'seasons';
       icon: LucideIcon;
     }
   | {
       to: '/league/$leagueSlug/owners';
-      label: string;
+      label: ReactNode;
       active: 'prefix';
       icon: LucideIcon;
     }
   | {
       to: '/league/$leagueSlug/analytics';
-      label: string;
+      label: ReactNode;
       active: 'prefix';
       icon: LucideIcon;
     }
   | {
       to: '/league/$leagueSlug/settings';
-      label: string;
+      label: ReactNode;
       active: 'settings';
       icon: LucideIcon;
     };
 
 const primaryNav: PrimaryNavItem[] = [
-  { to: '/league/$leagueSlug', label: t('Seasons'), active: 'seasons', icon: CalendarRange },
-  { to: '/league/$leagueSlug/owners', label: t('Owners'), active: 'prefix', icon: Users },
-  { to: '/league/$leagueSlug/analytics', label: t('Analytics'), active: 'prefix', icon: BarChart3 },
+  {
+    to: '/league/$leagueSlug',
+    label: <T>Seasons</T>,
+    active: 'seasons',
+    icon: CalendarRange,
+  },
+  {
+    to: '/league/$leagueSlug/owners',
+    label: <T>Owners</T>,
+    active: 'prefix',
+    icon: Users,
+  },
+  {
+    to: '/league/$leagueSlug/analytics',
+    label: <T>Analytics</T>,
+    active: 'prefix',
+    icon: BarChart3,
+  },
 ];
 
 const settingsNavItem: PrimaryNavItem = {
   to: '/league/$leagueSlug/settings',
-  label: t('Settings'),
+  label: <T>Settings</T>,
   active: 'settings',
   icon: Settings,
 };
