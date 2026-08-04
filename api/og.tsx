@@ -1,7 +1,8 @@
 import { ImageResponse } from '@vercel/og';
 
+// @vercel/og is supported on the Node.js runtime (not Edge) for /api routes.
 export const config = {
-  runtime: 'edge',
+  runtime: 'nodejs',
 };
 
 const DEFAULT_TITLE = 'Fantasy HoF';
@@ -15,7 +16,7 @@ function clampTitle(raw: string | null): string {
   return `${trimmed.slice(0, MAX_TITLE_LENGTH - 1).trimEnd()}…`;
 }
 
-export default function handler(req: Request): ImageResponse {
+export function GET(req: Request): ImageResponse {
   const url = new URL(req.url);
   const title = clampTitle(url.searchParams.get('title'));
   const isProduct = title === DEFAULT_TITLE;
