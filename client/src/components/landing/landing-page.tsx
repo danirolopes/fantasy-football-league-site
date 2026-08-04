@@ -9,6 +9,7 @@ import {
   StandingsMock,
 } from '@/components/landing/landing-mocks';
 import { ProductHeader } from '@/components/product-header';
+import { buildOgImagePath, getDefaultDescription, usePageMeta } from '@/lib/page-meta';
 import { cn } from '@/lib/utils';
 import { useInView } from '@/lib/use-in-view';
 
@@ -365,6 +366,12 @@ function Footer() {
 }
 
 export function LandingPage() {
+  usePageMeta({
+    description: getDefaultDescription(),
+    image: buildOgImagePath('Fantasy HoF'),
+    path: '/',
+  });
+
   return (
     <div className="min-h-screen bg-background text-foreground" data-testid="landing-page">
       <ProductHeader signInRedirect="/" />

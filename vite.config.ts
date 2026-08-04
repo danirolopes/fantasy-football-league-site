@@ -35,9 +35,6 @@ const {
   faviconHref: appFaviconHref,
 } = appBranding;
 
-const appDescription =
-  'Hall of Fame do seu Fantasy — the chronicle of champions, seasons, and career archives.';
-
 function rewriteDashboardPath(pathname: string): string {
   const stripped = pathname.replace(/^\/_dashboard/, '') || '/';
   const deploymentName = readConvexDeploymentName({ envLocalPath });
@@ -101,28 +98,12 @@ export default defineConfig({
       name: 'app-env-html',
       transformIndexHtml(html) {
         const escapedTitle = appTitlePrefix.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-        const escapedDescription = appDescription
-          .replace(/&/g, '&amp;')
-          .replace(/"/g, '&quot;')
-          .replace(/</g, '&lt;');
-        const metaBlock = [
-          `<title>${escapedTitle}</title>`,
-          `<meta name="description" content="${escapedDescription}" />`,
-          `<meta property="og:type" content="website" />`,
-          `<meta property="og:site_name" content="Fantasy HoF" />`,
-          `<meta property="og:title" content="${escapedTitle}" />`,
-          `<meta property="og:description" content="${escapedDescription}" />`,
-          `<meta property="og:image" content="/og.jpg" />`,
-          `<meta name="twitter:card" content="summary_large_image" />`,
-          `<meta name="twitter:title" content="${escapedTitle}" />`,
-          `<meta name="twitter:description" content="${escapedDescription}" />`,
-          `<meta name="twitter:image" content="/og.jpg" />`,
-        ].join('');
-
-        const withMeta = html.includes('<title>')
-          ? html.replace(/<title>[^<]*<\/title>/, metaBlock)
-          : html.replace('<head>', `<head>${metaBlock}`);
-        return withMeta.replace(/href="\/favicon\.png"/, `href="${appFaviconHref}"`);
+        // Title varies by env (Fantasy HoF / Staging / Dev / [PR #n] Dev). Description is static in index.html.
+        return html
+          .replace(/<title>[^<]*<\/title>/, `<title>${escapedTitle}</title>`)
+          .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, `$1${escapedTitle}$2`)
+          .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/, `$1${escapedTitle}$2`)
+          .replace(/href="\/favicon\.png"/, `href="${appFaviconHref}"`);
       },
     },
   ],
