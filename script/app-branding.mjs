@@ -1,23 +1,10 @@
 /** Shared browser tab branding for build-time (Vite) and runtime (client). */
 
-const RAILWAY_PR_HOST_RE = /-pr-(\d+)\.up\.railway\.app$/i;
-
-/**
- * @param {string} host
- */
-export function parseRailwayPrFromHost(host) {
-  const match = host?.trim().toLowerCase().match(RAILWAY_PR_HOST_RE);
-  if (!match) {
-    return { isPr: false, prNumber: '' };
-  }
-  return { isPr: true, prNumber: match[1] };
-}
-
 /**
  * @param {NodeJS.ProcessEnv} [env]
  */
-function getRailwayPublicDomain(env = process.env) {
-  return env.RAILWAY_PUBLIC_DOMAIN?.trim() ?? '';
+function getVercelEnv(env = process.env) {
+  return env.VERCEL_ENV?.trim().toLowerCase() ?? '';
 }
 
 /**
@@ -30,14 +17,9 @@ export function resolveAppEnv(env = process.env) {
     return explicit;
   }
 
-  const railway = env.RAILWAY_ENVIRONMENT_NAME?.trim().toLowerCase();
-  if (railway === 'staging') return 'staging';
-  if (railway === 'production') return 'production';
-  if (railway === 'local' || railway === 'pr') return 'development';
-
-  if (parseRailwayPrFromHost(getRailwayPublicDomain(env)).isPr) {
-    return 'development';
-  }
+  const vercel = getVercelEnv(env);
+  if (vercel === 'production') return 'production';
+  if (vercel === 'preview' || vercel === 'development') return 'development';
 
   return env.NODE_ENV === 'production' ? 'production' : 'development';
 }
@@ -46,10 +28,16 @@ export function resolveAppEnv(env = process.env) {
  * @param {NodeJS.ProcessEnv} [env]
  */
 export function resolveIsPrEnv(env = process.env) {
-  if (env.RAILWAY_ENVIRONMENT_NAME?.trim().toLowerCase() === 'pr') {
+  if (env.VITE_IS_PR?.trim().toLowerCase() === 'true') {
     return true;
   }
-  return parseRailwayPrFromHost(getRailwayPublicDomain(env)).isPr;
+
+  if (getVercelEnv(env) === 'preview') {
+    return true;
+  }
+
+  const prId = env.VERCEL_GIT_PULL_REQUEST_ID?.trim();
+  return Boolean(prId && prId !== '0');
 }
 
 /**
@@ -60,10 +48,14 @@ export function resolvePrNumberSync(env = process.env) {
   const explicit = env.VITE_PR_NUMBER?.trim();
   if (explicit) return explicit;
 
-  const fromDomain = parseRailwayPrFromHost(getRailwayPublicDomain(env));
-  if (fromDomain.prNumber) return fromDomain.prNumber;
+  const vercelPr = env.VERCEL_GIT_PULL_REQUEST_ID?.trim();
+  if (vercelPr && vercelPr !== '0') return vercelPr;
 
-  const branch = env.RAILWAY_GIT_BRANCH?.trim() ?? '';
+  const branch =
+    env.VERCEL_GIT_COMMIT_REF?.trim() ??
+    env.GITHUB_HEAD_REF?.trim() ??
+    env.GITHUB_REF_NAME?.trim() ??
+    '';
   const branchMatch =
     branch.match(/(?:^|\/)pr[-/](\d+)/i) ??
     branch.match(/-pr-(\d+)(?:$|[-/])/i) ??
@@ -127,7 +119,7 @@ export function resolveAppBranding(env = process.env) {
 }
 
 /**
- * Resolve PR number from GitHub when Railway git vars are available.
+ * Resolve PR number from GitHub when Vercel git vars are available.
  *
  * @param {NodeJS.ProcessEnv} [env]
  * @returns {Promise<string | undefined>}
@@ -136,10 +128,10 @@ export async function resolvePrNumberFromGitHub(env = process.env) {
   const existing = resolvePrNumberSync(env);
   if (existing) return existing;
 
-  const owner = env.RAILWAY_GIT_REPO_OWNER?.trim();
-  const repo = env.RAILWAY_GIT_REPO_NAME?.trim();
-  const sha = env.RAILWAY_GIT_COMMIT_SHA?.trim();
-  const branch = env.RAILWAY_GIT_BRANCH?.trim();
+  const owner = env.VERCEL_GIT_REPO_OWNER?.trim();
+  const repo = env.VERCEL_GIT_REPO_SLUG?.trim();
+  const sha = env.VERCEL_GIT_COMMIT_SHA?.trim();
+  const branch = env.VERCEL_GIT_COMMIT_REF?.trim();
 
   if (!owner || !repo) return undefined;
 
@@ -182,7 +174,7 @@ export async function resolvePrNumberFromGitHub(env = process.env) {
 }
 
 /**
- * Populate VITE_PR_NUMBER on Railway PR environments when it can be inferred.
+ * Populate VITE_PR_NUMBER on Vercel preview environments when it can be inferred.
  *
  * @param {NodeJS.ProcessEnv} [env]
  */

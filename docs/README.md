@@ -36,6 +36,6 @@ Guides for forked B2B startups using this template. Domain vocabulary in [AGENTS
 
 ## Also see
 
-- [SETUP.md](../SETUP.md) — first-run local and Railway setup
+- [SETUP.md](../SETUP.md) — first-run local and Vercel setup
 - [convex/README.md](../convex/README.md) — where to add Convex functions
 - [cypress/README.md](../cypress/README.md) — Cypress personas and specs

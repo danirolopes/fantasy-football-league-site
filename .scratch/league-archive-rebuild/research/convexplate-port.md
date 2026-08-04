@@ -40,10 +40,10 @@ From convexplate disk layout + [docs/architecture.md](file:///Users/danirolopes/
 | ---------- | ------- |
 | `client/` | Vite/React/TanStack Router UI (`client/src/routes/`, `pages/`, shadcn) |
 | `convex/` | Auth, tenancy, authz, onboarding, platform admin, schema, `lib/*` |
-| `script/` | `setup.mjs`, `dev-all` / emulators, seed, Railway helpers |
+| `script/` | `setup.mjs`, `dev-all` / emulators, seed, Vercel/CI helpers |
 | `cypress/` + `cypress.config.ts` | E2E harness |
 | `docs/` | Architecture, customization, environment, updating-downstream |
-| Root configs | `package.json` (pnpm), `pnpm-lock.yaml`, `vite.config.ts`, `tsconfig.json`, `tailwind.config.ts`, `components.json`, `emulate.config.yaml`, `railway.toml`, `.nvmrc`, husky/oxlint/oxfmt, `AGENTS.md`, `SETUP.md`, `.env.example` |
+| Root configs | `package.json` (pnpm), `pnpm-lock.yaml`, `vite.config.ts`, `tsconfig.json`, `tailwind.config.ts`, `components.json`, `emulate.config.yaml`, `vercel.json`, `.nvmrc`, husky/oxlint/oxfmt, `AGENTS.md`, `SETUP.md`, `.env.example` |
 | `public/` | Static assets at plate root (plus `client/public`) |
 
 Do **not** copy plate `.git`, `node_modules/`, `.pnpm-store/`, `dist/`, `.convex/`, `.env.local`, `.setup-done`, or local log dirs (see plate `.gitignore`).

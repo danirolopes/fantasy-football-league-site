@@ -2,36 +2,21 @@ import { describe, expect, it } from 'vitest';
 import {
   getAppTitlePrefix,
   getFaviconHref,
-  parseRailwayPrFromHost,
   resolveAppBranding,
   resolveIsPrEnv,
   resolvePrNumberSync,
 } from './app-branding.mjs';
 
-describe('parseRailwayPrFromHost', () => {
-  it('detects Railway PR preview hostnames', () => {
-    expect(
-      parseRailwayPrFromHost(
-        'talentum-milestones-tracker-talentum-milestones-tracke-pr-51.up.railway.app'
-      )
-    ).toEqual({ isPr: true, prNumber: '51' });
-  });
-});
-
 describe('resolveIsPrEnv', () => {
-  it('detects Railway PR environments from env name', () => {
-    expect(resolveIsPrEnv({ RAILWAY_ENVIRONMENT_NAME: 'pr' })).toBe(true);
-    expect(resolveIsPrEnv({ RAILWAY_ENVIRONMENT_NAME: 'PR' })).toBe(true);
-    expect(resolveIsPrEnv({ RAILWAY_ENVIRONMENT_NAME: 'local' })).toBe(false);
+  it('detects Vercel preview environments', () => {
+    expect(resolveIsPrEnv({ VERCEL_ENV: 'preview' })).toBe(true);
+    expect(resolveIsPrEnv({ VERCEL_ENV: 'PREVIEW' })).toBe(true);
+    expect(resolveIsPrEnv({ VERCEL_ENV: 'production' })).toBe(false);
   });
 
-  it('detects Railway PR environments from public domain', () => {
-    expect(
-      resolveIsPrEnv({
-        RAILWAY_PUBLIC_DOMAIN:
-          'talentum-milestones-tracker-talentum-milestones-tracke-pr-51.up.railway.app',
-      })
-    ).toBe(true);
+  it('detects Vercel PR id', () => {
+    expect(resolveIsPrEnv({ VERCEL_GIT_PULL_REQUEST_ID: '51' })).toBe(true);
+    expect(resolveIsPrEnv({ VERCEL_GIT_PULL_REQUEST_ID: '0' })).toBe(false);
   });
 });
 
@@ -40,27 +25,22 @@ describe('resolvePrNumberSync', () => {
     expect(resolvePrNumberSync({ VITE_PR_NUMBER: '42' })).toBe('42');
   });
 
-  it('parses PR number from Railway public domain', () => {
-    expect(
-      resolvePrNumberSync({
-        RAILWAY_PUBLIC_DOMAIN:
-          'talentum-milestones-tracker-talentum-milestones-tracke-pr-51.up.railway.app',
-      })
-    ).toBe('51');
+  it('parses PR number from Vercel git pull request id', () => {
+    expect(resolvePrNumberSync({ VERCEL_GIT_PULL_REQUEST_ID: '51' })).toBe('51');
   });
 
   it('parses common PR branch patterns', () => {
-    expect(resolvePrNumberSync({ RAILWAY_GIT_BRANCH: 'pr-17' })).toBe('17');
-    expect(resolvePrNumberSync({ RAILWAY_GIT_BRANCH: 'cursor/feature-pr-88' })).toBe('88');
-    expect(resolvePrNumberSync({ RAILWAY_GIT_BRANCH: 'feature/pr/123' })).toBe('123');
+    expect(resolvePrNumberSync({ VERCEL_GIT_COMMIT_REF: 'pr-17' })).toBe('17');
+    expect(resolvePrNumberSync({ VERCEL_GIT_COMMIT_REF: 'cursor/feature-pr-88' })).toBe('88');
+    expect(resolvePrNumberSync({ VERCEL_GIT_COMMIT_REF: 'feature/pr/123' })).toBe('123');
   });
 });
 
 describe('resolveAppBranding', () => {
-  it('prefixes PR titles and uses the PR favicon from public domain', () => {
+  it('prefixes PR titles and uses the PR favicon on Vercel preview', () => {
     const branding = resolveAppBranding({
-      RAILWAY_PUBLIC_DOMAIN:
-        'talentum-milestones-tracker-talentum-milestones-tracke-pr-51.up.railway.app',
+      VERCEL_ENV: 'preview',
+      VERCEL_GIT_PULL_REQUEST_ID: '51',
     });
 
     expect(branding.titlePrefix).toBe('[PR #51] Dev');
@@ -68,9 +48,9 @@ describe('resolveAppBranding', () => {
     expect(branding.isPrEnv).toBe(true);
   });
 
-  it('prefixes PR titles and uses the PR favicon from env name', () => {
+  it('prefixes PR titles when VITE_PR_NUMBER is set', () => {
     const branding = resolveAppBranding({
-      RAILWAY_ENVIRONMENT_NAME: 'pr',
+      VERCEL_ENV: 'preview',
       VITE_PR_NUMBER: '47',
     });
 
@@ -81,7 +61,7 @@ describe('resolveAppBranding', () => {
 
   it('keeps production branding unchanged', () => {
     const branding = resolveAppBranding({
-      RAILWAY_ENVIRONMENT_NAME: 'production',
+      VERCEL_ENV: 'production',
     });
 
     expect(getAppTitlePrefix(branding)).toBe('Fantasy HoF');

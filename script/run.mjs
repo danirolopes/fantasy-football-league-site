@@ -25,7 +25,6 @@ import {
 } from './env-urls.mjs';
 import { shouldStartGoogleEmulate, usesGoogleOAuthCredentials } from './auth-mode.mjs';
 import { readEnvFile, readEnvLocalVar } from './env-file.mjs';
-import { ensurePrBrandingEnv } from './app-branding.mjs';
 import { log, monitorPids, ROOT_DIR, spawnShellBackground } from './lib.mjs';
 import { runSetup } from './setup.mjs';
 import { seedDevFixtures } from './seed.mjs';
@@ -189,7 +188,7 @@ async function runDev() {
     prepareProxiedViteEnv();
   }
 
-  // Bind $PORT early so Railway health checks succeed while Convex bootstraps.
+  // Bind $PORT early so remote host health checks succeed while Convex bootstraps.
   if (remoteDev) {
     log('dev-all', 'Remote dev — starting Vite before Convex bootstrap completes.');
     const vite = spawnShellBackground('pnpm run dev');
@@ -468,77 +467,16 @@ function runResendEmulate() {
   process.on('SIGTERM', shutdown);
 }
 
-function assertNoCloudConvexEnv() {
-  const forbidden = [];
-  if (process.env.CONVEX_DEPLOY_KEY) forbidden.push('CONVEX_DEPLOY_KEY');
-  if (process.env.VITE_CONVEX_URL) forbidden.push('VITE_CONVEX_URL');
-  if (process.env.VITE_CONVEX_SITE_URL) forbidden.push('VITE_CONVEX_SITE_URL');
-  if (process.env.AUTH_GOOGLE_ID) forbidden.push('AUTH_GOOGLE_ID');
-  if (process.env.AUTH_GOOGLE_SECRET) forbidden.push('AUTH_GOOGLE_SECRET');
-  if (process.env.PUBLIC_APP_URL) forbidden.push('PUBLIC_APP_URL');
-
-  if (forbidden.length > 0) {
-    log(
-      'railway-pr',
-      'ERROR: local/PR preview must not inherit cloud Convex or staging auth vars.'
-    );
-    log(
-      'railway-pr',
-      `Unset on Railway env "local" and set PR preview base env to "local": ${forbidden.join(' ')}`
-    );
-    process.exit(1);
-  }
-}
-
-async function runRailway(subcommand) {
+async function runCi(subcommand) {
   switch (subcommand) {
-    case 'build': {
-      assertNoCloudConvexEnv();
-      log('railway-pr', 'Local Convex — codegen only');
+    case 'codegen': {
+      log('ci', 'Local Convex — codegen only');
       ensureConvexCodegenAuthEnv();
       execSync('pnpm run build:convex', { cwd: ROOT_DIR, stdio: 'inherit' });
       break;
     }
-    case 'predeploy':
-      log('railway-pr', 'Local Convex — skipping convex deploy');
-      break;
-    case 'start': {
-      assertNoCloudConvexEnv();
-      await runSetup('pr');
-      await ensurePrBrandingEnv();
-      await runDev();
-      break;
-    }
-    case 'serve': {
-      log(
-        'railway',
-        'Staging/production mode — serving static build (Convex deploy runs in pre-deploy).'
-      );
-      if (!usesGoogleOAuthCredentials()) {
-        log('railway', 'AUTH_GOOGLE_ID not set — starting Google emulate for staging.');
-        const emulate = spawnShellBackground('node script/run.mjs emulate');
-        process.on('exit', () => {
-          try {
-            emulate.kill('SIGTERM');
-          } catch {
-            // ignore
-          }
-        });
-      }
-      log('railway', 'Starting Resend emulate for staging.');
-      const resend = spawnShellBackground('node script/run.mjs emulate-resend');
-      process.on('exit', () => {
-        try {
-          resend.kill('SIGTERM');
-        } catch {
-          // ignore
-        }
-      });
-      execSync('pnpm run start:deploy', { cwd: ROOT_DIR, stdio: 'inherit' });
-      break;
-    }
     default:
-      log('run', 'Usage: node script/run.mjs railway {build|predeploy|start|serve}');
+      log('run', 'Usage: node script/run.mjs ci codegen');
       process.exit(1);
   }
 }
@@ -556,11 +494,11 @@ async function main() {
     case 'emulate-resend':
       runResendEmulate();
       break;
-    case 'railway':
-      await runRailway(subcommand);
+    case 'ci':
+      await runCi(subcommand);
       break;
     default:
-      log('run', 'Usage: node script/run.mjs {dev|emulate|emulate-resend|railway} ...');
+      log('run', 'Usage: node script/run.mjs {dev|emulate|emulate-resend|ci} ...');
       process.exit(1);
   }
 }

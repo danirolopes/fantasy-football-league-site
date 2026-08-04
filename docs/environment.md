@@ -1,23 +1,25 @@
 # Environment
 
-Where configuration lives for local dev, Railway, and production. Template reference: [.env.example](../.env.example).
+Where configuration lives for local dev, Vercel, and production. Template reference: [.env.example](../.env.example).
 
 ## Layers
 
-| Layer        | Purpose                                                                 |
-| ------------ | ----------------------------------------------------------------------- |
-| `.env.local` | Local Convex URLs (`VITE_CONVEX_*`)                                     |
-| Convex env   | Auth, OAuth, Resend, platform admin allowlist — set by `pnpm run setup` |
-| Railway vars | Production cloud Convex, `PUBLIC_APP_URL`, deploy keys                  |
+| Layer        | Purpose                                                                             |
+| ------------ | ----------------------------------------------------------------------------------- |
+| `.env.local` | Local Convex URLs (`VITE_CONVEX_*`)                                                 |
+| Convex env   | Auth, OAuth, Resend, platform admin allowlist — set by `pnpm run setup` / dashboard |
+| Vercel vars  | `CONVEX_DEPLOY_KEY` (production + preview keys), optional `PUBLIC_APP_URL`          |
 
 ## Client (`.env.local`)
 
 | Variable               | Required | Notes                                                          |
 | ---------------------- | -------- | -------------------------------------------------------------- |
-| `VITE_CONVEX_URL`      | Yes      | Convex HTTP API. Local loopback or Railway `/_convex` proxy    |
+| `VITE_CONVEX_URL`      | Yes      | Convex HTTP API. Local loopback or cloud `.convex.cloud`       |
 | `VITE_CONVEX_SITE_URL` | Yes      | Convex site URL for auth HTTP                                  |
 | `VITE_GT_PROJECT_ID`   | No       | Optional GT browser project id (CDN / dev hot-reload)          |
 | `VITE_GT_DEV_API_KEY`  | No       | Optional `gtx-dev-*` only — never put production API keys here |
+
+On Vercel, `pnpm run deploy:vercel` injects `VITE_CONVEX_URL` from the deploy key; you do not commit cloud URLs.
 
 ## General Translation CLI (`.env.local`)
 
@@ -44,9 +46,19 @@ Regen after UI copy changes: `pnpm run translate`, then commit `client/src/_gt/p
 | `E2E`                                   | Set automatically during E2E runs; cleared on teardown | **Unset**                |
 | `PLATFORM_ADMIN_EMAILS`                 | e.g. `platform@example.com`                            | Your platform admins     |
 
-## Railway proxy paths (PR preview)
+## Vercel
 
-When `PUBLIC_APP_URL` or `RAILWAY_PUBLIC_DOMAIN` points at Railway, setup and Vite proxy:
+| Variable            | Environment | Notes                                                                  |
+| ------------------- | ----------- | ---------------------------------------------------------------------- |
+| `CONVEX_DEPLOY_KEY` | Production  | Convex **production** deploy key                                       |
+| `CONVEX_DEPLOY_KEY` | Preview     | Convex **preview** deploy key (separate value; one backend per branch) |
+| `PUBLIC_APP_URL`    | Optional    | Canonical public URL (e.g. `https://fantasy.danirolopes.com.br`)       |
+
+SPA routing is handled by `vercel.json` rewrites to `/index.html`.
+
+## Local Vite proxy paths (dev)
+
+When developing against local Convex, Vite proxies:
 
 - `/_convex` → local Convex API
 - `/_convex_site` → Convex site / auth callbacks
@@ -56,6 +68,6 @@ When `PUBLIC_APP_URL` or `RAILWAY_PUBLIC_DOMAIN` points at Railway, setup and Vi
 
 ## Setup scripts
 
-`pnpm run setup` (`script/setup.mjs`) configures Convex env for local and PR preview.
+`pnpm run setup` (`script/setup.mjs`) configures Convex env for local development.
 
 `pnpm run e2e:setup` seeds fixtures and pushes E2E-only Convex env (including programmatic auth) before Cypress.

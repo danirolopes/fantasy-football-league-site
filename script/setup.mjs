@@ -156,7 +156,7 @@ async function runSetup(mode) {
         log(tag, 'Existing local Convex settings found in .env.local.');
       }
     } else if (needsPrBootstrap()) {
-      runLocalConvexBootstrap('Railway local Convex — bootstrapping...', tag);
+      runLocalConvexBootstrap('PR preview local Convex — bootstrapping...', tag);
     } else {
       log(tag, 'Existing local Convex settings found in .env.local.');
     }
@@ -173,7 +173,7 @@ async function runSetup(mode) {
     log(
       tag,
       mode === 'pr'
-        ? 'Setup complete. You can rerun this script any time to repair Railway local/PR preview auth.'
+        ? 'Setup complete. You can rerun this script any time to repair PR preview auth.'
         : 'Setup complete. You can rerun this script any time to repair local auth.'
     );
   } finally {

@@ -56,7 +56,7 @@ jobs:
           key: convex-${{ runner.os }}-v1
       - run: pnpm install --frozen-lockfile
       - name: Build local Convex (codegen)
-        run: node script/run.mjs railway build
+        run: pnpm run ci:codegen
         env:
           CONVEX_AGENT_MODE: anonymous
       - run: pnpm run typecheck:all
@@ -108,7 +108,7 @@ jobs:
           key: convex-${{ runner.os }}-v1
       - run: pnpm install --frozen-lockfile
       - name: Build local Convex (codegen)
-        run: node script/run.mjs railway build
+        run: pnpm run ci:codegen
         env:
           CONVEX_AGENT_MODE: anonymous
       - run: pnpm exec vite build

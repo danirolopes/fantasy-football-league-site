@@ -20,7 +20,7 @@ A polished, multi-league fantasy archive site (convexplate-based) where Platform
   - Analytics: hub + standalone pages — League records (all-time standings, F1 placement-points, top-10 scoring/blowout/margin), Season records (best/worst/lucky/unlucky campaigns), Rivalry (H2H only); per-Owner careers under Owners; no championships page; no trade/transaction boards in v1 (see ADR 0006).
   - Surfaces: profiles, reactions on notable moments, comments on weeks/Matchups.
   - UI: default PT-BR via [General Translation](https://github.com/generaltranslation/gt), English optional; code/docs in English.
-  - Auth: Google OAuth only; first activation requires a League Invite Link (not plate’s email-provision gate); returning Members and `PLATFORM_ADMIN_EMAILS` sign in without a link. Visual: league-archive / storytelling, not B2B admin chrome. Deploy path: follow plate (Railway) unless later decided otherwise.
+  - Auth: Google OAuth only; first activation requires a League Invite Link (not plate’s email-provision gate); returning Members and `PLATFORM_ADMIN_EMAILS` sign in without a link. Visual: league-archive / storytelling, not B2B admin chrome. Deploy path: Vercel (static Vite SPA) + Convex cloud (`pnpm run deploy:vercel`).
   - Brand: **Fantasy HoF** wordmark; PT-BR pitch “Hall of Fame do seu Fantasy”; production host `fantasy.danirolopes.com.br`; Leagues stay path-based (`/league/:slug`).
 
 ## Decisions so far

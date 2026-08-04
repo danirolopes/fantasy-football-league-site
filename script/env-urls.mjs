@@ -85,9 +85,14 @@ export function getPublicAppBase(env = process.env) {
     return explicit.replace(/\/+$/, '');
   }
 
-  const railwayDomain = env.RAILWAY_PUBLIC_DOMAIN?.trim();
-  if (railwayDomain) {
-    return `https://${railwayDomain}`;
+  const vercelProduction = env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProduction && env.VERCEL_ENV?.trim().toLowerCase() === 'production') {
+    return `https://${vercelProduction.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}`;
+  }
+
+  const vercelUrl = env.VERCEL_URL?.trim();
+  if (vercelUrl) {
+    return `https://${vercelUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}`;
   }
 
   return `http://localhost:${getDevServerPort(env)}`;
@@ -112,13 +117,17 @@ export function isRemoteDevHost(env = process.env) {
 
 export function getAllowedHosts(env = process.env) {
   const hosts = [];
-  const railwayDomain = env.RAILWAY_PUBLIC_DOMAIN?.trim();
-
-  if (railwayDomain) {
-    hosts.push(railwayDomain);
+  const vercelUrl = env.VERCEL_URL?.trim();
+  if (vercelUrl) {
+    hosts.push(vercelUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, ''));
   }
 
-  hosts.push('.railway.app');
+  const vercelProduction = env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProduction) {
+    hosts.push(vercelProduction.replace(/^https?:\/\//i, '').replace(/\/+$/, ''));
+  }
+
+  hosts.push('.vercel.app');
   return [...new Set(hosts.filter(Boolean))];
 }
 

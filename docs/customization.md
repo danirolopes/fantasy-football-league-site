@@ -41,7 +41,7 @@ Add matching personas to `emulate.config.yaml` for local Google sign-in.
 | ---------------- | ----------------------------------------------------------------------------------------------- |
 | Google OAuth     | Create credentials; set `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`; unset `AUTH_GOOGLE_EMULATE_URL` |
 | Resend           | Real API key; set `RESEND_FROM` to verified domain; remove emulate `RESEND_BASE_URL`            |
-| Replit / hosting | `CONVEX_DEPLOY_KEY`, production `VITE_CONVEX_URL`, `SITE_URL`                                   |
+| Vercel / hosting | `CONVEX_DEPLOY_KEY` on Vercel; Convex `SITE_URL` + Google/Resend on the Convex deployment       |
 
 Details: [environment.md](./environment.md), [SETUP.md](../SETUP.md) production section.
 

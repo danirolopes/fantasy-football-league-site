@@ -47,12 +47,18 @@ Run a single spec: `pnpm run e2e:run --spec cypress/e2e/08-form.cy.ts`
 
 Programmatic auth is configured automatically by the E2E stack — no `.env.local` secret needed. Most specs use test-login; `00-auth.cy.ts` and onboarding OAuth flows use the Google emulator UI.
 
-## Railway
+## Vercel
 
 Configure environment variables per [docs/environment.md](./docs/environment.md).
 
-- **Production**: set `CONVEX_DEPLOY_KEY`, cloud `VITE_CONVEX_URL`, real Google OAuth, and Resend API key
-- **PR preview** (`local` / `pr` envs): uses local Convex on Railway; do not inherit production Convex URLs
+1. Import the GitHub repo in [Vercel](https://vercel.com/new) (framework Vite; `vercel.json` sets build/output).
+2. **Production** env: set `CONVEX_DEPLOY_KEY` (Convex production deploy key). Optionally set `PUBLIC_APP_URL` to `https://fantasy.danirolopes.com.br`.
+3. **Preview** env: set a separate Convex **preview** deploy key as `CONVEX_DEPLOY_KEY` so each PR gets its own Convex backend.
+4. On the Convex deployment, set `SITE_URL` to the public app URL, real `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`, and Resend credentials. Unset emulate URLs.
+5. Point Google OAuth redirect URIs at the production host (and preview hosts if you test OAuth on previews).
+6. Attach the custom domain `fantasy.danirolopes.com.br` in the Vercel project.
+
+Build command (from `vercel.json`): `pnpm run deploy:vercel` — runs `convex deploy` then `vite build` with `VITE_CONVEX_URL` injected.
 
 ## Troubleshooting
 
