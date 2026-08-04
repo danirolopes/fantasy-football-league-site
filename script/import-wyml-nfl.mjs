@@ -1,8 +1,12 @@
 /**
  * Provision Watch Your Mouth + import NFL Fantasy seasons 2015–2021 into Convex.
  *
- * Usage: node --experimental-strip-types script/import-wyml-nfl.mjs
- * Requires: convex dev deployment configured (.env.local).
+ * Usage:
+ *   pnpm run import:wyml-nfl            # local/dev (.env.local)
+ *   pnpm run import:wyml-nfl -- --prod  # production (or set CONVEX_DEPLOY_KEY)
+ *
+ * Prod requires functions already deployed (`npx convex deploy` / Vercel).
+ * `convex run --push` is not allowed on production.
  */
 import { execFileSync } from 'node:child_process';
 import {
@@ -22,6 +26,8 @@ const DATA_ROOT = join(ROOT, 'data', 'WatchYourMouthLeague');
 const PUBLIC_LOGOS = join(ROOT, 'client', 'public', 'archive', 'wyml', 'logos');
 const YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021];
 const MATCHUP_BATCH = 3;
+const targetProd =
+  process.argv.includes('--prod') || Boolean(process.env.CONVEX_DEPLOY_KEY?.trim());
 
 function log(message) {
   console.error(`[import-wyml] ${message}`);
@@ -30,8 +36,12 @@ function log(message) {
 function convexRun(functionName, args, { push = false } = {}) {
   const argsJson = JSON.stringify(args);
   const cliArgs = ['convex', 'run', functionName, argsJson];
-  if (push) {
+  // `convex run --push` is rejected on production deployments.
+  if (push && !targetProd) {
     cliArgs.push('--push');
+  }
+  if (targetProd && !process.env.CONVEX_DEPLOY_KEY?.trim()) {
+    cliArgs.push('--prod');
   }
   const out = execFileSync('npx', cliArgs, {
     cwd: ROOT,
@@ -94,9 +104,13 @@ function buildYear(year) {
 }
 
 function main() {
-  if (!existsSync(join(ROOT, '.env.local'))) {
+  if (!targetProd && !existsSync(join(ROOT, '.env.local'))) {
     log('Missing .env.local — run pnpm run setup first');
     process.exit(1);
+  }
+
+  if (targetProd) {
+    log('Targeting production (no --push; deploy functions first if needed)');
   }
 
   copyLogos();

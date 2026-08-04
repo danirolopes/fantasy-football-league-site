@@ -3,7 +3,7 @@
  * One Owner per season slot; League Admin merges later.
  */
 
-import { resolveFinalRanks } from './finalRanks';
+import { resolveFinalRanks } from './finalRanks.ts';
 
 export type NflProvider = 'nfl_fantasy';
 

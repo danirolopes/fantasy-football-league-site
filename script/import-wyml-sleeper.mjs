@@ -2,8 +2,12 @@
  * Backfill Watch Your Mouth Sleeper seasons (2022–2026 chain) into Convex.
  * Team logos are downloaded into Convex file storage during backfill/sync.
  *
- * Usage: node --experimental-strip-types script/import-wyml-sleeper.mjs
- * Requires: convex dev deployment configured (.env.local).
+ * Usage:
+ *   pnpm run import:wyml-sleeper            # local/dev (.env.local)
+ *   pnpm run import:wyml-sleeper -- --prod  # production (or set CONVEX_DEPLOY_KEY)
+ *
+ * Prod requires functions already deployed (`npx convex deploy` / Vercel).
+ * `convex run --push` is not allowed on production.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
@@ -12,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WYML_SLEEPER_LEAGUE_ID = '1317214286652657664';
+const targetProd =
+  process.argv.includes('--prod') || Boolean(process.env.CONVEX_DEPLOY_KEY?.trim());
 
 function log(message) {
   console.error(`[import-wyml-sleeper] ${message}`);
@@ -20,8 +26,12 @@ function log(message) {
 function convexRun(functionName, args, { push = false } = {}) {
   const argsJson = JSON.stringify(args);
   const cliArgs = ['convex', 'run', functionName, argsJson];
-  if (push) {
+  // `convex run --push` is rejected on production deployments.
+  if (push && !targetProd) {
     cliArgs.push('--push');
+  }
+  if (targetProd && !process.env.CONVEX_DEPLOY_KEY?.trim()) {
+    cliArgs.push('--prod');
   }
   const out = execFileSync('npx', cliArgs, {
     cwd: ROOT,
@@ -33,9 +43,13 @@ function convexRun(functionName, args, { push = false } = {}) {
 }
 
 function main() {
-  if (!existsSync(join(ROOT, '.env.local'))) {
+  if (!targetProd && !existsSync(join(ROOT, '.env.local'))) {
     log('Missing .env.local — run pnpm run setup first');
     process.exit(1);
+  }
+
+  if (targetProd) {
+    log('Targeting production (no --push; deploy functions first if needed)');
   }
 
   const league = convexRun('archiveBootstrap:ensureWatchYourMouthLeague', {}, { push: true });
