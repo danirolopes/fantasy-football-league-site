@@ -28,7 +28,6 @@ For generic shadcn/ui CLI usage and component patterns, read the vendored skill 
 | Theme tokens                             | [client/src/index.css](../client/src/index.css)                                    |
 | shadcn config                            | [components.json](../components.json), [tailwind.config.ts](../tailwind.config.ts) |
 | Shared form helpers + production schemas | `convex/lib/forms.ts` (isomorphic Zod, imported by client + server)                |
-| Demo form schemas                        | `convex/devFormSchemas.ts` (dev showcase only; keep out of `lib/`)                 |
 
 ## Installed shadcn primitives
 
@@ -83,9 +82,9 @@ The form kit lives in [client/src/components/form/](../client/src/components/for
 
 ### Conventions
 
-1. Put production Zod schemas and validation helpers (`validationErrorPayload` / `parseOrThrow`) in `convex/lib/forms.ts`. Demo/example schemas belong next to the demo feature (e.g. `convex/devFormSchemas.ts`), not in `lib/`.
+1. Put production Zod schemas and validation helpers (`validationErrorPayload` / `parseOrThrow`) in `convex/lib/forms.ts`.
 2. Each field passes its slice: `validation={mySchema.shape.email}`.
-3. Convex mutations validate args with `parseOrThrow(schema, args)` (or `safeParse` + `validationErrorPayload`) and throw structured field errors on failure. Production examples: `platform.createOrganization`, `onboarding.provisionUser`. Demo: `devForm.submitDevForm`.
+3. Convex mutations validate args with `parseOrThrow(schema, args)` (or `safeParse` + `validationErrorPayload`) and throw structured field errors on failure. Production examples: `platform.createOrganization`, `onboarding.provisionUser`.
 4. Use `applyServerErrors(form, error)` in `onSubmit` catch blocks to map server field errors back onto the form.
 5. Wrap fields in `form.FormShell` (from `useAppForm`) and submit with `form.SubmitButton`.
 6. Preserve `data-testid` on fields used by Cypress.
@@ -197,15 +196,11 @@ Breakpoint keys match Tailwind defaults: `xs` (base), `sm` 640px, `md` 768px, `l
 - `useFormPersistence(form, { id })` — localStorage autosave (skips sensitive field names); restores via `deserializeValues`
 - `FormSection`, `FormValue` — layout and live read-only display
 - `form.fields.Date`, `form.fields.File` — calendar popover date (ISO) and Convex storage upload fields
-- `form.fields.Color` — popover hex color picker (`react-colorful`) with manual hex input; value is `#RRGGBB`; validate with a hex Zod schema (see `hexColorSchema` in `convex/devFormSchemas.ts` for an example)
+- `form.fields.Color` — popover hex color picker (`react-colorful`) with manual hex input; value is `#RRGGBB`; validate with a hex Zod schema (e.g. `/^#[0-9A-Fa-f]{6}$/`)
 - `form.fields.RichText` — MDXEditor markdown string field; lazy-loaded, prose + dark-theme aware. Optional `collab={{ documentId, user }}` switches to CRDT mode via `@talentum-ventures/convex-presence` (`useCollabDoc` + `/lexical` `LexicalCollabBinding`, live carets + facepile). Authoritative collab content is the synced CRDT doc; app mutations persist an eventually-consistent markdown snapshot for non-collab readers.
 - `clearServerFieldError(form, name)` — clear a server-mapped field error when the user edits the field
 
-Reference implementation: [client/src/pages/dev-form.tsx](../client/src/pages/dev-form.tsx) at `/dev/form` (dev-only route). It is the **field-type showcase** for the form stack: a single typed `useAppForm` wired through `FormStepper` with three steps exercising `form.fields.*` (including `RichText`), `FormArray` item fields, `form.fields.Hidden` (`listenTo` on age → `isAdult`), optional file upload, `FormValue`, persistence, and Convex server field errors (`server-error@example.com`).
-
-Org-scoped collaborative document ids and presence rooms live in [convex/collab.ts](../convex/collab.ts); see [ADR 0005](./adr/0005-yjs-collab-and-org-scoped-presence.md). The plate `/dev/richtext-collab` showcase was removed from this fork.
-
-E2E form coverage: [cypress/e2e/08-form.cy.ts](../cypress/e2e/08-form.cy.ts) (`fillRichText` in [cypress/e2e/helpers/form.ts](../cypress/e2e/helpers/form.ts)).
+Production forms (onboarding, League settings, platform admin) are the reference for the form stack. Org-scoped collaborative document ids and presence rooms live in [convex/collab.ts](../convex/collab.ts); see [ADR 0005](./adr/0005-yjs-collab-and-org-scoped-presence.md).
 
 ## Conventions
 

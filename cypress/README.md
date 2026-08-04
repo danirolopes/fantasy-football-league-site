@@ -26,7 +26,7 @@ pnpm run e2e:run
 **Single spec:**
 
 ```bash
-pnpm run e2e:run --spec cypress/e2e/08-form.cy.ts
+pnpm run e2e:run --spec cypress/e2e/03-onboarding.cy.ts
 ```
 
 **Interactive UI:**
@@ -39,7 +39,7 @@ pnpm run e2e:open
 
 ```bash
 pnpm run e2e:stack:up    # start Convex, Google + Resend emulate, Vite
-pnpm run cy:run --spec cypress/e2e/08-form.cy.ts  # run specs in another terminal
+pnpm run cy:run --spec cypress/e2e/03-onboarding.cy.ts  # run specs in another terminal
 pnpm run e2e:stack:down  # tear down
 ```
 
@@ -102,10 +102,8 @@ Configure the emulate base URL via `RESEND_EMULATE_URL` in [`cypress.config.ts`]
 | `01-shell.cy.ts`               | Fantasy HoF shell, 404, theme                                                                    |
 | `03-onboarding.cy.ts`          | OAuth gates (`mode: 'attempt'`), deferred/immediate invites, inbox, activation (`mode: 'fresh'`) |
 | `04-tenants.cy.ts`             | League settings, platform admin panel                                                            |
-| `05-permissions.cy.ts`         | Permission demo page by role                                                                     |
 | `06-tenant-isolation.cy.ts`    | League context isolation                                                                         |
 | `07-platform-org-switch.cy.ts` | Platform admin League switcher                                                                   |
-| `08-form.cy.ts`                | Dev form page — field types, validation, file upload, persistence                                |
 
 ## Out of scope
 

@@ -43,7 +43,7 @@ pnpm run e2e:run     # headless — starts stack, seeds fixtures, runs Cypress
 pnpm run e2e:open    # interactive Cypress UI
 ```
 
-Run a single spec: `pnpm run e2e:run --spec cypress/e2e/08-form.cy.ts`
+Run a single spec: `pnpm run e2e:run --spec cypress/e2e/03-onboarding.cy.ts`
 
 Programmatic auth is configured automatically by the E2E stack — no `.env.local` secret needed. Most specs use test-login; `00-auth.cy.ts` and onboarding OAuth flows use the Google emulator UI.
 

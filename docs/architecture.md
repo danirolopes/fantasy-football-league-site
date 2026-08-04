@@ -23,12 +23,6 @@ Defined in `client/src/routes/` (TanStack Router; generated tree in `client/src/
 | `/settings/teams`        | Org Admin      | Team UI (grouping only in v1)                       |
 | `/settings/org`          | Org Admin      | Organization settings                               |
 | `/accept-invitation/:id` | Public         | Invitation accept → Google sign-in                  |
-| `/dev/permissions`       | Dev only       | Permission matrix demo                              |
-| `/dev/tenants`           | Dev only       | Tenants component demo                              |
-| `/dev/form`              | Dev only       | TanStack Form + Zod validation demo                 |
-| `/dev/inbox`             | Dev only       | Resend emulate inbox viewer                         |
-
-Dev routes require `import.meta.env.DEV` or `VITE_E2E=true` (`client/src/lib/dev-tools.ts`).
 
 ## Convex modules
 

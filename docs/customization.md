@@ -47,7 +47,7 @@ Details: [environment.md](./environment.md), [SETUP.md](../SETUP.md) production 
 
 ## 5. Demo surfaces (Fantasy HoF)
 
-Todos demo and Talentum Linear workflows were removed from this fork. Remaining `/dev/*` routes stay gated for form/e2e tooling. E2E fixtures use `E2E Watch Your Mouth` / `E2E Rival League`.
+Todos demo, Talentum Linear workflows, and plate `/dev/*` showcase routes were removed from this fork. E2E fixtures use `E2E Watch Your Mouth` / `E2E Rival League`.
 
 When adding League-scoped tables: put `organizationId` on each table and enforce permissions in every public function (see ADR 0004).
 

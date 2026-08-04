@@ -2,7 +2,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ConvexAuthProvider } from '@convex-dev/auth/react';
 import { ConvexReactClient } from 'convex/react';
-import '@talentum-ventures/convex-datatable/styles.css';
 import './index.css';
 import { DemoApp } from './DemoApp';
 import { ThemeProvider } from '@/components/theme-provider';

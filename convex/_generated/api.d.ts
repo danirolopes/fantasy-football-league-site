@@ -15,8 +15,6 @@ import type * as authz from "../authz.js";
 import type * as claims from "../claims.js";
 import type * as collab from "../collab.js";
 import type * as crons from "../crons.js";
-import type * as devForm from "../devForm.js";
-import type * as devFormSchemas from "../devFormSchemas.js";
 import type * as emails from "../emails.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
@@ -78,8 +76,6 @@ declare const fullApi: ApiFromModules<{
   claims: typeof claims;
   collab: typeof collab;
   crons: typeof crons;
-  devForm: typeof devForm;
-  devFormSchemas: typeof devFormSchemas;
   emails: typeof emails;
   files: typeof files;
   http: typeof http;

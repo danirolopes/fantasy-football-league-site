@@ -15,7 +15,6 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LeagueLeagueSlugRouteImport } from './routes/league/$leagueSlug'
 import { Route as InviteTokenRouteImport } from './routes/invite/$token'
-import { Route as DevInboxRouteImport } from './routes/dev/inbox'
 import { Route as AcceptInvitationIdRouteImport } from './routes/accept-invitation.$id'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as LeagueLeagueSlugIndexRouteImport } from './routes/league/$leagueSlug/index'
@@ -23,9 +22,6 @@ import { Route as LeagueLeagueSlugSettingsRouteImport } from './routes/league/$l
 import { Route as AuthenticatedSettingsTeamsRouteImport } from './routes/_authenticated/settings/teams'
 import { Route as AuthenticatedSettingsOrgRouteImport } from './routes/_authenticated/settings/org'
 import { Route as AuthenticatedSettingsMembersRouteImport } from './routes/_authenticated/settings/members'
-import { Route as AuthenticatedDevTenantsRouteImport } from './routes/_authenticated/dev/tenants'
-import { Route as AuthenticatedDevPermissionsRouteImport } from './routes/_authenticated/dev/permissions'
-import { Route as AuthenticatedDevFormRouteImport } from './routes/_authenticated/dev/form'
 import { Route as LeagueLeagueSlugSeasonsIndexRouteImport } from './routes/league/$leagueSlug/seasons/index'
 import { Route as LeagueLeagueSlugOwnersIndexRouteImport } from './routes/league/$leagueSlug/owners/index'
 import { Route as LeagueLeagueSlugAnalyticsIndexRouteImport } from './routes/league/$leagueSlug/analytics/index'
@@ -76,11 +72,6 @@ const InviteTokenRoute = InviteTokenRouteImport.update({
   path: '/invite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DevInboxRoute = DevInboxRouteImport.update({
-  id: '/dev/inbox',
-  path: '/dev/inbox',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AcceptInvitationIdRoute = AcceptInvitationIdRouteImport.update({
   id: '/accept-invitation/$id',
   path: '/accept-invitation/$id',
@@ -120,22 +111,6 @@ const AuthenticatedSettingsMembersRoute =
     path: '/settings/members',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedDevTenantsRoute = AuthenticatedDevTenantsRouteImport.update({
-  id: '/dev/tenants',
-  path: '/dev/tenants',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedDevPermissionsRoute =
-  AuthenticatedDevPermissionsRouteImport.update({
-    id: '/dev/permissions',
-    path: '/dev/permissions',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedDevFormRoute = AuthenticatedDevFormRouteImport.update({
-  id: '/dev/form',
-  path: '/dev/form',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const LeagueLeagueSlugSeasonsIndexRoute =
   LeagueLeagueSlugSeasonsIndexRouteImport.update({
     id: '/seasons/',
@@ -263,12 +238,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
-  '/dev/inbox': typeof DevInboxRoute
   '/invite/$token': typeof InviteTokenRoute
   '/league/$leagueSlug': typeof LeagueLeagueSlugRouteWithChildren
-  '/dev/form': typeof AuthenticatedDevFormRoute
-  '/dev/permissions': typeof AuthenticatedDevPermissionsRoute
-  '/dev/tenants': typeof AuthenticatedDevTenantsRoute
   '/settings/members': typeof AuthenticatedSettingsMembersRoute
   '/settings/org': typeof AuthenticatedSettingsOrgRoute
   '/settings/teams': typeof AuthenticatedSettingsTeamsRoute
@@ -301,11 +272,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
-  '/dev/inbox': typeof DevInboxRoute
   '/invite/$token': typeof InviteTokenRoute
-  '/dev/form': typeof AuthenticatedDevFormRoute
-  '/dev/permissions': typeof AuthenticatedDevPermissionsRoute
-  '/dev/tenants': typeof AuthenticatedDevTenantsRoute
   '/settings/members': typeof AuthenticatedSettingsMembersRoute
   '/settings/org': typeof AuthenticatedSettingsOrgRoute
   '/settings/teams': typeof AuthenticatedSettingsTeamsRoute
@@ -339,12 +306,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
-  '/dev/inbox': typeof DevInboxRoute
   '/invite/$token': typeof InviteTokenRoute
   '/league/$leagueSlug': typeof LeagueLeagueSlugRouteWithChildren
-  '/_authenticated/dev/form': typeof AuthenticatedDevFormRoute
-  '/_authenticated/dev/permissions': typeof AuthenticatedDevPermissionsRoute
-  '/_authenticated/dev/tenants': typeof AuthenticatedDevTenantsRoute
   '/_authenticated/settings/members': typeof AuthenticatedSettingsMembersRoute
   '/_authenticated/settings/org': typeof AuthenticatedSettingsOrgRoute
   '/_authenticated/settings/teams': typeof AuthenticatedSettingsTeamsRoute
@@ -379,12 +342,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin'
     | '/accept-invitation/$id'
-    | '/dev/inbox'
     | '/invite/$token'
     | '/league/$leagueSlug'
-    | '/dev/form'
-    | '/dev/permissions'
-    | '/dev/tenants'
     | '/settings/members'
     | '/settings/org'
     | '/settings/teams'
@@ -417,11 +376,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin'
     | '/accept-invitation/$id'
-    | '/dev/inbox'
     | '/invite/$token'
-    | '/dev/form'
-    | '/dev/permissions'
-    | '/dev/tenants'
     | '/settings/members'
     | '/settings/org'
     | '/settings/teams'
@@ -454,12 +409,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/_authenticated/admin'
     | '/accept-invitation/$id'
-    | '/dev/inbox'
     | '/invite/$token'
     | '/league/$leagueSlug'
-    | '/_authenticated/dev/form'
-    | '/_authenticated/dev/permissions'
-    | '/_authenticated/dev/tenants'
     | '/_authenticated/settings/members'
     | '/_authenticated/settings/org'
     | '/_authenticated/settings/teams'
@@ -493,7 +444,6 @@ export interface RootRouteChildren {
   LeaguesRoute: typeof LeaguesRoute
   LoginRoute: typeof LoginRoute
   AcceptInvitationIdRoute: typeof AcceptInvitationIdRoute
-  DevInboxRoute: typeof DevInboxRoute
   InviteTokenRoute: typeof InviteTokenRoute
   LeagueLeagueSlugRoute: typeof LeagueLeagueSlugRouteWithChildren
 }
@@ -540,13 +490,6 @@ declare module '@tanstack/react-router' {
       path: '/invite/$token'
       fullPath: '/invite/$token'
       preLoaderRoute: typeof InviteTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dev/inbox': {
-      id: '/dev/inbox'
-      path: '/dev/inbox'
-      fullPath: '/dev/inbox'
-      preLoaderRoute: typeof DevInboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/accept-invitation/$id': {
@@ -596,27 +539,6 @@ declare module '@tanstack/react-router' {
       path: '/settings/members'
       fullPath: '/settings/members'
       preLoaderRoute: typeof AuthenticatedSettingsMembersRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/dev/tenants': {
-      id: '/_authenticated/dev/tenants'
-      path: '/dev/tenants'
-      fullPath: '/dev/tenants'
-      preLoaderRoute: typeof AuthenticatedDevTenantsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/dev/permissions': {
-      id: '/_authenticated/dev/permissions'
-      path: '/dev/permissions'
-      fullPath: '/dev/permissions'
-      preLoaderRoute: typeof AuthenticatedDevPermissionsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/dev/form': {
-      id: '/_authenticated/dev/form'
-      path: '/dev/form'
-      fullPath: '/dev/form'
-      preLoaderRoute: typeof AuthenticatedDevFormRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/league/$leagueSlug/seasons/': {
@@ -764,9 +686,6 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
-  AuthenticatedDevFormRoute: typeof AuthenticatedDevFormRoute
-  AuthenticatedDevPermissionsRoute: typeof AuthenticatedDevPermissionsRoute
-  AuthenticatedDevTenantsRoute: typeof AuthenticatedDevTenantsRoute
   AuthenticatedSettingsMembersRoute: typeof AuthenticatedSettingsMembersRoute
   AuthenticatedSettingsOrgRoute: typeof AuthenticatedSettingsOrgRoute
   AuthenticatedSettingsTeamsRoute: typeof AuthenticatedSettingsTeamsRoute
@@ -774,9 +693,6 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
-  AuthenticatedDevFormRoute: AuthenticatedDevFormRoute,
-  AuthenticatedDevPermissionsRoute: AuthenticatedDevPermissionsRoute,
-  AuthenticatedDevTenantsRoute: AuthenticatedDevTenantsRoute,
   AuthenticatedSettingsMembersRoute: AuthenticatedSettingsMembersRoute,
   AuthenticatedSettingsOrgRoute: AuthenticatedSettingsOrgRoute,
   AuthenticatedSettingsTeamsRoute: AuthenticatedSettingsTeamsRoute,
@@ -869,7 +785,6 @@ const rootRouteChildren: RootRouteChildren = {
   LeaguesRoute: LeaguesRoute,
   LoginRoute: LoginRoute,
   AcceptInvitationIdRoute: AcceptInvitationIdRoute,
-  DevInboxRoute: DevInboxRoute,
   InviteTokenRoute: InviteTokenRoute,
   LeagueLeagueSlugRoute: LeagueLeagueSlugRouteWithChildren,
 }

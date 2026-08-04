@@ -1,6 +1,6 @@
 # Testing
 
-End-to-end tests validate B2B flows: onboarding, permissions, Organization isolation, and Platform Admin org switching.
+End-to-end tests validate B2B flows: onboarding, Organization isolation, and Platform Admin org switching.
 
 Full Cypress reference: **[cypress/README.md](../cypress/README.md)**.
 
@@ -15,7 +15,7 @@ pnpm run e2e:run
 **Single spec:**
 
 ```bash
-pnpm run e2e:run --spec cypress/e2e/08-form.cy.ts
+pnpm run e2e:run --spec cypress/e2e/03-onboarding.cy.ts
 ```
 
 **Manual stack** (two terminals):
@@ -25,7 +25,7 @@ pnpm run e2e:run --spec cypress/e2e/08-form.cy.ts
 pnpm run e2e:stack:up
 
 # Terminal 2
-pnpm run cy:run --spec cypress/e2e/08-form.cy.ts
+pnpm run cy:run --spec cypress/e2e/03-onboarding.cy.ts
 ```
 
 The E2E stack injects programmatic test-login automatically and **always** starts Google emulate (`:4002`) for OAuth UI specs (`fresh` / `attempt` modes). Resend emulate runs on `:4003`.
@@ -52,10 +52,8 @@ Writes `cypress/fixtures/e2e-context.json` via `testing/e2e:reset`. Run before o
 | `01-shell.cy.ts`               | Fantasy HoF home shell, League placeholder, 404, theme                                   |
 | `03-onboarding.cy.ts`          | OAuth gates, deferred/immediate invites, activation (plate email path until Invite Link) |
 | `04-tenants.cy.ts`             | League settings, platform admin panel                                                    |
-| `05-permissions.cy.ts`         | Role permission matrix (members/settings/platform)                                       |
 | `06-tenant-isolation.cy.ts`    | Cross-League context isolation                                                           |
 | `07-platform-org-switch.cy.ts` | Platform Admin League switcher                                                           |
-| `08-form.cy.ts`                | Dev form page — fields, combobox/multi-select, validation, calendar date, file upload    |
 
 ## Personas
 

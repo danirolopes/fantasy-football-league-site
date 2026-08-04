@@ -28,12 +28,6 @@ describe('Tenant isolation', () => {
     });
   });
 
-  it('shows tenant probe page with current org context', () => {
-    cy.login('orgAdmin');
-    cy.visit('/dev/tenants');
-    cy.get('[data-testid="tenant-current-org-name"]').should('not.contain', 'none');
-  });
-
   it('platform admin can open either public League from the directory', () => {
     cy.loadE2eContext().then((ctx) => {
       cy.login('platformAdmin');
