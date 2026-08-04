@@ -1,0 +1,94 @@
+import { ImageResponse } from '@vercel/og';
+
+export const config = {
+  runtime: 'edge',
+};
+
+const DEFAULT_TITLE = 'Fantasy HoF';
+const MAX_TITLE_LENGTH = 48;
+
+function clampTitle(raw: string | null): string {
+  const trimmed = raw?.trim() || DEFAULT_TITLE;
+  if (trimmed.length <= MAX_TITLE_LENGTH) {
+    return trimmed;
+  }
+  return `${trimmed.slice(0, MAX_TITLE_LENGTH - 1).trimEnd()}…`;
+}
+
+export default function handler(req: Request): ImageResponse {
+  const url = new URL(req.url);
+  const title = clampTitle(url.searchParams.get('title'));
+  const isProduct = title === DEFAULT_TITLE;
+  const titleSize = isProduct ? 96 : title.length > 28 ? 64 : 80;
+
+  return new ImageResponse(
+    <div
+      style={{
+        height: '100%',
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        padding: '72px 80px',
+        backgroundColor: '#0f0f0f',
+        backgroundImage:
+          'radial-gradient(ellipse 55% 50% at 85% 15%, rgba(201, 162, 39, 0.28) 0%, transparent 60%)',
+        color: '#f5f0e8',
+        fontFamily: 'Georgia, "Times New Roman", serif',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          fontSize: 28,
+          letterSpacing: '0.28em',
+          textTransform: 'uppercase',
+          color: '#c9a227',
+          fontFamily: 'Arial, Helvetica, sans-serif',
+          fontWeight: 700,
+          marginBottom: 28,
+        }}
+      >
+        Fantasy HoF
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          fontSize: titleSize,
+          lineHeight: 1.05,
+          fontWeight: 800,
+          letterSpacing: '-0.02em',
+          textTransform: 'uppercase',
+          fontFamily: 'Arial Black, Arial, Helvetica, sans-serif',
+          maxWidth: 980,
+        }}
+      >
+        {title}
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          marginTop: 28,
+          width: 96,
+          height: 3,
+          backgroundColor: '#c9a227',
+        }}
+      />
+      <div
+        style={{
+          display: 'flex',
+          marginTop: 28,
+          fontSize: 32,
+          fontStyle: 'italic',
+          color: 'rgba(245, 240, 232, 0.65)',
+        }}
+      >
+        Hall of Fame do seu Fantasy
+      </div>
+    </div>,
+    {
+      width: 1200,
+      height: 630,
+    }
+  );
+}

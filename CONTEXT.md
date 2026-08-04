@@ -8,6 +8,10 @@ A multi-league product (“Hall of Fame do seu Fantasy”) for browsing fantasy 
 A tenant fantasy competition that owns seasons, members, visibility, and synced provider data. Public by default; a League Admin may make it private. Public means anyone may browse the archive and read comments; private means Members-only history (soft name gate for outsiders) and exclusion from the public League directory. Created only by Platform Admin provisioning in v1. In the product model, a League is the Organization from the app template — same tenancy boundary; “League” is the word we use in this domain.
 _Avoid_: Company, tenant (except when discussing the template machinery); unlisted (private is not “secret URL, open content”)
 
+**Motto**:
+The League's tagline, shown under the League name on the archive home hero. Optional — when unset, the archive shows the default tagline ("The chronicle of champions — each title a chapter."). Edited by a League Admin in League settings, together with the League name; the slug never changes, so links keep working.
+_Avoid_: Description, subtitle, bio
+
 **Member**:
 A signed-in user who belongs to one or more Leagues. Membership is gained only by redeeming an Invite Link; membership alone is enough to comment and react in that League; Claim is optional and only marks which Owner is “mine.” A Member may belong to multiple Leagues.
 _Avoid_: User (except auth/identity plumbing), account
@@ -41,7 +45,7 @@ The operator who provisions Leagues and has cross-league admin power. Bootstrapp
 _Avoid_: Superuser, root
 
 **League Admin**:
-A Member with an explicit admin role inside one League (visibility, Invite Link, member management, provider connection, comment moderation). Independent of Claim — holding or losing a Claim does not grant or remove League Admin. The first Member to join an empty League becomes League Admin automatically; afterward Platform Admin and League Admins grant or revoke the role.
+A Member with an explicit admin role inside one League (League identity — name and Motto, visibility, Invite Link, member management, provider connection, comment moderation). Independent of Claim — holding or losing a Claim does not grant or remove League Admin. The first Member to join an empty League becomes League Admin automatically; afterward Platform Admin and League Admins grant or revoke the role.
 _Avoid_: Commissioner (unless we later adopt it as the product term)
 
 **Invite Link**:

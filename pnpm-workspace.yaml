@@ -10,6 +10,7 @@ allowBuilds:
   cypress: true
   core-js-pure: false
   tree-sitter-python: false
+  sharp: true
 
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:

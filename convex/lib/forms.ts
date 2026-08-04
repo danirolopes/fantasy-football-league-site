@@ -58,6 +58,13 @@ export const createOrganizationSchema = z.object({
 
 export type CreateOrganizationValues = z.infer<typeof createOrganizationSchema>;
 
+export const updateLeagueProfileSchema = z.object({
+  name: z.string().trim().min(2, 'League name must be at least 2 characters').max(80),
+  motto: z.string().trim().max(160, 'Motto must be 160 characters or fewer'),
+});
+
+export type UpdateLeagueProfileValues = z.infer<typeof updateLeagueProfileSchema>;
+
 export const provisionUserSchema = z.object({
   organizationId: z.string().min(1, 'Organization is required'),
   email: z.email('Invalid email address'),

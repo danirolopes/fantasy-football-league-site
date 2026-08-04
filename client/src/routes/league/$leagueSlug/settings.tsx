@@ -5,12 +5,71 @@ import { T } from 'gt-react';
 import { toast } from 'sonner';
 import { LeagueMembersPanel } from '@/components/archive/league-members-panel';
 import { OwnerMergePanel } from '@/components/archive/owner-merge-panel';
+import { applyServerErrors, getSubmitErrorMessage, useAppForm } from '@/components/form';
 import { Button } from '@/components/ui/button';
 import { api } from '../../../../../convex/_generated/api';
+import type { Id } from '../../../../../convex/_generated/dataModel';
+import {
+  updateLeagueProfileSchema,
+  type UpdateLeagueProfileValues,
+} from '../../../../../convex/lib/forms';
 
 export const Route = createFileRoute('/league/$leagueSlug/settings')({
   component: LeagueSettingsPage,
 });
+
+function LeagueIdentityForm({
+  leagueId,
+  initialName,
+  initialMotto,
+}: {
+  leagueId: Id<'leagues'>;
+  initialName: string;
+  initialMotto: string;
+}) {
+  const updateProfile = useMutation(api.leagues.updateLeagueProfile);
+
+  const form = useAppForm<UpdateLeagueProfileValues>({
+    defaultValues: {
+      name: initialName,
+      motto: initialMotto,
+    },
+    onSubmit: async ({ value }) => {
+      try {
+        await updateProfile({ leagueId, name: value.name, motto: value.motto });
+        toast.success('League updated');
+      } catch (error) {
+        if (!applyServerErrors(form, error)) {
+          toast.error(getSubmitErrorMessage(error, 'Failed to update League'));
+        }
+      }
+    },
+  });
+
+  const { fields } = form;
+
+  return (
+    <form.FormShell className="mt-4 gap-3">
+      <fields.Text
+        name="name"
+        label="League name"
+        validation={updateLeagueProfileSchema.shape.name}
+        data-testid="input-league-name"
+      />
+      <fields.Text
+        name="motto"
+        label="Motto"
+        description="Shown under the League name on the archive home. Leave empty for the default."
+        placeholder="The chronicle of champions — each title a chapter."
+        validation={updateLeagueProfileSchema.shape.motto}
+        data-testid="input-league-motto"
+      />
+      <div>
+        <form.SubmitButton data-testid="button-save-league-profile">Save</form.SubmitButton>
+      </div>
+    </form.FormShell>
+  );
+}
 
 function LeagueSettingsPage() {
   const { leagueSlug } = Route.useParams();
@@ -55,7 +114,10 @@ function LeagueSettingsPage() {
           <T>League settings</T>
         </h1>
         <p className="mt-4 font-serif italic text-league-muted">
-          <T>Only League Admins can manage Members, Invite Link, visibility, and Owner merges.</T>
+          <T>
+            Only League Admins can manage League identity, Members, Invite Link, visibility, and
+            Owner merges.
+          </T>
         </p>
       </div>
     );
@@ -72,6 +134,23 @@ function LeagueSettingsPage() {
       </h1>
 
       <section className="mt-10">
+        <h2 className="font-display text-sm tracking-[0.2em] text-league-accent uppercase">
+          <T>League identity</T>
+        </h2>
+        <p className="mt-2 font-serif italic text-league-muted">
+          <T>
+            The name and Motto shown across the archive. Links keep working — the slug never
+            changes.
+          </T>
+        </p>
+        <LeagueIdentityForm
+          leagueId={league.league._id}
+          initialName={league.league.name}
+          initialMotto={league.league.motto ?? ''}
+        />
+      </section>
+
+      <section className="mt-12">
         <h2 className="font-display text-sm tracking-[0.2em] text-league-accent uppercase">
           <T>Visibility</T>
         </h2>

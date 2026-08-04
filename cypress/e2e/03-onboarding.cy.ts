@@ -20,9 +20,9 @@ describe('Onboarding', () => {
   describe('Onboarding gates', () => {
     it('blocks Google sign-in for pending users without an invitation', () => {
       cy.login('pending', { mode: 'attempt' });
-      // Failed OAuth returns to product home (AuthForm redirectTo="/"), not /login.
+      // Failed OAuth returns to the landing page (AuthForm redirectTo="/"), not /login.
       cy.get('[data-testid="button-sign-out"]').should('not.exist');
-      cy.get('[data-testid="product-home"]').should('be.visible');
+      cy.get('[data-testid="landing-page"]').should('be.visible');
       cy.visit('/login');
       cy.get('[data-testid="button-google-signin"]').should('be.visible');
     });
@@ -32,7 +32,7 @@ describe('Onboarding', () => {
       // requires redeeming a League Invite Link (see assertOAuthAllowed).
       cy.login('unprovisioned', { mode: 'fresh' });
       cy.get('[data-testid="button-sign-out"]').should('be.visible');
-      cy.get('[data-testid="product-home"]').should('be.visible');
+      cy.get('[data-testid="landing-page"]').should('be.visible');
       cy.get('[data-testid="league-archive"]').should('not.exist');
     });
 

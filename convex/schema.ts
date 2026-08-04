@@ -56,6 +56,8 @@ const schema = defineSchema({
     organizationId: v.string(),
     slug: v.string(),
     name: v.string(),
+    /** Tagline shown under the League name on the archive home. */
+    motto: v.optional(v.string()),
     visibility: leagueVisibilityValidator,
     paletteKey: v.string(),
     /** Reusable Invite Link token; rotated by League/Platform Admin. */

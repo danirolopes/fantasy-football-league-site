@@ -9,7 +9,11 @@ import {
   getLeagueOrThrow,
   listActiveOrganizationMembers,
 } from './lib/leagueMemberAdmin';
-import { isLeagueAdmin, requireLeagueAdminOrPlatformAdmin } from './lib/leagueMembership';
+import {
+  ensureActorOrgAdminAuthz,
+  isLeagueAdmin,
+  requireLeagueAdminOrPlatformAdmin,
+} from './lib/leagueMembership';
 import { tenantsClient } from './lib/tenantsClient';
 
 const memberRowValidator = v.object({
@@ -98,6 +102,7 @@ export const setLeagueMemberRole = mutation({
       nextRole: args.role,
     });
 
+    await ensureActorOrgAdminAuthz(ctx, league.organizationId, actorId);
     await tenantsClient.updateMemberRole(
       ctx,
       actorId,
@@ -125,6 +130,7 @@ export const removeLeagueMember = mutation({
     });
 
     await clearClaimForUser(ctx, args.leagueId, args.userId);
+    await ensureActorOrgAdminAuthz(ctx, league.organizationId, actorId);
     await tenantsClient.removeMember(ctx, actorId, league.organizationId, args.userId);
     return null;
   },

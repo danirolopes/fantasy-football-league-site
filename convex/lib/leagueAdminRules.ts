@@ -3,6 +3,11 @@
  * Demote/remove of the last League Admin is blocked unless a Platform Admin acts.
  */
 
+/** Join as League Admin only when the League has no active admin Member yet. */
+export function joinRoleWhenMembersExist(members: readonly { role: string }[]): 'admin' | 'member' {
+  return members.some((member) => member.role === 'admin') ? 'member' : 'admin';
+}
+
 export function wouldLeaveZeroLeagueAdmins(args: {
   activeAdminUserIds: readonly string[];
   targetUserId: string;

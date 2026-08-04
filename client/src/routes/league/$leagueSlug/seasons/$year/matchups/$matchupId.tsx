@@ -81,7 +81,7 @@ function MatchupDetailPage() {
         ) : null}
       </p>
 
-      <h1 className="mt-3 font-display-heavy text-4xl tracking-tight uppercase md:text-5xl">
+      <h1 className="mt-3 break-words font-display-heavy text-4xl tracking-tight uppercase md:text-5xl">
         {matchup.teamAOwnerName}
         {teamAIsMine ? <YouTag /> : null} <span className="text-league-muted">vs</span>{' '}
         {matchup.teamBOwnerName}

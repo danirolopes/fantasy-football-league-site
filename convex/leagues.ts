@@ -3,7 +3,12 @@ import { mutation, query } from './_generated/server';
 import type { Id } from './_generated/dataModel';
 import { authz } from './authz';
 import { requireAuthUserId, requirePlatformAdmin } from './lib/auth';
-import { createOrganizationSchema, parseOrThrow, slugifyOrganizationName } from './lib/forms';
+import {
+  createOrganizationSchema,
+  parseOrThrow,
+  slugifyOrganizationName,
+  updateLeagueProfileSchema,
+} from './lib/forms';
 import { generateInviteToken } from './lib/inviteToken';
 import { canBrowseLeagueArchive, optionalAuthUserId } from './lib/leagueArchiveAccess';
 import { requireLeagueAdminOrPlatformAdmin } from './lib/leagueMembership';
@@ -146,6 +151,44 @@ export const setLeagueVisibility = mutation({
   },
 });
 
+/** League Admin: rename the League and set its Motto (slug stays stable for links). */
+export const updateLeagueProfile = mutation({
+  args: {
+    leagueId: v.id('leagues'),
+    name: v.string(),
+    motto: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const league = await ctx.db.get(args.leagueId);
+    if (!league) {
+      throw new ConvexError('League not found');
+    }
+    const userId = await requireLeagueAdminOrPlatformAdmin(ctx, league.organizationId);
+    const parsed = parseOrThrow(updateLeagueProfileSchema, {
+      name: args.name,
+      motto: args.motto,
+    });
+
+    await ctx.db.patch(args.leagueId, {
+      name: parsed.name,
+      motto: parsed.motto === '' ? undefined : parsed.motto,
+    });
+
+    // Keep the tenants Organization name in sync when the actor is an admin
+    // member — the tenants component rejects non-member Platform Admins.
+    if (league.name !== parsed.name) {
+      const member = await tenantsClient.getMember(ctx, league.organizationId, userId);
+      if (member?.role === 'admin') {
+        await tenantsClient.updateOrganization(ctx, userId, league.organizationId, {
+          name: parsed.name,
+        });
+      }
+    }
+    return null;
+  },
+});
+
 export const listLeagueOwners = query({
   args: { slug: v.string() },
   returns: v.union(
@@ -228,6 +271,7 @@ export const getBySlug = query({
         _id: v.id('leagues'),
         slug: v.string(),
         name: v.string(),
+        motto: v.union(v.string(), v.null()),
         visibility: leagueVisibilityValidator,
         paletteKey: v.string(),
         organizationId: v.string(),
@@ -266,6 +310,7 @@ export const getBySlug = query({
         _id: league._id,
         slug: league.slug,
         name: league.name,
+        motto: league.motto ?? null,
         visibility: league.visibility,
         paletteKey: league.paletteKey,
         organizationId: league.organizationId,
@@ -304,6 +349,7 @@ export const getLeagueHome = query({
         _id: v.id('leagues'),
         slug: v.string(),
         name: v.string(),
+        motto: v.union(v.string(), v.null()),
         paletteKey: v.string(),
       }),
       champions: v.array(championValidator),
@@ -427,6 +473,7 @@ export const getLeagueHome = query({
         _id: league._id,
         slug: league.slug,
         name: league.name,
+        motto: league.motto ?? null,
         paletteKey: league.paletteKey,
       },
       champions,

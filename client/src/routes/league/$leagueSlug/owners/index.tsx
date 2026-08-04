@@ -82,23 +82,23 @@ function OwnersIndexPage() {
             const isMine = myClaim === owner.ownerId;
             const isClaimed = claimedSet.has(owner.ownerId);
             return (
-              <li key={owner.ownerId} className="flex flex-col gap-2">
+              <li key={owner.ownerId} className="flex min-w-0 flex-col gap-2">
                 <Link
                   to="/league/$leagueSlug/owners/$ownerId"
                   params={{ leagueSlug, ownerId: owner.ownerId }}
                   className={
                     isMine
-                      ? 'flex flex-col gap-3 border-2 border-league-accent bg-league-accent/10 p-4'
-                      : 'flex flex-col gap-3 border border-league-border bg-league-surface/60 p-4'
+                      ? 'flex h-full min-w-0 flex-1 flex-col gap-3 border-2 border-league-accent bg-league-accent/10 p-4'
+                      : 'flex h-full min-w-0 flex-1 flex-col gap-3 border border-league-border bg-league-surface/60 p-4'
                   }
                   data-mine={isMine ? 'true' : 'false'}
                 >
                   <TeamLogo name={owner.teamName} logoPath={owner.logoPath} />
-                  <p className="font-display text-lg">
+                  <p className="break-words font-display text-lg">
                     {owner.displayName}
                     {isMine ? <YouTag /> : null}
                   </p>
-                  <p className="text-sm text-league-muted">{owner.teamName}</p>
+                  <p className="break-words text-sm text-league-muted">{owner.teamName}</p>
                   <p className="text-xs text-league-muted">
                     {owner.seasonsPlayed} <T>seasons</T>
                   </p>

@@ -202,12 +202,14 @@ export function SeasonChapterView({
               <Link
                 to="/league/$leagueSlug/owners/$ownerId"
                 params={{ leagueSlug, ownerId: champion.ownerId }}
-                className="mt-2 block font-display text-4xl hover:text-league-accent"
+                className="mt-2 block break-words font-display text-4xl hover:text-league-accent"
               >
                 {champion.ownerDisplayName}
                 {isMyClaimedOwner(myClaimOwnerId, champion.ownerId) ? <YouTag /> : null}
               </Link>
-              <p className="font-serif text-xl italic opacity-80">{champion.teamName}</p>
+              <p className="break-words font-serif text-xl italic opacity-80">
+                {champion.teamName}
+              </p>
             </div>
           ) : null}
 
@@ -219,7 +221,7 @@ export function SeasonChapterView({
               )}
             >
               {runnerUp ? (
-                <div>
+                <div className="min-w-0">
                   <RunnerUpIcon className="size-16 text-league-muted" />
                   <p className="mt-3 font-display text-sm tracking-[0.2em] text-league-muted uppercase">
                     <T>Runner-up</T>
@@ -227,16 +229,18 @@ export function SeasonChapterView({
                   <Link
                     to="/league/$leagueSlug/owners/$ownerId"
                     params={{ leagueSlug, ownerId: runnerUp.ownerId }}
-                    className="mt-2 block font-display text-2xl hover:text-league-accent"
+                    className="mt-2 block break-words font-display text-2xl hover:text-league-accent"
                   >
                     {runnerUp.ownerDisplayName}
                     {isMyClaimedOwner(myClaimOwnerId, runnerUp.ownerId) ? <YouTag /> : null}
                   </Link>
-                  <p className="font-serif text-lg italic opacity-80">{runnerUp.teamName}</p>
+                  <p className="break-words font-serif text-lg italic opacity-80">
+                    {runnerUp.teamName}
+                  </p>
                 </div>
               ) : null}
               {showLastPlace && lastPlace ? (
-                <div>
+                <div className="min-w-0">
                   <LastPlaceIcon className="size-16 text-league-muted" />
                   <p className="mt-3 font-display text-sm tracking-[0.2em] text-league-muted uppercase">
                     <T>Last place</T>
@@ -244,12 +248,14 @@ export function SeasonChapterView({
                   <Link
                     to="/league/$leagueSlug/owners/$ownerId"
                     params={{ leagueSlug, ownerId: lastPlace.ownerId }}
-                    className="mt-2 block font-display text-2xl hover:text-league-accent"
+                    className="mt-2 block break-words font-display text-2xl hover:text-league-accent"
                   >
                     {lastPlace.ownerDisplayName}
                     {isMyClaimedOwner(myClaimOwnerId, lastPlace.ownerId) ? <YouTag /> : null}
                   </Link>
-                  <p className="font-serif text-lg italic opacity-80">{lastPlace.teamName}</p>
+                  <p className="break-words font-serif text-lg italic opacity-80">
+                    {lastPlace.teamName}
+                  </p>
                 </div>
               ) : null}
             </div>

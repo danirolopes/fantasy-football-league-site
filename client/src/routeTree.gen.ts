@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LeaguesRouteImport } from './routes/leagues'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LeagueLeagueSlugRouteImport } from './routes/league/$leagueSlug'
@@ -49,6 +50,11 @@ import { Route as LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRouteImport } from
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaguesRoute = LeaguesRouteImport.update({
+  id: '/leagues',
+  path: '/leagues',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -253,6 +259,7 @@ const LeagueLeagueSlugSeasonsYearMatchupsMatchupIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/leagues': typeof LeaguesRoute
   '/login': typeof LoginRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
@@ -290,6 +297,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/leagues': typeof LeaguesRoute
   '/login': typeof LoginRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
@@ -327,6 +335,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/leagues': typeof LeaguesRoute
   '/login': typeof LoginRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
@@ -366,6 +375,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/leagues'
     | '/login'
     | '/admin'
     | '/accept-invitation/$id'
@@ -403,6 +413,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/leagues'
     | '/login'
     | '/admin'
     | '/accept-invitation/$id'
@@ -439,6 +450,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/leagues'
     | '/login'
     | '/_authenticated/admin'
     | '/accept-invitation/$id'
@@ -478,6 +490,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  LeaguesRoute: typeof LeaguesRoute
   LoginRoute: typeof LoginRoute
   AcceptInvitationIdRoute: typeof AcceptInvitationIdRoute
   DevInboxRoute: typeof DevInboxRoute
@@ -492,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leagues': {
+      id: '/leagues'
+      path: '/leagues'
+      fullPath: '/leagues'
+      preLoaderRoute: typeof LeaguesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -846,6 +866,7 @@ const LeagueLeagueSlugRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  LeaguesRoute: LeaguesRoute,
   LoginRoute: LoginRoute,
   AcceptInvitationIdRoute: AcceptInvitationIdRoute,
   DevInboxRoute: DevInboxRoute,

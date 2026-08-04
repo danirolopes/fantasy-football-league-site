@@ -33,6 +33,7 @@ function LeagueHomePage() {
     <LeagueHomeView
       leagueSlug={data.league.slug}
       leagueName={data.league.name}
+      leagueMotto={data.league.motto}
       champions={data.champions}
       currentSeasonYear={data.currentSeasonYear}
       ownerWall={data.ownerWall}

@@ -24,6 +24,7 @@ type OwnerWallEntry = {
 export function LeagueHomeView({
   leagueSlug,
   leagueName,
+  leagueMotto = null,
   champions,
   currentSeasonYear,
   ownerWall,
@@ -31,6 +32,7 @@ export function LeagueHomeView({
 }: {
   leagueSlug: string;
   leagueName: string;
+  leagueMotto?: string | null;
   champions: Champion[];
   currentSeasonYear: number | null;
   ownerWall: OwnerWallEntry[];
@@ -60,8 +62,8 @@ export function LeagueHomeView({
           <h1 className="max-w-4xl font-display-heavy text-[clamp(3rem,11vw,6.5rem)] leading-[0.9] tracking-tight uppercase">
             {leagueName}
           </h1>
-          <p className="mt-5 max-w-md font-serif text-xl italic text-league-fg/75">
-            <T>The chronicle of champions — each title a chapter.</T>
+          <p className="mt-5 max-w-2xl font-serif text-2xl italic text-league-fg/75 md:text-3xl">
+            {leagueMotto ?? <T>The chronicle of champions — each title a chapter.</T>}
           </p>
           {latest ? (
             <div className="mt-10 border-t border-league-accent/50 pt-8">
@@ -71,12 +73,14 @@ export function LeagueHomeView({
               <Link
                 to="/league/$leagueSlug/owners/$ownerId"
                 params={{ leagueSlug, ownerId: latest.ownerId }}
-                className="mt-2 block font-display text-5xl font-bold hover:text-league-accent md:text-6xl"
+                className="mt-2 block break-words font-display text-5xl font-bold hover:text-league-accent md:text-6xl"
               >
                 {latest.ownerDisplayName}
                 {isMyClaimedOwner(myClaimOwnerId, latest.ownerId) ? <YouTag /> : null}
               </Link>
-              <p className="mt-1 font-serif text-xl italic opacity-80">{latest.teamName}</p>
+              <p className="mt-1 break-words font-serif text-xl italic opacity-80">
+                {latest.teamName}
+              </p>
             </div>
           ) : null}
         </div>
@@ -114,11 +118,11 @@ export function LeagueHomeView({
                     <span className="font-display text-5xl font-bold text-league-accent/90 transition-colors group-hover:text-league-accent">
                       {c.year}
                     </span>
-                    <span className="mt-2 block text-2xl font-medium">
+                    <span className="mt-2 block break-words text-2xl font-medium">
                       {c.ownerDisplayName}
                       {isMyClaimedOwner(myClaimOwnerId, c.ownerId) ? <YouTag /> : null}
                     </span>
-                    <span className="block text-league-muted">{c.teamName}</span>
+                    <span className="block break-words text-league-muted">{c.teamName}</span>
                   </Link>
                 </li>
               );
@@ -154,24 +158,24 @@ export function LeagueHomeView({
             {ownerWall.map((owner) => {
               const isMine = myClaimOwnerId === owner.ownerId;
               return (
-                <li key={owner.ownerId}>
+                <li key={owner.ownerId} className="min-w-0">
                   <Link
                     to="/league/$leagueSlug/owners/$ownerId"
                     params={{ leagueSlug, ownerId: owner.ownerId }}
                     className={
                       isMine
-                        ? 'flex flex-col gap-3 border-2 border-league-accent bg-league-accent/10 p-4 transition-colors'
-                        : 'flex flex-col gap-3 border border-league-border bg-league-surface/60 p-4 transition-colors hover:border-league-accent/50'
+                        ? 'flex h-full min-w-0 flex-col gap-3 border-2 border-league-accent bg-league-accent/10 p-4 transition-colors'
+                        : 'flex h-full min-w-0 flex-col gap-3 border border-league-border bg-league-surface/60 p-4 transition-colors hover:border-league-accent/50'
                     }
                     data-mine={isMine ? 'true' : 'false'}
                   >
                     <TeamLogo name={owner.teamName} logoPath={owner.logoPath} />
-                    <div>
-                      <p className="font-display text-lg leading-tight">
+                    <div className="min-w-0">
+                      <p className="break-words font-display text-lg leading-tight">
                         {owner.displayName}
                         {isMine ? <YouTag /> : null}
                       </p>
-                      <p className="mt-1 text-sm text-league-muted">{owner.teamName}</p>
+                      <p className="mt-1 break-words text-sm text-league-muted">{owner.teamName}</p>
                       {owner.finalRank === 1 ? (
                         <p className="mt-2 font-display text-xs tracking-widest text-league-accent uppercase">
                           <T>Champion</T>

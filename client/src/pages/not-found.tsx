@@ -12,8 +12,7 @@ export default function NotFound() {
         <T>That chapter isn’t in the archive.</T>
       </p>
       <Link
-        to="/"
-        search={{ directory: true }}
+        to="/leagues"
         className="mt-2 font-display text-xs tracking-[0.2em] text-brand uppercase"
       >
         <T>Back to Fantasy HoF</T>

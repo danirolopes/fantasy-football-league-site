@@ -100,7 +100,7 @@ export function OwnerCareerView({
       <p className="mt-8 font-display text-xs tracking-[0.3em] text-league-accent uppercase">
         <T>Owner</T>
       </p>
-      <h1 className="mt-2 font-display-heavy text-5xl tracking-tight uppercase md:text-6xl">
+      <h1 className="mt-2 break-words font-display-heavy text-5xl tracking-tight uppercase md:text-6xl">
         {displayName}
         {isMyClaimedOwner(myClaimOwnerId, ownerId) ? <YouTag /> : null}
       </h1>
@@ -182,7 +182,7 @@ export function OwnerCareerView({
                     {season.placementPoints} <T>pts</T>
                   </span>
                 </div>
-                <p className="font-serif text-lg italic">{season.teamName}</p>
+                <p className="break-words font-serif text-lg italic">{season.teamName}</p>
                 <p className="mt-2 text-sm text-league-muted">
                   <span className="font-bold text-league-fg">
                     {formatRecord(season.wins, season.losses, season.ties)}

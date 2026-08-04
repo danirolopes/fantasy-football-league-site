@@ -4,5 +4,8 @@
   "buildCommand": "pnpm run deploy:vercel",
   "outputDirectory": "dist/public",
   "installCommand": "pnpm install",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }

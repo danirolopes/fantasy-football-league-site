@@ -37,7 +37,7 @@ describe('Tenant isolation', () => {
   it('platform admin can open either public League from the directory', () => {
     cy.loadE2eContext().then((ctx) => {
       cy.login('platformAdmin');
-      cy.visit('/?directory=1');
+      cy.visit('/leagues');
       cy.get('[data-testid="public-league-link"]').contains(ctx.orgBName).click();
       cy.get('[data-testid="league-archive"]', { timeout: 20000 }).should('be.visible');
       cy.get('[data-testid="league-switcher"]').should('contain', ctx.orgBName);

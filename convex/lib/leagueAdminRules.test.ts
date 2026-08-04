@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canChangeLeagueAdminRole,
   canRemoveLeagueMember,
+  joinRoleWhenMembersExist,
   wouldLeaveZeroLeagueAdmins,
 } from './leagueAdminRules';
 
@@ -103,5 +104,19 @@ describe('canRemoveLeagueMember', () => {
         actorIsPlatformAdmin: true,
       })
     ).toEqual({ ok: true });
+  });
+});
+
+describe('joinRoleWhenMembersExist', () => {
+  it('makes the first joiner League Admin when there is no admin yet', () => {
+    expect(joinRoleWhenMembersExist([])).toBe('admin');
+    expect(joinRoleWhenMembersExist([{ role: 'member' }])).toBe('admin');
+  });
+
+  it('joins as Member when a League Admin already exists', () => {
+    expect(joinRoleWhenMembersExist([{ role: 'admin' }])).toBe('member');
+    expect(
+      joinRoleWhenMembersExist([{ role: 'admin' }, { role: 'member' }, { role: 'member' }])
+    ).toBe('member');
   });
 });

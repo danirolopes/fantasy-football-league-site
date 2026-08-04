@@ -283,6 +283,89 @@
   }
 }
 
+/*
+ * Landing page motion
+ * Keyframes are reserved for staged one-shot sequences (mock rows, reveals);
+ * interactive state changes stay on transitions so they remain interruptible.
+ */
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.25);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes landing-fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.landing-reveal {
+  opacity: 0;
+}
+
+.landing-reveal.is-visible {
+  animation: landing-rise 0.55s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.landing-anim-rise {
+  animation: landing-rise 0.5s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.landing-anim-pop {
+  animation: landing-pop 0.4s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.landing-anim-fill {
+  transform-origin: left;
+  animation: landing-fill-x 0.8s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* Mock frame crossfade — transition (interruptible), never transition-all */
+.landing-screen {
+  transition:
+    opacity 0.5s cubic-bezier(0.2, 0, 0, 1),
+    transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal,
+  .landing-reveal.is-visible,
+  .landing-anim-rise,
+  .landing-anim-pop,
+  .landing-anim-fill {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .landing-screen {
+    transition: none;
+  }
+}
+
 /**
  * Using the elevate system.
  * Automatic contrast adjustment.

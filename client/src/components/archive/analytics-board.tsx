@@ -95,8 +95,7 @@ export function ArchiveUnavailable() {
         <T>This archive is unavailable.</T>
       </p>
       <Link
-        to="/"
-        search={{ directory: true }}
+        to="/leagues"
         className="font-display text-xs tracking-[0.2em] text-league-accent uppercase"
       >
         <T>Browse public Leagues</T>

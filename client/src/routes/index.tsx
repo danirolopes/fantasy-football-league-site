@@ -1,25 +1,46 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { ProductHome } from '@/components/product-home';
-
-export type HomeSearch = {
-  /** When true, skip Member auto-redirect to a League home. */
-  directory?: boolean;
-};
-
-export function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
-  const raw = search.directory;
-  if (raw === '1' || raw === 1 || raw === true) {
-    return { directory: true };
-  }
-  return {};
-}
+import { useEffect } from 'react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { useConvexAuth, useQuery } from 'convex/react';
+import { T } from 'gt-react';
+import { LandingPage } from '@/components/landing/landing-page';
+import { getLastVisitedLeagueSlug } from '@/lib/last-visited-league';
+import { api } from '../../../convex/_generated/api';
 
 export const Route = createFileRoute('/')({
-  validateSearch: validateHomeSearch,
   component: HomePage,
 });
 
 function HomePage() {
-  const { directory } = Route.useSearch();
-  return <ProductHome showDirectory={Boolean(directory)} />;
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  const navigate = useNavigate();
+  const myLeagues = useQuery(api.leagues.listMyLeagues, isAuthenticated ? {} : 'skip');
+
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) {
+      return;
+    }
+    if (myLeagues === undefined || myLeagues.length === 0) {
+      return;
+    }
+    const last = getLastVisitedLeagueSlug();
+    const target =
+      (last && myLeagues.find((league) => league.slug === last)?.slug) ?? myLeagues[0]?.slug;
+    if (target) {
+      void navigate({ to: '/league/$leagueSlug', params: { leagueSlug: target } });
+    }
+  }, [isLoading, isAuthenticated, myLeagues, navigate]);
+
+  const waitingRedirect = isAuthenticated && myLeagues !== undefined && myLeagues.length > 0;
+
+  if (waitingRedirect) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
+        <p className="font-serif italic text-muted-foreground">
+          <T>Opening your League…</T>
+        </p>
+      </div>
+    );
+  }
+
+  return <LandingPage />;
 }

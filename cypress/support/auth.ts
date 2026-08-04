@@ -2,7 +2,7 @@ import type { E2eContext } from './e2e-context';
 import { type E2ePersona, type LoginMode, resolvePersonaEmail } from './personas';
 
 const AUTH_SURFACE_SELECTOR =
-  '[data-testid="button-sign-out"], [data-testid="button-google-signin"], [data-testid="league-archive"], [data-testid="product-home"]';
+  '[data-testid="button-sign-out"], [data-testid="button-google-signin"], [data-testid="league-archive"], [data-testid="league-directory"], [data-testid="landing-page"]';
 const SIGNED_IN_SELECTOR =
   '[data-testid="button-sign-out"], [data-testid="league-archive"], [data-testid="platform-admin-title"]';
 export const AUTH_LOADING_SELECTOR = '[data-testid="auth-loading"]';
@@ -215,7 +215,7 @@ function clearConvexAuthStorage(win: Window) {
 }
 
 Cypress.Commands.add('signOut', () => {
-  cy.visit('/?directory=1');
+  cy.visit('/leagues');
   cy.get(AUTH_LOADING_SELECTOR, { timeout: 30000 }).should('not.exist');
   cy.get(AUTH_SURFACE_SELECTOR, { timeout: 30000 }).should('exist');
   cy.get('body').then(($body) => {

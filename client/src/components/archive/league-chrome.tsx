@@ -125,8 +125,7 @@ export function LeagueChrome({
                     </p>
                   ) : null}
                   <Link
-                    to="/"
-                    search={{ directory: true }}
+                    to="/leagues"
                     className="mt-1 block border-t border-league-border px-3 py-2 font-display text-xs tracking-[0.15em] text-league-accent uppercase"
                     onClick={() => setSwitcherOpen(false)}
                   >

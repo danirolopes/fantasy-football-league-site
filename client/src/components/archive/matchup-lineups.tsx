@@ -41,12 +41,12 @@ function LineupColumn({
   const bench = slots.filter((slot) => slot.status === 'bench');
 
   return (
-    <div>
-      <p className="font-display text-xl">
+    <div className="min-w-0">
+      <p className="break-words font-display text-xl">
         {ownerName}
         {isMine ? <YouTag /> : null}
       </p>
-      <p className="font-serif italic text-league-muted">{teamName}</p>
+      <p className="break-words font-serif italic text-league-muted">{teamName}</p>
       <p className="mt-4 font-display text-4xl text-league-accent">{formatPoints(score)}</p>
 
       {slots.length === 0 ? (

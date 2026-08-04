@@ -1,23 +1,39 @@
-import { LocaleSelector as GTLocaleSelector } from 'gt-react';
+import { useLocaleSelector } from 'gt-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+
+const LOCALES = ['en', 'pt-BR'] as const;
+
+type SupportedLocale = (typeof LOCALES)[number];
 
 type LocaleSelectorProps = {
   className?: string;
 };
 
-/** Product chrome wrapper around GT's locale dropdown (en source + pt-BR). */
+function resolveSupportedLocale(locale: string): SupportedLocale {
+  return locale.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en';
+}
+
+/** Toggle between en and pt-BR — flag + short code, click to switch. */
 export function LocaleSelector({ className }: LocaleSelectorProps) {
+  const { locale, setLocale, getLocaleProperties } = useLocaleSelector([...LOCALES]);
+  const current = resolveSupportedLocale(locale);
+  const next: SupportedLocale = current === 'pt-BR' ? 'en' : 'pt-BR';
+  const { emoji } = getLocaleProperties(current);
+  const label = current === 'pt-BR' ? 'PT-BR' : 'EN';
+  const nextLabel = next === 'pt-BR' ? 'PT-BR' : 'EN';
+
   return (
-    <GTLocaleSelector
-      locales={['en', 'pt-BR']}
-      className={cn(
-        'h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground',
-        className
-      )}
-      customMapping={{
-        en: 'English',
-        'pt-BR': 'Português (Brasil)',
-      }}
-    />
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className={cn('font-display tracking-[0.12em] uppercase', className)}
+      onClick={() => setLocale(next)}
+      aria-label={`Switch language to ${nextLabel}`}
+    >
+      <span aria-hidden>{emoji}</span>
+      {label}
+    </Button>
   );
 }

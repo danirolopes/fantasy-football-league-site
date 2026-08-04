@@ -7,8 +7,9 @@ import { authz } from '../authz';
 import { assertOAuthAllowed } from './onboarding';
 import { normalizeEmail, resolveCanonicalUserByEmail } from './users';
 
+/** Must match `@djpanda/convex-tenants` `orgScope` (`type: "organization"`). */
 export function orgScope(orgId: string) {
-  return { type: 'org' as const, id: orgId };
+  return { type: 'organization' as const, id: orgId };
 }
 
 function parseAllowlist(): Set<string> {

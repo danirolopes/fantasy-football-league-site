@@ -35,6 +35,9 @@ const {
   faviconHref: appFaviconHref,
 } = appBranding;
 
+const appDescription =
+  'Hall of Fame do seu Fantasy — the chronicle of champions, seasons, and career archives.';
+
 function rewriteDashboardPath(pathname: string): string {
   const stripped = pathname.replace(/^\/_dashboard/, '') || '/';
   const deploymentName = readConvexDeploymentName({ envLocalPath });
@@ -97,10 +100,29 @@ export default defineConfig({
     {
       name: 'app-env-html',
       transformIndexHtml(html) {
-        const withTitle = html.includes('<title>')
-          ? html.replace(/<title>[^<]*<\/title>/, `<title>${appTitlePrefix}</title>`)
-          : html.replace('<head>', `<head><title>${appTitlePrefix}</title>`);
-        return withTitle.replace(/href="\/favicon\.png"/, `href="${appFaviconHref}"`);
+        const escapedTitle = appTitlePrefix.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const escapedDescription = appDescription
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;');
+        const metaBlock = [
+          `<title>${escapedTitle}</title>`,
+          `<meta name="description" content="${escapedDescription}" />`,
+          `<meta property="og:type" content="website" />`,
+          `<meta property="og:site_name" content="Fantasy HoF" />`,
+          `<meta property="og:title" content="${escapedTitle}" />`,
+          `<meta property="og:description" content="${escapedDescription}" />`,
+          `<meta property="og:image" content="/og.jpg" />`,
+          `<meta name="twitter:card" content="summary_large_image" />`,
+          `<meta name="twitter:title" content="${escapedTitle}" />`,
+          `<meta name="twitter:description" content="${escapedDescription}" />`,
+          `<meta name="twitter:image" content="/og.jpg" />`,
+        ].join('');
+
+        const withMeta = html.includes('<title>')
+          ? html.replace(/<title>[^<]*<\/title>/, metaBlock)
+          : html.replace('<head>', `<head>${metaBlock}`);
+        return withMeta.replace(/href="\/favicon\.png"/, `href="${appFaviconHref}"`);
       },
     },
   ],
@@ -109,6 +131,7 @@ export default defineConfig({
     'import.meta.env.VITE_APP_ENV': JSON.stringify(appEnv),
     'import.meta.env.VITE_IS_PR': JSON.stringify(isPrEnv),
     'import.meta.env.VITE_PR_NUMBER': JSON.stringify(prNumber),
+    'import.meta.env.VITE_APP_TITLE_PREFIX': JSON.stringify(appTitlePrefix),
   },
   resolve: {
     alias: {

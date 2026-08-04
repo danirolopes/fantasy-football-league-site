@@ -4,6 +4,8 @@ import type { Id } from '../_generated/dataModel';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
 import { authz } from '../authz';
 import { isPlatformAdmin, orgScope, requireUserId } from './auth';
+import { joinRoleWhenMembersExist } from './leagueAdminRules';
+import { listActiveOrganizationMembers } from './leagueMemberAdmin';
 import { tenantsClient } from './tenantsClient';
 
 type DbCtx = QueryCtx | MutationCtx;
@@ -51,6 +53,24 @@ export async function requireLeagueAdminOrPlatformAdmin(ctx: MutationCtx, organi
 }
 
 /**
+ * Tenants member mutations require org-scoped authz (`members:updateRole`, etc.).
+ * App gates already verified League Admin / Platform Admin; heal authz so the
+ * tenants client check passes (Platform Admin may lack org membership; older
+ * Invite Link joins used the wrong scope type `org` instead of `organization`).
+ */
+export async function ensureActorOrgAdminAuthz(
+  ctx: MutationCtx,
+  organizationId: string,
+  actorId: Id<'users'>
+) {
+  const scope = orgScope(organizationId);
+  const tenantAuthz = authz.withTenant(organizationId);
+  if (!(await tenantAuthz.hasRole(ctx, actorId, 'admin', scope))) {
+    await tenantAuthz.assignRole(ctx, actorId, 'admin', scope, undefined, actorId);
+  }
+}
+
+/**
  * Add a Member via Invite Link redeem (bypasses tenants addMember authz;
  * token validation is the gate). Assigns org-scoped authz role.
  */
@@ -81,21 +101,11 @@ export async function addLeagueMemberFromInvite(
   return { alreadyMember: false as const, role: args.role };
 }
 
-/** First non–Platform-Admin Member to join becomes League Admin. */
+/** First Member to join a League with no League Admin becomes League Admin. */
 export async function resolveJoinRole(
   ctx: DbCtx,
   organizationId: string
 ): Promise<'admin' | 'member'> {
-  const listed = await tenantsClient.listMembers(ctx, organizationId);
-  const members = Array.isArray(listed) ? listed : listed.page;
-  for (const member of members) {
-    if ((member.status ?? 'active') !== 'active') {
-      continue;
-    }
-    if (await isPlatformAdmin(ctx, member.userId as Id<'users'>)) {
-      continue;
-    }
-    return 'member';
-  }
-  return 'admin';
+  const members = await listActiveOrganizationMembers(ctx, organizationId);
+  return joinRoleWhenMembersExist(members);
 }
