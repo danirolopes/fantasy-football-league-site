@@ -4,6 +4,14 @@
   "buildCommand": "pnpm run deploy:vercel",
   "outputDirectory": "dist/public",
   "installCommand": "pnpm install",
+  "functions": {
+    "api/og.tsx": {
+      "includeFiles": "package.json"
+    },
+    "api/invite-meta.ts": {
+      "includeFiles": "package.json"
+    }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
