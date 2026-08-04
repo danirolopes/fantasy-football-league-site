@@ -39,6 +39,7 @@
     "cy:run": "cypress run --",
     "seed:dev": "node script/seed.mjs dev",
     "import:wyml-nfl": "node --experimental-strip-types script/import-wyml-nfl.mjs",
+    "import:sleeper": "node --experimental-strip-types script/import-wyml-sleeper.mjs",
     "import:wyml-sleeper": "node --experimental-strip-types script/import-wyml-sleeper.mjs",
     "e2e:stack": "node script/e2e.mjs monitor",
     "e2e:stack:up": "node script/e2e.mjs up",

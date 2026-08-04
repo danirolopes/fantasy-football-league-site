@@ -1,15 +1,22 @@
 /**
- * Backfill Watch Your Mouth Sleeper seasons (2022–2026 chain) into Convex.
+ * Backfill Sleeper seasons into a League via the previous_league_id chain.
  * Team logos are downloaded into Convex file storage during backfill/sync.
  *
  * Usage:
- *   pnpm run import:wyml-sleeper            # local/dev (.env.local)
- *   pnpm run import:wyml-sleeper -- --prod  # production (or set CONVEX_DEPLOY_KEY)
+ *   pnpm run import:wyml-sleeper -- --slug <league-slug> --sleeper-league-id <id>
+ *   pnpm run import:wyml-sleeper -- --slug <league-slug> --sleeper-league-id <id> --prod
+ *
+ * Defaults (Watch Your Mouth bootstrap):
+ *   pnpm run import:wyml-sleeper            # slug=wyml + known Sleeper id
+ *   pnpm run import:wyml-sleeper -- --prod
  *
  * Prod requires:
  *   - functions already deployed (`npx convex deploy` / Vercel)
- *   - PLATFORM_ADMIN_EMAILS set on the Convex deployment (first email is the bootstrap actor)
+ *   - PLATFORM_ADMIN_EMAILS set on the Convex deployment (WYML bootstrap only)
  * `convex run --push` is not allowed on production.
+ *
+ * Non-wyml Leagues must already exist (Platform Admin provision). Use the
+ * current-season Sleeper league id; backfill walks previous seasons.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
@@ -17,12 +24,43 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const WYML_SLUG = 'wyml';
 const WYML_SLEEPER_LEAGUE_ID = '1317214286652657664';
 const targetProd =
   process.argv.includes('--prod') || Boolean(process.env.CONVEX_DEPLOY_KEY?.trim());
 
 function log(message) {
-  console.error(`[import-wyml-sleeper] ${message}`);
+  console.error(`[import-sleeper] ${message}`);
+}
+
+function usage() {
+  log(`Usage:
+  pnpm run import:wyml-sleeper -- --slug <league-slug> --sleeper-league-id <id> [--prod]
+  pnpm run import:wyml-sleeper -- [--prod]   # WYML defaults`);
+}
+
+/** Parse `--flag value` or `--flag=value`. Bare flags (e.g. --prod) are ignored here. */
+function parseArgs(argv) {
+  /** @type {Record<string, string>} */
+  const out = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (!arg?.startsWith('--') || arg === '--') {
+      continue;
+    }
+    const body = arg.slice(2);
+    const eq = body.indexOf('=');
+    if (eq >= 0) {
+      out[body.slice(0, eq)] = body.slice(eq + 1);
+      continue;
+    }
+    const next = argv[i + 1];
+    if (next && !next.startsWith('--')) {
+      out[body] = next;
+      i += 1;
+    }
+  }
+  return out;
 }
 
 function convexCliArgs(baseArgs) {
@@ -66,7 +104,52 @@ function convexRun(functionName, args, { push = false } = {}) {
   return JSON.parse(out.trim() || 'null');
 }
 
+/**
+ * @returns {{ leagueId: string, slug: string, name?: string, created: boolean }}
+ */
+function resolveLeague(slug) {
+  if (slug === WYML_SLUG) {
+    const league = convexRun('archiveBootstrap:ensureWatchYourMouthLeague', {}, { push: true });
+    return {
+      leagueId: league.leagueId,
+      slug: league.slug,
+      name: 'Watch Your Mouth',
+      created: league.created,
+    };
+  }
+
+  const league = convexRun('archiveBootstrap:getLeagueBySlug', { slug }, { push: true });
+  if (!league) {
+    throw new Error(
+      `League slug "${slug}" not found. Provision it as Platform Admin before importing.`
+    );
+  }
+  return {
+    leagueId: league.leagueId,
+    slug: league.slug,
+    name: league.name,
+    created: false,
+  };
+}
+
 function main() {
+  const flags = parseArgs(process.argv.slice(2));
+  const slug = (flags.slug ?? WYML_SLUG).trim();
+  const sleeperLeagueId = (
+    flags['sleeper-league-id'] ?? (slug === WYML_SLUG ? WYML_SLEEPER_LEAGUE_ID : '')
+  ).trim();
+
+  if (!slug) {
+    usage();
+    log('Missing --slug');
+    process.exit(1);
+  }
+  if (!sleeperLeagueId) {
+    usage();
+    log('Missing --sleeper-league-id (required for non-wyml leagues)');
+    process.exit(1);
+  }
+
   if (!targetProd && !existsSync(join(ROOT, '.env.local'))) {
     log('Missing .env.local — run pnpm run setup first');
     process.exit(1);
@@ -75,20 +158,31 @@ function main() {
   if (targetProd) {
     log('Targeting production (no --push; deploy functions first if needed)');
   }
-  logPlatformAdminEmails();
+  if (slug === WYML_SLUG) {
+    logPlatformAdminEmails();
+  }
 
-  const league = convexRun('archiveBootstrap:ensureWatchYourMouthLeague', {}, { push: true });
-  log(`League ${league.slug} (${league.leagueId}) created=${league.created}`);
+  let league;
+  try {
+    league = resolveLeague(slug);
+  } catch (error) {
+    log(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+  log(
+    `League ${league.slug}${league.name ? ` (${league.name})` : ''} ${league.leagueId}` +
+      (league.created ? ' created=true' : '')
+  );
 
-  log(`Backfilling Sleeper from ${WYML_SLEEPER_LEAGUE_ID}…`);
-  const result = convexRun('sleeperSync:backfillWatchYourMouth', {
+  log(`Backfilling Sleeper from ${sleeperLeagueId}…`);
+  const result = convexRun('sleeperSync:backfillLeague', {
     leagueId: league.leagueId,
-    sleeperLeagueId: WYML_SLEEPER_LEAGUE_ID,
+    sleeperLeagueId,
   });
 
   const summaryPath = join(
     ROOT,
-    '.scratch/league-archive-rebuild/wyml-sleeper-import-summary.json'
+    `.scratch/league-archive-rebuild/${league.slug}-sleeper-import-summary.json`
   );
   writeFileSync(
     summaryPath,
@@ -96,7 +190,7 @@ function main() {
       {
         leagueId: league.leagueId,
         slug: league.slug,
-        sleeperLeagueId: WYML_SLEEPER_LEAGUE_ID,
+        sleeperLeagueId,
         result,
         importedAt: new Date().toISOString(),
       },

@@ -1,5 +1,5 @@
 import { v } from 'convex/values';
-import { internalMutation } from './_generated/server';
+import { internalMutation, internalQuery } from './_generated/server';
 import { bootstrapPlatformAdmin } from './lib/auth';
 import { generateInviteToken } from './lib/inviteToken';
 import { ensureUserByEmail, normalizeEmail } from './lib/users';
@@ -22,6 +22,35 @@ const WYML = {
   slug: 'wyml',
   paletteKey: 'wyml',
 } as const;
+
+/** Resolve an existing League by slug for import scripts (internal only). */
+export const getLeagueBySlug = internalQuery({
+  args: { slug: v.string() },
+  returns: v.union(
+    v.object({
+      leagueId: v.id('leagues'),
+      slug: v.string(),
+      name: v.string(),
+      sleeperExternalLeagueId: v.union(v.string(), v.null()),
+    }),
+    v.null()
+  ),
+  handler: async (ctx, args) => {
+    const league = await ctx.db
+      .query('leagues')
+      .withIndex('by_slug', (q) => q.eq('slug', args.slug))
+      .unique();
+    if (!league) {
+      return null;
+    }
+    return {
+      leagueId: league._id,
+      slug: league.slug,
+      name: league.name,
+      sleeperExternalLeagueId: league.sleeperExternalLeagueId ?? null,
+    };
+  },
+});
 
 /**
  * Idempotent: ensure Organization + public League for Watch Your Mouth.

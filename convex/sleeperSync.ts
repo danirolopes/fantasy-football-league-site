@@ -17,7 +17,6 @@ import {
   fetchSeasonBundle,
   fetchUsers,
   walkPreviousLeagueIds,
-  WYML_SLEEPER_LEAGUE_ID,
 } from './lib/sleeperApi';
 import { buildSleeperSeasonImport } from './lib/sleeperImport';
 import { isTuesdaySixAmEastern } from './lib/sleeperSchedule';
@@ -413,10 +412,11 @@ export const runWeeklySyncWindow = internalAction({
   },
 });
 
-export const backfillWatchYourMouth = internalAction({
+/** Set Sleeper pointer + backfill the previous_league_id chain for any League. */
+export const backfillLeague = internalAction({
   args: {
     leagueId: v.id('leagues'),
-    sleeperLeagueId: v.optional(v.string()),
+    sleeperLeagueId: v.string(),
   },
   returns: v.object({
     ok: v.boolean(),
@@ -427,7 +427,7 @@ export const backfillWatchYourMouth = internalAction({
   handler: async (ctx, args): Promise<SyncActionResult> => {
     await ctx.runMutation(internal.sleeperImport.setSleeperSyncPointer, {
       leagueId: args.leagueId,
-      sleeperExternalLeagueId: args.sleeperLeagueId ?? WYML_SLEEPER_LEAGUE_ID,
+      sleeperExternalLeagueId: args.sleeperLeagueId,
     });
     return await ctx.runAction(internal.sleeperSync.syncLeagueInternal, {
       leagueId: args.leagueId,
