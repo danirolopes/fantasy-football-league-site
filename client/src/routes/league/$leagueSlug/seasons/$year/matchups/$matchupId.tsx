@@ -4,6 +4,7 @@ import { T } from 'gt-react';
 import { MatchupCommentThread } from '@/components/archive/comment-thread';
 import { MatchupLineups } from '@/components/archive/matchup-lineups';
 import { ReactionBar } from '@/components/archive/reaction-bar';
+import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
 import { api } from '../../../../../../../../convex/_generated/api';
 import type { Id } from '../../../../../../../../convex/_generated/dataModel';
 
@@ -14,6 +15,7 @@ export const Route = createFileRoute('/league/$leagueSlug/seasons/$year/matchups
 function MatchupDetailPage() {
   const { leagueSlug, year: yearParam, matchupId } = Route.useParams();
   const year = Number(yearParam);
+  const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   const data = useQuery(
     api.leagues.getMatchupDetail,
     Number.isFinite(year)
@@ -48,6 +50,8 @@ function MatchupDetailPage() {
 
   const { matchup } = data;
   const momentKey = `matchup:${matchup.matchupId}`;
+  const teamAIsMine = isMyClaimedOwner(myClaimOwnerId, matchup.teamAOwnerId);
+  const teamBIsMine = isMyClaimedOwner(myClaimOwnerId, matchup.teamBOwnerId);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12 md:px-10">
@@ -78,8 +82,10 @@ function MatchupDetailPage() {
       </p>
 
       <h1 className="mt-3 font-display-heavy text-4xl tracking-tight uppercase md:text-5xl">
-        {matchup.teamAOwnerName} <span className="text-league-muted">vs</span>{' '}
+        {matchup.teamAOwnerName}
+        {teamAIsMine ? <YouTag /> : null} <span className="text-league-muted">vs</span>{' '}
         {matchup.teamBOwnerName}
+        {teamBIsMine ? <YouTag /> : null}
       </h1>
 
       <MatchupLineups
@@ -87,10 +93,12 @@ function MatchupDetailPage() {
         teamAName={matchup.teamAName}
         teamAScore={matchup.teamAScore}
         teamASlots={data.teamASlots}
+        teamAIsMine={teamAIsMine}
         teamBOwnerName={matchup.teamBOwnerName}
         teamBName={matchup.teamBName}
         teamBScore={matchup.teamBScore}
         teamBSlots={data.teamBSlots}
+        teamBIsMine={teamBIsMine}
       />
 
       <div className="mt-8">

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { T } from 'gt-react';
 import { TeamLogo } from '@/components/archive/team-logo';
+import { YouTag, isMyClaimedOwner } from '@/components/archive/you-tag';
 import { providerEraLabel, withEraDividers, type ArchiveProvider } from '@/lib/provider-era';
 
 type Champion = {
@@ -43,7 +44,7 @@ export function LeagueHomeView({
 
   return (
     <>
-      <section className="relative min-h-[100svh] overflow-hidden">
+      <section className="relative overflow-hidden">
         <div
           className="absolute inset-0"
           style={{
@@ -51,7 +52,7 @@ export function LeagueHomeView({
               'radial-gradient(ellipse 70% 55% at 75% 35%, hsl(var(--league-accent) / 0.18) 0%, transparent 55%), linear-gradient(165deg, hsl(var(--league-bg)) 0%, hsl(var(--league-surface)) 48%, hsl(var(--league-accent) / 0.12) 100%), repeating-linear-gradient(-14deg, transparent, transparent 26px, hsl(var(--league-fg) / 0.03) 26px, hsl(var(--league-fg) / 0.03) 27px)',
           }}
         />
-        <div className="relative flex min-h-[100svh] flex-col justify-end px-6 pb-16 pt-10 md:px-14 md:pb-20">
+        <div className="relative flex flex-col px-6 pb-16 pt-10 md:px-14 md:pb-20">
           <p className="mb-3 font-display text-xs tracking-[0.35em] text-league-accent uppercase">
             <T>Archive</T>
             {earliestYear ? ` · ${earliestYear}` : null}
@@ -73,6 +74,7 @@ export function LeagueHomeView({
                 className="mt-2 block font-display text-5xl font-bold hover:text-league-accent md:text-6xl"
               >
                 {latest.ownerDisplayName}
+                {isMyClaimedOwner(myClaimOwnerId, latest.ownerId) ? <YouTag /> : null}
               </Link>
               <p className="mt-1 font-serif text-xl italic opacity-80">{latest.teamName}</p>
             </div>
@@ -112,7 +114,10 @@ export function LeagueHomeView({
                     <span className="font-display text-5xl font-bold text-league-accent/90 transition-colors group-hover:text-league-accent">
                       {c.year}
                     </span>
-                    <span className="mt-2 block text-2xl font-medium">{c.ownerDisplayName}</span>
+                    <span className="mt-2 block text-2xl font-medium">
+                      {c.ownerDisplayName}
+                      {isMyClaimedOwner(myClaimOwnerId, c.ownerId) ? <YouTag /> : null}
+                    </span>
                     <span className="block text-league-muted">{c.teamName}</span>
                   </Link>
                 </li>
@@ -162,13 +167,11 @@ export function LeagueHomeView({
                   >
                     <TeamLogo name={owner.teamName} logoPath={owner.logoPath} />
                     <div>
-                      <p className="font-display text-lg leading-tight">{owner.displayName}</p>
+                      <p className="font-display text-lg leading-tight">
+                        {owner.displayName}
+                        {isMine ? <YouTag /> : null}
+                      </p>
                       <p className="mt-1 text-sm text-league-muted">{owner.teamName}</p>
-                      {isMine ? (
-                        <p className="mt-2 font-display text-xs tracking-widest text-league-accent uppercase">
-                          <T>Mine</T>
-                        </p>
-                      ) : null}
                       {owner.finalRank === 1 ? (
                         <p className="mt-2 font-display text-xs tracking-widest text-league-accent uppercase">
                           <T>Champion</T>

@@ -79,7 +79,7 @@ export function ProductHome({ showDirectory = false }: { showDirectory?: boolean
               'radial-gradient(ellipse 60% 50% at 80% 20%, hsl(var(--brand) / 0.22) 0%, transparent 55%), linear-gradient(165deg, hsl(var(--background)) 0%, hsl(var(--card)) 55%, hsl(var(--brand) / 0.12) 100%)',
           }}
         />
-        <div className="relative mx-auto flex min-h-[70svh] max-w-5xl flex-col justify-end px-6 pb-16 pt-10 md:px-10 md:pb-24">
+        <div className="relative mx-auto flex max-w-5xl flex-col px-6 pb-16 pt-6 md:px-10 md:pb-24">
           <h1 className="font-display-heavy text-[clamp(3.5rem,12vw,7rem)] leading-[0.9] tracking-tight uppercase">
             Fantasy HoF
           </h1>

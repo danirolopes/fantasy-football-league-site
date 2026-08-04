@@ -3,6 +3,7 @@ import { useMutation, useQuery } from 'convex/react';
 import { T } from 'gt-react';
 import { toast } from 'sonner';
 import { TeamLogo } from '@/components/archive/team-logo';
+import { YouTag } from '@/components/archive/you-tag';
 import { Button } from '@/components/ui/button';
 import { api } from '../../../../../../convex/_generated/api';
 import type { Id } from '../../../../../../convex/_generated/dataModel';
@@ -109,16 +110,14 @@ function OwnersIndexPage() {
                   data-mine={isMine ? 'true' : 'false'}
                 >
                   <TeamLogo name={owner.teamName} logoPath={owner.logoPath} />
-                  <p className="font-display text-lg">{owner.displayName}</p>
+                  <p className="font-display text-lg">
+                    {owner.displayName}
+                    {isMine ? <YouTag /> : null}
+                  </p>
                   <p className="text-sm text-league-muted">{owner.teamName}</p>
                   <p className="text-xs text-league-muted">
                     {owner.seasonsPlayed} <T>seasons</T>
                   </p>
-                  {isMine ? (
-                    <p className="font-display text-xs tracking-widest text-league-accent uppercase">
-                      <T>Mine</T>
-                    </p>
-                  ) : null}
                 </Link>
                 {claimState?.isMember && !myClaim && !isClaimed ? (
                   <button

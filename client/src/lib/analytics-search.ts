@@ -44,6 +44,14 @@ export function formatScore(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
+/** Season/career/all-time PF·PA — rounded, locale thousand separators, no decimals. */
+export function formatAggregatedPoints(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+  }).format(Math.round(value));
+}
+
 export function formatLuck(value: number): string {
   const rounded = Math.round(value * 100) / 100;
   return rounded > 0 ? `+${rounded.toFixed(2)}` : rounded.toFixed(2);

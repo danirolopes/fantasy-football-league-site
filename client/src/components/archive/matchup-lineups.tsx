@@ -1,4 +1,5 @@
 import { T, t } from 'gt-react';
+import { YouTag } from '@/components/archive/you-tag';
 
 const emptySlotLabel = t('Empty slot');
 
@@ -28,18 +29,23 @@ function LineupColumn({
   teamName,
   score,
   slots,
+  isMine = false,
 }: {
   ownerName: string;
   teamName: string;
   score: number;
   slots: LineupSlot[];
+  isMine?: boolean;
 }) {
   const starters = slots.filter((slot) => slot.status === 'starter');
   const bench = slots.filter((slot) => slot.status === 'bench');
 
   return (
     <div>
-      <p className="font-display text-xl">{ownerName}</p>
+      <p className="font-display text-xl">
+        {ownerName}
+        {isMine ? <YouTag /> : null}
+      </p>
       <p className="font-serif italic text-league-muted">{teamName}</p>
       <p className="mt-4 font-display text-4xl text-league-accent">{formatPoints(score)}</p>
 
@@ -137,19 +143,23 @@ export function MatchupLineups({
   teamAName,
   teamAScore,
   teamASlots,
+  teamAIsMine = false,
   teamBOwnerName,
   teamBName,
   teamBScore,
   teamBSlots,
+  teamBIsMine = false,
 }: {
   teamAOwnerName: string;
   teamAName: string;
   teamAScore: number;
   teamASlots: LineupSlot[];
+  teamAIsMine?: boolean;
   teamBOwnerName: string;
   teamBName: string;
   teamBScore: number;
   teamBSlots: LineupSlot[];
+  teamBIsMine?: boolean;
 }) {
   return (
     <div className="mt-10 grid gap-10 sm:grid-cols-2">
@@ -158,12 +168,14 @@ export function MatchupLineups({
         teamName={teamAName}
         score={teamAScore}
         slots={teamASlots}
+        isMine={teamAIsMine}
       />
       <LineupColumn
         ownerName={teamBOwnerName}
         teamName={teamBName}
         score={teamBScore}
         slots={teamBSlots}
+        isMine={teamBIsMine}
       />
     </div>
   );

@@ -1,9 +1,12 @@
 import { Link } from '@tanstack/react-router';
-import { T } from 'gt-react';
+import { T, useLocale } from 'gt-react';
+import { ChampionIcon, LastPlaceIcon, RunnerUpIcon } from '@/components/archive/placement-icons';
 import { TeamLogo } from '@/components/archive/team-logo';
 import { WeekCommentThread } from '@/components/archive/week-comment-thread';
+import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatAggregatedPoints } from '@/lib/analytics-search';
 import { cn } from '@/lib/utils';
 import type { Id } from '../../../../convex/_generated/dataModel';
 
@@ -29,10 +32,80 @@ function formatRecord(row: StandingRow): string {
   return ties > 0 ? `${row.wins}-${row.losses}-${ties}` : `${row.wins}-${row.losses}`;
 }
 
+type StandingsMode = 'final' | 'regular';
+
+function rankForMode(row: StandingRow, mode: StandingsMode): number | null {
+  switch (mode) {
+    case 'final':
+      return row.finalRank ?? row.regularSeasonRank;
+    case 'regular':
+      return row.regularSeasonRank;
+    default: {
+      const _exhaustive: never = mode;
+      return _exhaustive;
+    }
+  }
+}
+
+function sortStandings(rows: StandingRow[], mode: StandingsMode): StandingRow[] {
+  return rows.toSorted((a, b) => (rankForMode(a, mode) ?? 999) - (rankForMode(b, mode) ?? 999));
+}
+
+function StandingsList({
+  leagueSlug,
+  standings,
+  mode,
+  myClaimOwnerId,
+}: {
+  leagueSlug: string;
+  standings: StandingRow[];
+  mode: StandingsMode;
+  myClaimOwnerId: string | null;
+}) {
+  const locale = useLocale();
+  const rows = sortStandings(standings, mode);
+
+  return (
+    <ol className="flex flex-col gap-3">
+      {rows.map((row) => (
+        <li
+          key={row.ownerId}
+          className="flex items-center gap-4 border-b border-league-border/60 py-3"
+        >
+          <span className="w-8 font-display text-2xl text-league-accent">
+            {rankForMode(row, mode) ?? '—'}
+          </span>
+          <TeamLogo name={row.teamName} logoPath={row.logoPath} className="h-10 w-10" />
+          <div className="min-w-0 flex-1">
+            <Link
+              to="/league/$leagueSlug/owners/$ownerId"
+              params={{ leagueSlug, ownerId: row.ownerId }}
+              className="truncate font-display text-lg hover:text-league-accent"
+            >
+              {row.ownerDisplayName}
+              {isMyClaimedOwner(myClaimOwnerId, row.ownerId) ? <YouTag /> : null}
+            </Link>
+            <p className="truncate text-sm text-league-muted">{row.teamName}</p>
+          </div>
+          <div className="text-right text-sm">
+            <p className="font-mono">{formatRecord(row)}</p>
+            <p className="text-league-muted">
+              {row.pointsFor !== null ? formatAggregatedPoints(row.pointsFor, locale) : '—'}{' '}
+              <T>PF</T>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 type MatchupWeek = {
   week: number;
   matchups: Array<{
     matchupId: string;
+    teamAOwnerId: string;
+    teamBOwnerId: string;
     teamAOwnerName: string;
     teamBOwnerName: string;
     teamAName: string;
@@ -50,6 +123,7 @@ export function SeasonChapterView({
   years,
   provider,
   standings,
+  isComplete = true,
   switchedLeague = false,
   matchupWeeks = [],
 }: {
@@ -60,11 +134,27 @@ export function SeasonChapterView({
   years: number[];
   provider: 'nfl_fantasy' | 'sleeper';
   standings: StandingRow[];
+  /** False for pre_draft / in-season — no Champion / Runner-up / Last place. */
+  isComplete?: boolean;
   switchedLeague?: boolean;
   matchupWeeks?: MatchupWeek[];
 }) {
-  const champion = standings.find((row) => row.finalRank === 1);
+  const champion = isComplete ? standings.find((row) => row.finalRank === 1) : undefined;
+  const runnerUp = isComplete ? standings.find((row) => row.finalRank === 2) : undefined;
+  const ranked = isComplete
+    ? standings.filter((row): row is StandingRow & { finalRank: number } => row.finalRank !== null)
+    : [];
+  const lastPlace =
+    ranked.length > 0
+      ? ranked.reduce((worst, row) => (row.finalRank > worst.finalRank ? row : worst))
+      : undefined;
+  const showLastPlace =
+    lastPlace !== undefined &&
+    lastPlace.ownerId !== champion?.ownerId &&
+    lastPlace.ownerId !== runnerUp?.ownerId;
   const providerLabel = provider === 'nfl_fantasy' ? 'NFL Fantasy' : 'Sleeper';
+  const hasHighlights = Boolean(champion || runnerUp || showLastPlace);
+  const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12 md:px-10">
@@ -92,28 +182,78 @@ export function SeasonChapterView({
         </div>
         {switchedLeague ? (
           <span
-            className="mt-3 inline-flex h-8 w-8 items-center justify-center border border-league-border font-display text-[10px] tracking-wider text-league-muted uppercase"
+            className="mt-3 inline-flex h-8 items-center justify-center border border-league-border px-2 font-display text-[10px] tracking-wider text-league-muted uppercase"
             title={providerLabel}
             aria-label={providerLabel}
           >
-            {provider === 'nfl_fantasy' ? 'NFL' : 'SLP'}
+            {provider === 'nfl_fantasy' ? 'NFL' : 'Sleeper'}
           </span>
         ) : null}
       </div>
 
-      {champion ? (
+      {hasHighlights ? (
         <div className="mt-10 border-t border-league-border pt-8">
-          <p className="font-display text-sm tracking-[0.2em] text-league-accent uppercase">
-            <T>Champion</T>
-          </p>
-          <Link
-            to="/league/$leagueSlug/owners/$ownerId"
-            params={{ leagueSlug, ownerId: champion.ownerId }}
-            className="mt-2 block font-display text-4xl hover:text-league-accent"
-          >
-            {champion.ownerDisplayName}
-          </Link>
-          <p className="font-serif text-xl italic opacity-80">{champion.teamName}</p>
+          {champion ? (
+            <div>
+              <ChampionIcon className="size-14 text-league-accent" />
+              <p className="mt-3 font-display text-sm tracking-[0.2em] text-league-accent uppercase">
+                <T>Champion</T>
+              </p>
+              <Link
+                to="/league/$leagueSlug/owners/$ownerId"
+                params={{ leagueSlug, ownerId: champion.ownerId }}
+                className="mt-2 block font-display text-4xl hover:text-league-accent"
+              >
+                {champion.ownerDisplayName}
+                {isMyClaimedOwner(myClaimOwnerId, champion.ownerId) ? <YouTag /> : null}
+              </Link>
+              <p className="font-serif text-xl italic opacity-80">{champion.teamName}</p>
+            </div>
+          ) : null}
+
+          {runnerUp || showLastPlace ? (
+            <div
+              className={cn(
+                'grid gap-8 sm:grid-cols-2',
+                champion ? 'mt-10 border-t border-league-border/60 pt-8' : null
+              )}
+            >
+              {runnerUp ? (
+                <div>
+                  <RunnerUpIcon className="size-16 text-league-muted" />
+                  <p className="mt-3 font-display text-sm tracking-[0.2em] text-league-muted uppercase">
+                    <T>Runner-up</T>
+                  </p>
+                  <Link
+                    to="/league/$leagueSlug/owners/$ownerId"
+                    params={{ leagueSlug, ownerId: runnerUp.ownerId }}
+                    className="mt-2 block font-display text-2xl hover:text-league-accent"
+                  >
+                    {runnerUp.ownerDisplayName}
+                    {isMyClaimedOwner(myClaimOwnerId, runnerUp.ownerId) ? <YouTag /> : null}
+                  </Link>
+                  <p className="font-serif text-lg italic opacity-80">{runnerUp.teamName}</p>
+                </div>
+              ) : null}
+              {showLastPlace && lastPlace ? (
+                <div>
+                  <LastPlaceIcon className="size-16 text-league-muted" />
+                  <p className="mt-3 font-display text-sm tracking-[0.2em] text-league-muted uppercase">
+                    <T>Last place</T>
+                  </p>
+                  <Link
+                    to="/league/$leagueSlug/owners/$ownerId"
+                    params={{ leagueSlug, ownerId: lastPlace.ownerId }}
+                    className="mt-2 block font-display text-2xl hover:text-league-accent"
+                  >
+                    {lastPlace.ownerDisplayName}
+                    {isMyClaimedOwner(myClaimOwnerId, lastPlace.ownerId) ? <YouTag /> : null}
+                  </Link>
+                  <p className="font-serif text-lg italic opacity-80">{lastPlace.teamName}</p>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -127,44 +267,62 @@ export function SeasonChapterView({
         </Link>
       </p>
 
-      <h2 className="mt-16 mb-6 font-display text-2xl tracking-wide uppercase">
-        <T>Standings</T>
-      </h2>
-      {standings.length === 0 ? (
-        <p className="font-serif italic text-league-muted">
-          <T>No standings for this Season.</T>
-        </p>
-      ) : (
-        <ol className="space-y-3">
-          {standings.map((row) => (
-            <li
-              key={row.ownerId}
-              className="flex items-center gap-4 border-b border-league-border/60 py-3"
+      <section className="mt-16">
+        <h2 className="mb-6 font-display text-2xl tracking-wide uppercase">
+          <T>Standings</T>
+        </h2>
+        {standings.length === 0 ? (
+          <p className="font-serif italic text-league-muted">
+            <T>No standings for this Season.</T>
+          </p>
+        ) : isComplete ? (
+          <Tabs defaultValue="final">
+            <TabsList className="h-auto gap-1 bg-league-surface/60 p-1">
+              <TabsTrigger
+                value="final"
+                className="font-display text-xs tracking-[0.15em] uppercase data-[state=active]:bg-league-surface data-[state=active]:text-league-accent data-[state=active]:shadow-none"
+              >
+                <T>Final</T>
+              </TabsTrigger>
+              <TabsTrigger
+                value="regular"
+                className="font-display text-xs tracking-[0.15em] uppercase data-[state=active]:bg-league-surface data-[state=active]:text-league-accent data-[state=active]:shadow-none"
+              >
+                <T>Regular season</T>
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent
+              value="final"
+              className="mt-6 focus-visible:ring-0 focus-visible:ring-offset-0"
             >
-              <span className="w-8 font-display text-2xl text-league-accent">
-                {row.finalRank ?? row.regularSeasonRank ?? '—'}
-              </span>
-              <TeamLogo name={row.teamName} logoPath={row.logoPath} className="h-10 w-10" />
-              <div className="min-w-0 flex-1">
-                <Link
-                  to="/league/$leagueSlug/owners/$ownerId"
-                  params={{ leagueSlug, ownerId: row.ownerId }}
-                  className="truncate font-display text-lg hover:text-league-accent"
-                >
-                  {row.ownerDisplayName}
-                </Link>
-                <p className="truncate text-sm text-league-muted">{row.teamName}</p>
-              </div>
-              <div className="text-right text-sm">
-                <p className="font-mono">{formatRecord(row)}</p>
-                <p className="text-league-muted">
-                  {row.pointsFor !== null ? row.pointsFor.toFixed(1) : '—'} <T>PF</T>
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
+              <StandingsList
+                leagueSlug={leagueSlug}
+                standings={standings}
+                mode="final"
+                myClaimOwnerId={myClaimOwnerId}
+              />
+            </TabsContent>
+            <TabsContent
+              value="regular"
+              className="mt-6 focus-visible:ring-0 focus-visible:ring-offset-0"
+            >
+              <StandingsList
+                leagueSlug={leagueSlug}
+                standings={standings}
+                mode="regular"
+                myClaimOwnerId={myClaimOwnerId}
+              />
+            </TabsContent>
+          </Tabs>
+        ) : (
+          <StandingsList
+            leagueSlug={leagueSlug}
+            standings={standings}
+            mode="regular"
+            myClaimOwnerId={myClaimOwnerId}
+          />
+        )}
+      </section>
 
       {matchupWeeks && matchupWeeks.length > 0 ? (
         <section className="mt-16">
@@ -216,6 +374,9 @@ export function SeasonChapterView({
                                   )}
                                 >
                                   {m.teamAOwnerName}
+                                  {isMyClaimedOwner(myClaimOwnerId, m.teamAOwnerId) ? (
+                                    <YouTag />
+                                  ) : null}
                                 </p>
                                 <p className="truncate text-sm text-league-muted">{m.teamAName}</p>
                                 <p
@@ -238,6 +399,9 @@ export function SeasonChapterView({
                                   )}
                                 >
                                   {m.teamBOwnerName}
+                                  {isMyClaimedOwner(myClaimOwnerId, m.teamBOwnerId) ? (
+                                    <YouTag />
+                                  ) : null}
                                 </p>
                                 <p className="truncate text-sm text-league-muted">{m.teamBName}</p>
                                 <p

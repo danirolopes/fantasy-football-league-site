@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router';
-import { T } from 'gt-react';
+import { T, useLocale } from 'gt-react';
 import { ProviderFilter } from '@/components/archive/provider-filter';
 import { TeamLogo } from '@/components/archive/team-logo';
+import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
 import { withEraDividers, providerEraLabel } from '@/lib/provider-era';
 import {
+  formatAggregatedPoints,
   formatLuck,
   formatRecord,
-  formatScore,
   formatWinPct,
   type AnalyticsProviderFilter,
 } from '@/lib/analytics-search';
@@ -29,6 +30,7 @@ type CareerSeason = {
 
 export function OwnerCareerView({
   leagueSlug,
+  ownerId,
   displayName,
   career,
   seasons,
@@ -36,6 +38,7 @@ export function OwnerCareerView({
   switchedLeague,
 }: {
   leagueSlug: string;
+  ownerId: string;
   displayName: string;
   career: {
     wins: number;
@@ -52,6 +55,8 @@ export function OwnerCareerView({
   provider: AnalyticsProviderFilter;
   switchedLeague: boolean;
 }) {
+  const locale = useLocale();
+  const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   const rows = withEraDividers(seasons.map((s) => ({ ...s, year: s.year, provider: s.provider })));
 
   return (
@@ -68,6 +73,7 @@ export function OwnerCareerView({
       </p>
       <h1 className="mt-2 font-display-heavy text-5xl tracking-tight uppercase md:text-6xl">
         {displayName}
+        {isMyClaimedOwner(myClaimOwnerId, ownerId) ? <YouTag /> : null}
       </h1>
       <p className="mt-3 font-serif text-xl italic text-league-muted">
         <T>Career chapters across every Season.</T>
@@ -79,8 +85,8 @@ export function OwnerCareerView({
         <Stat label={<T>Win%</T>} value={formatWinPct(career.winPct)} />
         <Stat label={<T>Placement pts</T>} value={String(career.placementPoints)} />
         <Stat label={<T>Seasons</T>} value={String(career.seasonsPlayed)} />
-        <Stat label={<T>PF</T>} value={formatScore(career.pointsFor)} />
-        <Stat label={<T>PA</T>} value={formatScore(career.pointsAgainst)} />
+        <Stat label={<T>PF</T>} value={formatAggregatedPoints(career.pointsFor, locale)} />
+        <Stat label={<T>PA</T>} value={formatAggregatedPoints(career.pointsAgainst, locale)} />
         <Stat label={<T>Games</T>} value={String(career.gamesPlayed)} />
       </dl>
 
@@ -123,7 +129,8 @@ export function OwnerCareerView({
                 <p className="font-serif text-lg italic">{season.teamName}</p>
                 <p className="mt-2 text-sm text-league-muted">
                   {formatRecord(season.wins, season.losses, season.ties)} ·{' '}
-                  {formatWinPct(season.winPct)} · PF {formatScore(season.pointsFor)} · <T>Luck</T>{' '}
+                  {formatWinPct(season.winPct)} · PF{' '}
+                  {formatAggregatedPoints(season.pointsFor, locale)} · <T>Luck</T>{' '}
                   {formatLuck(season.luck)} · {season.placementPoints} <T>pts</T>
                 </p>
               </div>

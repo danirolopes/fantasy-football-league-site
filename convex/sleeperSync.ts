@@ -201,6 +201,7 @@ async function persistSeason(
       leagueId,
       year: seasonDto.year,
       externalSeasonId: seasonDto.externalSeasonId,
+      status: seasonDto.status,
       teams,
     }
   );
@@ -322,6 +323,10 @@ async function syncLeagueOnce(
     const result = await persistSeason(ctx, args.leagueId, dto);
     imported.push(result);
   }
+
+  await ctx.runMutation(internal.teamFinalRanks.normalizeIncompleteSeasonPlacements, {
+    leagueId: args.leagueId,
+  });
 
   await ctx.runMutation(internal.sleeperImport.setSleeperSyncPointer, {
     leagueId: args.leagueId,

@@ -53,6 +53,7 @@ function SeasonYearPage() {
       year={standings.season.year}
       years={years.seasons.map((season) => season.year)}
       provider={standings.season.provider}
+      isComplete={standings.season.isComplete}
       standings={standings.standings}
       switchedLeague={new Set(years.seasons.map((season) => season.provider)).size > 1}
       matchupWeeks={
@@ -61,6 +62,8 @@ function SeasonYearPage() {
               week: week.week,
               matchups: week.matchups.map((m) => ({
                 matchupId: m.matchupId,
+                teamAOwnerId: m.teamAOwnerId,
+                teamBOwnerId: m.teamBOwnerId,
                 teamAOwnerName: m.teamAOwnerName,
                 teamBOwnerName: m.teamBOwnerName,
                 teamAName: m.teamAName,

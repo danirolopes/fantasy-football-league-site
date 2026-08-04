@@ -398,6 +398,7 @@ describe('buildSleeperSeasonImport', () => {
 
     expect(season.year).toBe(2022);
     expect(season.provider).toBe('sleeper');
+    expect(season.status).toBe('complete');
     expect(season.externalSeasonId).toBe('867530973087174656');
     expect(season.teams).toHaveLength(2);
     expect(season.teams.find((t) => t.externalTeamId === '9')).toMatchObject({
@@ -431,6 +432,40 @@ describe('buildSleeperSeasonImport', () => {
         playerPosition: 'RB',
       },
     ]);
+  });
+
+  it('does not assign finalRank before the Season is complete', () => {
+    const season = buildSleeperSeasonImport({
+      league: {
+        league_id: '2026pre',
+        season: '2026',
+        status: 'pre_draft',
+        previous_league_id: null,
+      },
+      users: [
+        { user_id: 'a', display_name: 'A' },
+        { user_id: 'b', display_name: 'B' },
+      ],
+      rosters: [
+        {
+          roster_id: 1,
+          owner_id: 'a',
+          settings: { wins: 0, losses: 0, ties: 0, fpts: 0, fpts_decimal: 0 },
+        },
+        {
+          roster_id: 2,
+          owner_id: 'b',
+          settings: { wins: 0, losses: 0, ties: 0, fpts: 0, fpts_decimal: 0 },
+        },
+      ],
+      matchupsByWeek: {},
+      winnersBracket: [],
+      draftPicks: [],
+    });
+
+    expect(season.status).toBe('in_progress');
+    expect(season.teams.every((t) => t.finalRank === null)).toBe(true);
+    expect(season.teams.find((t) => t.externalTeamId === '1')?.regularSeasonRank).toBe(1);
   });
 
   it('fills non-playoff finalRank after bracket places by regular season', () => {

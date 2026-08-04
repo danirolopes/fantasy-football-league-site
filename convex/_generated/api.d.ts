@@ -39,6 +39,7 @@ import type * as lib_nflFantasyImport from "../lib/nflFantasyImport.js";
 import type * as lib_nflImportValidators from "../lib/nflImportValidators.js";
 import type * as lib_onboarding from "../lib/onboarding.js";
 import type * as lib_ownerMergeRules from "../lib/ownerMergeRules.js";
+import type * as lib_seasonStatus from "../lib/seasonStatus.js";
 import type * as lib_sleeperApi from "../lib/sleeperApi.js";
 import type * as lib_sleeperImport from "../lib/sleeperImport.js";
 import type * as lib_sleeperImportValidators from "../lib/sleeperImportValidators.js";
@@ -98,6 +99,7 @@ declare const fullApi: ApiFromModules<{
   "lib/nflImportValidators": typeof lib_nflImportValidators;
   "lib/onboarding": typeof lib_onboarding;
   "lib/ownerMergeRules": typeof lib_ownerMergeRules;
+  "lib/seasonStatus": typeof lib_seasonStatus;
   "lib/sleeperApi": typeof lib_sleeperApi;
   "lib/sleeperImport": typeof lib_sleeperImport;
   "lib/sleeperImportValidators": typeof lib_sleeperImportValidators;

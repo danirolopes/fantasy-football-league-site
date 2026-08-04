@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
-import { T } from 'gt-react';
+import { T, useLocale } from 'gt-react';
 import {
   AnalyticsBoardShell,
   AnalyticsLoading,
@@ -9,8 +9,8 @@ import {
   OwnerLink,
 } from '@/components/archive/analytics-board';
 import {
+  formatAggregatedPoints,
   formatRecord,
-  formatScore,
   formatWinPct,
   validateAnalyticsSearch,
   resolveProviderFilter,
@@ -24,6 +24,7 @@ export const Route = createFileRoute('/league/$leagueSlug/analytics/all-time')({
 
 function AllTimePage() {
   const { leagueSlug } = Route.useParams();
+  const locale = useLocale();
   const provider = resolveProviderFilter(Route.useSearch());
   const data = useQuery(api.analytics.getAllTimeStandings, { slug: leagueSlug, provider });
 
@@ -65,8 +66,8 @@ function AllTimePage() {
             </td>
             <td className="py-3 pr-4">{formatRecord(row.wins, row.losses, row.ties)}</td>
             <td className="py-3 pr-4">{formatWinPct(row.winPct)}</td>
-            <td className="py-3 pr-4">{formatScore(row.pointsFor)}</td>
-            <td className="py-3 pr-4">{formatScore(row.pointsAgainst)}</td>
+            <td className="py-3 pr-4">{formatAggregatedPoints(row.pointsFor, locale)}</td>
+            <td className="py-3 pr-4">{formatAggregatedPoints(row.pointsAgainst, locale)}</td>
             <td className="py-3 pr-4">{row.seasonsPlayed}</td>
           </tr>
         ))}

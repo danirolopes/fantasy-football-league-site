@@ -7,6 +7,7 @@ import {
   AnalyticsTable,
   ArchiveUnavailable,
 } from '@/components/archive/analytics-board';
+import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
 import {
   formatScore,
   resolveProviderFilter,
@@ -22,6 +23,7 @@ export const Route = createFileRoute('/league/$leagueSlug/analytics/margins')({
 function MarginsPage() {
   const { leagueSlug } = Route.useParams();
   const provider = resolveProviderFilter(Route.useSearch());
+  const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   const data = useQuery(api.analytics.getMarginBoard, {
     slug: leagueSlug,
     direction: 'thin',
@@ -66,10 +68,16 @@ function MarginsPage() {
                 }}
                 className="hover:text-league-accent"
               >
-                <span className="font-display text-lg">{row.winnerDisplayName}</span>
+                <span className="font-display text-lg">
+                  {row.winnerDisplayName}
+                  {isMyClaimedOwner(myClaimOwnerId, row.winnerOwnerId) ? <YouTag /> : null}
+                </span>
                 <span className="text-league-muted"> {formatScore(row.winnerScore)}</span>
                 <span className="mx-2 text-league-muted">–</span>
-                <span className="font-display text-lg">{row.loserDisplayName}</span>
+                <span className="font-display text-lg">
+                  {row.loserDisplayName}
+                  {isMyClaimedOwner(myClaimOwnerId, row.loserOwnerId) ? <YouTag /> : null}
+                </span>
                 <span className="text-league-muted"> {formatScore(row.loserScore)}</span>
               </Link>
             </td>

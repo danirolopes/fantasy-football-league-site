@@ -110,6 +110,7 @@ export const upsertSleeperSeasonTeams = internalMutation({
     leagueId: v.id('leagues'),
     year: v.number(),
     externalSeasonId: v.string(),
+    status: v.union(v.literal('complete'), v.literal('in_progress')),
     teams: v.array(importTeamValidator),
   },
   returns: v.object({
@@ -144,13 +145,17 @@ export const upsertSleeperSeasonTeams = internalMutation({
           `Season ${args.year} still has history — clearSleeperSeasonChildrenChunk until done, then retry`
         );
       }
-      await ctx.db.patch(existingSeason._id, { externalSeasonId: args.externalSeasonId });
+      await ctx.db.patch(existingSeason._id, {
+        externalSeasonId: args.externalSeasonId,
+        status: args.status,
+      });
     } else {
       const seasonId = await ctx.db.insert('seasons', {
         leagueId: args.leagueId,
         year: args.year,
         provider: 'sleeper',
         externalSeasonId: args.externalSeasonId,
+        status: args.status,
       });
       season = await ctx.db.get(seasonId);
       if (!season) {

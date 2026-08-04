@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
-import { T } from 'gt-react';
+import { T, useLocale } from 'gt-react';
 import {
   AnalyticsBoardShell,
   AnalyticsLoading,
@@ -9,9 +9,9 @@ import {
   OwnerLink,
 } from '@/components/archive/analytics-board';
 import {
+  formatAggregatedPoints,
   formatLuck,
   formatRecord,
-  formatScore,
   formatWinPct,
   validateAnalyticsSearch,
   resolveProviderFilter,
@@ -47,6 +47,8 @@ function CampaignBoard({
   rows: Campaign[];
   showLuck?: boolean;
 }) {
+  const locale = useLocale();
+
   return (
     <section className="mb-16">
       <h2 className="mb-6 font-display text-2xl tracking-wide uppercase">{title}</h2>
@@ -77,7 +79,7 @@ function CampaignBoard({
             <td className="py-3 pr-4">{row.seasonYear}</td>
             <td className="py-3 pr-4">{formatRecord(row.wins, row.losses, row.ties)}</td>
             <td className="py-3 pr-4">{formatWinPct(row.winPct)}</td>
-            <td className="py-3 pr-4">{formatScore(row.pointsFor)}</td>
+            <td className="py-3 pr-4">{formatAggregatedPoints(row.pointsFor, locale)}</td>
             {showLuck ? <td className="py-3 pr-4">{formatLuck(row.luck)}</td> : null}
           </tr>
         ))}

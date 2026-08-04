@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
-import { T } from 'gt-react';
+import { T, useLocale } from 'gt-react';
 import {
   AnalyticsBoardShell,
   AnalyticsLoading,
@@ -9,8 +9,8 @@ import {
   OwnerLink,
 } from '@/components/archive/analytics-board';
 import {
+  formatAggregatedPoints,
   formatRecord,
-  formatScore,
   formatWinPct,
   validateAnalyticsSearch,
   resolveProviderFilter,
@@ -24,6 +24,7 @@ export const Route = createFileRoute('/league/$leagueSlug/analytics/rivalry')({
 
 function RivalryPage() {
   const { leagueSlug } = Route.useParams();
+  const locale = useLocale();
   const provider = resolveProviderFilter(Route.useSearch());
   const data = useQuery(api.analytics.getRivalries, { slug: leagueSlug, provider });
 
@@ -70,7 +71,8 @@ function RivalryPage() {
             <td className="py-3 pr-4">{formatWinPct(row.winPct)}</td>
             <td className="py-3 pr-4">{row.gamesPlayed}</td>
             <td className="py-3 pr-4">
-              {formatScore(row.pointsFor)} / {formatScore(row.pointsAgainst)}
+              {formatAggregatedPoints(row.pointsFor, locale)} /{' '}
+              {formatAggregatedPoints(row.pointsAgainst, locale)}
             </td>
           </tr>
         ))}

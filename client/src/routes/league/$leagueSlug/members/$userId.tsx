@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
 import { T } from 'gt-react';
+import { OwnerLink } from '@/components/archive/analytics-board';
 import { api } from '../../../../../../convex/_generated/api';
 import type { Id } from '../../../../../../convex/_generated/dataModel';
 
@@ -70,13 +71,11 @@ function MemberProfilePage() {
           <T>Claimed Owner</T>
         </h2>
         {profile.claimedOwnerId && profile.claimedOwnerName ? (
-          <Link
-            to="/league/$leagueSlug/owners/$ownerId"
-            params={{ leagueSlug, ownerId: profile.claimedOwnerId }}
-            className="mt-3 block font-display text-3xl hover:text-league-accent"
-          >
-            {profile.claimedOwnerName}
-          </Link>
+          <div className="mt-3 font-display text-3xl">
+            <OwnerLink leagueSlug={leagueSlug} ownerId={profile.claimedOwnerId}>
+              {profile.claimedOwnerName}
+            </OwnerLink>
+          </div>
         ) : (
           <p className="mt-3 font-serif italic text-league-muted">
             <T>No Claim yet.</T>

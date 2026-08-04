@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { T } from 'gt-react';
 import type { ReactNode } from 'react';
 import { ProviderFilter } from '@/components/archive/provider-filter';
+import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
 import type { AnalyticsProviderFilter } from '@/lib/analytics-search';
 
 export function AnalyticsBoardShell({
@@ -114,6 +115,7 @@ export function OwnerLink({
   ownerId: string;
   children: ReactNode;
 }) {
+  const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   return (
     <Link
       to="/league/$leagueSlug/owners/$ownerId"
@@ -121,6 +123,7 @@ export function OwnerLink({
       className="hover:text-league-accent"
     >
       {children}
+      {isMyClaimedOwner(myClaimOwnerId, ownerId) ? <YouTag /> : null}
     </Link>
   );
 }

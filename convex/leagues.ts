@@ -7,6 +7,7 @@ import { createOrganizationSchema, parseOrThrow, slugifyOrganizationName } from 
 import { generateInviteToken } from './lib/inviteToken';
 import { canBrowseLeagueArchive, optionalAuthUserId } from './lib/leagueArchiveAccess';
 import { requireLeagueAdminOrPlatformAdmin } from './lib/leagueMembership';
+import { inferSeasonStatus, isSeasonComplete } from './lib/seasonStatus';
 import { tenantsClient } from './lib/tenantsClient';
 import {
   leagueVisibilityValidator,
@@ -353,6 +354,14 @@ export const getLeagueHome = query({
         .query('teams')
         .withIndex('by_season', (q) => q.eq('seasonId', season._id))
         .collect();
+      const status = inferSeasonStatus({
+        provider: season.provider,
+        status: season.status,
+        teams,
+      });
+      if (!isSeasonComplete({ status })) {
+        continue;
+      }
       const champ = teams.find((team) => team.finalRank === 1);
       if (!champ) {
         continue;
@@ -386,7 +395,17 @@ export const getLeagueHome = query({
           .query('teams')
           .withIndex('by_season', (q) => q.eq('seasonId', currentSeason._id))
           .collect()
-      ).toSorted((a, b) => (a.finalRank ?? 999) - (b.finalRank ?? 999));
+      ).toSorted(
+        (a, b) =>
+          (a.finalRank ?? a.regularSeasonRank ?? 999) - (b.finalRank ?? b.regularSeasonRank ?? 999)
+      );
+      const currentComplete = isSeasonComplete({
+        status: inferSeasonStatus({
+          provider: currentSeason.provider,
+          status: currentSeason.status,
+          teams,
+        }),
+      });
       for (const team of teams) {
         const owner = await ctx.db.get(team.ownerId);
         if (!owner) {
@@ -397,7 +416,7 @@ export const getLeagueHome = query({
           displayName: owner.displayName,
           teamName: team.name,
           logoPath: team.logoPath ?? null,
-          finalRank: team.finalRank ?? null,
+          finalRank: currentComplete ? (team.finalRank ?? null) : null,
         });
       }
     }
@@ -466,6 +485,7 @@ export const getSeasonStandings = query({
       season: v.object({
         year: v.number(),
         provider: v.union(v.literal('nfl_fantasy'), v.literal('sleeper')),
+        isComplete: v.boolean(),
       }),
       standings: v.array(
         v.object({
@@ -518,6 +538,14 @@ export const getSeasonStandings = query({
         (a.finalRank ?? a.regularSeasonRank ?? 999) - (b.finalRank ?? b.regularSeasonRank ?? 999)
     );
 
+    const seasonComplete = isSeasonComplete({
+      status: inferSeasonStatus({
+        provider: season.provider,
+        status: season.status,
+        teams,
+      }),
+    });
+
     const standings = [];
     for (const team of teams) {
       const owner = await ctx.db.get(team.ownerId);
@@ -535,13 +563,17 @@ export const getSeasonStandings = query({
         ties: team.regularSeasonTies ?? null,
         pointsFor: team.pointsFor ?? null,
         pointsAgainst: team.pointsAgainst ?? null,
-        finalRank: team.finalRank ?? null,
+        finalRank: seasonComplete ? (team.finalRank ?? null) : null,
       });
     }
 
     return {
       access: 'full' as const,
-      season: { year: season.year, provider: season.provider },
+      season: {
+        year: season.year,
+        provider: season.provider,
+        isComplete: seasonComplete,
+      },
       standings,
     };
   },

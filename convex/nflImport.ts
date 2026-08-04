@@ -111,6 +111,7 @@ async function upsertSeasonTeams(
     year: args.year,
     provider: 'nfl_fantasy',
     externalSeasonId: args.externalSeasonId,
+    status: 'complete',
   });
 
   for (const team of args.teams) {

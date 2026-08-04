@@ -5,6 +5,7 @@
  */
 
 import { resolveFinalRanks } from './finalRanks';
+import { seasonStatusFromSleeper, type SeasonStatus } from './seasonStatus';
 
 export type SleeperProvider = 'sleeper';
 
@@ -153,6 +154,7 @@ export type ImportSeasonDto = {
   year: number;
   provider: SleeperProvider;
   externalSeasonId: string;
+  status: SeasonStatus;
   teams: ImportTeamDto[];
   matchups: ImportMatchupDto[];
   draftPicks: ImportDraftPickDto[];
@@ -427,6 +429,8 @@ export function buildSleeperSeasonImport(args: {
   const regularRanks = computeRegularSeasonRanks(rosters);
   const playoffRanks = finalRanksFromWinnersBracket(winnersBracket);
   const playoffWeekStart = league.settings?.playoff_week_start;
+  const status = seasonStatusFromSleeper(league.status);
+  const seasonComplete = status === 'complete';
 
   const ownedRosters = rosters.flatMap((roster) => {
     if (!roster.owner_id) {
@@ -434,13 +438,15 @@ export function buildSleeperSeasonImport(args: {
     }
     return [{ roster, ownerId: roster.owner_id }];
   });
-  const finalRanks = resolveFinalRanks(
-    ownedRosters.map(({ roster }) => ({
-      teamId: String(roster.roster_id),
-      playoffRank: playoffRanks.get(roster.roster_id) ?? null,
-      regularSeasonRank: regularRanks.get(roster.roster_id) ?? null,
-    }))
-  );
+  const finalRanks = seasonComplete
+    ? resolveFinalRanks(
+        ownedRosters.map(({ roster }) => ({
+          teamId: String(roster.roster_id),
+          playoffRank: playoffRanks.get(roster.roster_id) ?? null,
+          regularSeasonRank: regularRanks.get(roster.roster_id) ?? null,
+        }))
+      )
+    : new Map<string, number>();
 
   const teams: ImportTeamDto[] = [];
   for (const { roster, ownerId } of ownedRosters) {
@@ -468,7 +474,7 @@ export function buildSleeperSeasonImport(args: {
         roster.settings?.fpts_against,
         roster.settings?.fpts_against_decimal
       ),
-      finalRank: finalRanks.get(externalTeamId) ?? null,
+      finalRank: seasonComplete ? (finalRanks.get(externalTeamId) ?? null) : null,
     });
   }
 
@@ -507,6 +513,7 @@ export function buildSleeperSeasonImport(args: {
     year,
     provider: 'sleeper',
     externalSeasonId: league.league_id,
+    status,
     teams,
     matchups,
     draftPicks: picks,

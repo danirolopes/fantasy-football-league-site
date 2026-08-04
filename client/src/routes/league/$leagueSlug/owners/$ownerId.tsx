@@ -40,6 +40,7 @@ function OwnerCareerPage() {
   return (
     <OwnerCareerView
       leagueSlug={leagueSlug}
+      ownerId={ownerId}
       displayName={data.displayName}
       career={data.career}
       seasons={data.seasons}

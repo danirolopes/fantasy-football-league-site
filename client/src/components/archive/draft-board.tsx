@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { T } from 'gt-react';
 import { TeamLogo } from '@/components/archive/team-logo';
+import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
 import { cn } from '@/lib/utils';
 
 type DraftPickRow = {
@@ -99,11 +100,13 @@ function DraftBoardGrid({
   columns,
   rounds,
   lookup,
+  myClaimOwnerId,
 }: {
   leagueSlug: string;
   columns: DraftColumn[];
   rounds: number[];
   lookup: Map<string, DraftPickRow>;
+  myClaimOwnerId: string | null;
 }) {
   return (
     <div className="mt-8 overflow-auto rounded-sm border border-league-border/70">
@@ -130,6 +133,9 @@ function DraftBoardGrid({
               className="max-w-full truncate font-display text-xs tracking-wide uppercase hover:text-league-accent"
             >
               {column.ownerDisplayName}
+              {isMyClaimedOwner(myClaimOwnerId, column.ownerId) ? (
+                <YouTag className="ml-1 align-middle text-[10px] tracking-widest text-league-accent uppercase" />
+              ) : null}
             </Link>
             <p className="max-w-full truncate text-[10px] text-league-muted">{column.teamName}</p>
           </div>
@@ -175,7 +181,15 @@ function DraftBoardGrid({
   );
 }
 
-function DraftPicksList({ leagueSlug, picks }: { leagueSlug: string; picks: DraftPickRow[] }) {
+function DraftPicksList({
+  leagueSlug,
+  picks,
+  myClaimOwnerId,
+}: {
+  leagueSlug: string;
+  picks: DraftPickRow[];
+  myClaimOwnerId: string | null;
+}) {
   return (
     <ol className="mt-8 space-y-0">
       {picks.map((pick) => (
@@ -202,6 +216,7 @@ function DraftPicksList({ leagueSlug, picks }: { leagueSlug: string; picks: Draf
               className="block truncate font-display text-sm hover:text-league-accent"
             >
               {pick.ownerDisplayName}
+              {isMyClaimedOwner(myClaimOwnerId, pick.ownerId) ? <YouTag /> : null}
             </Link>
             <p className="truncate text-xs text-league-muted">{pick.teamName}</p>
           </div>
@@ -221,6 +236,7 @@ export function DraftBoardView({
   picks: DraftPickRow[];
 }) {
   const [view, setView] = useState<ViewMode>('board');
+  const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   const columns = deriveColumns(picks);
   const lookup = buildPickLookup(picks);
   const maxRound = picks.reduce((max, pick) => Math.max(max, pick.round), 0);
@@ -287,10 +303,15 @@ export function DraftBoardView({
               columns={columns}
               rounds={rounds}
               lookup={lookup}
+              myClaimOwnerId={myClaimOwnerId}
             />
           ) : (
             <div className="mx-auto max-w-3xl">
-              <DraftPicksList leagueSlug={leagueSlug} picks={picks} />
+              <DraftPicksList
+                leagueSlug={leagueSlug}
+                picks={picks}
+                myClaimOwnerId={myClaimOwnerId}
+              />
             </div>
           )}
         </>

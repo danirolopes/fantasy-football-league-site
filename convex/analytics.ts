@@ -21,6 +21,7 @@ import {
   type AnalyticsTeam,
 } from './lib/analyticsMetrics';
 import { canBrowseLeagueArchive, optionalAuthUserId } from './lib/leagueArchiveAccess';
+import { inferSeasonStatus, isSeasonComplete } from './lib/seasonStatus';
 import { providerValidator } from './schema';
 
 const providerFilterValidator = v.union(
@@ -66,6 +67,30 @@ async function loadHistoryBundle(
     .query('seasons')
     .withIndex('by_league', (q) => q.eq('leagueId', league._id))
     .collect();
+
+  const teamDocs = await ctx.db
+    .query('teams')
+    .withIndex('by_league', (q) => q.eq('leagueId', league._id))
+    .collect();
+  const teamsBySeason = new Map<Id<'seasons'>, Doc<'teams'>[]>();
+  for (const team of teamDocs) {
+    const list = teamsBySeason.get(team.seasonId) ?? [];
+    list.push(team);
+    teamsBySeason.set(team.seasonId, list);
+  }
+
+  const completeSeasonIds = new Set<Id<'seasons'>>();
+  for (const season of seasonDocs) {
+    const status = inferSeasonStatus({
+      provider: season.provider,
+      status: season.status,
+      teams: teamsBySeason.get(season._id) ?? [],
+    });
+    if (isSeasonComplete({ status })) {
+      completeSeasonIds.add(season._id);
+    }
+  }
+
   const allSeasons: AnalyticsSeason[] = seasonDocs.map((s) => ({
     id: s._id,
     year: s.year,
@@ -83,17 +108,13 @@ async function loadHistoryBundle(
     displayName: o.displayName,
   }));
 
-  const teamDocs = await ctx.db
-    .query('teams')
-    .withIndex('by_league', (q) => q.eq('leagueId', league._id))
-    .collect();
   const teams: AnalyticsTeam[] = teamDocs.map((t) => ({
     id: t._id,
     seasonId: t.seasonId,
     ownerId: t.ownerId,
     name: t.name,
     logoPath: t.logoPath ?? null,
-    finalRank: t.finalRank ?? null,
+    finalRank: completeSeasonIds.has(t.seasonId) ? (t.finalRank ?? null) : null,
     pointsFor: t.pointsFor ?? null,
   }));
 

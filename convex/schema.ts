@@ -10,6 +10,9 @@ export const matchupPhaseValidator = v.union(v.literal('regular'), v.literal('pl
 
 export const lineupStatusValidator = v.union(v.literal('starter'), v.literal('bench'));
 
+/** Placements (finalRank) only apply when `complete`. */
+export const seasonStatusValidator = v.union(v.literal('complete'), v.literal('in_progress'));
+
 const schema = defineSchema({
   ...authTables,
 
@@ -72,6 +75,8 @@ const schema = defineSchema({
     year: v.number(),
     provider: providerValidator,
     externalSeasonId: v.string(),
+    /** Absent on legacy rows — treat as complete unless inferred otherwise. */
+    status: v.optional(seasonStatusValidator),
   })
     .index('by_league', ['leagueId'])
     .index('by_league_and_year', ['leagueId', 'year']),
