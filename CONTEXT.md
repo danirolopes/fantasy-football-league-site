@@ -17,7 +17,7 @@ The person identity that accumulates career history inside a League across seaso
 _Avoid_: Manager, coach, player (ambiguous with NFL athletes); provisional owner (same entity — just not yet merged)
 
 **Claim**:
-The link that binds a Member to one Owner inside a League for “mine” identity (career highlighting, profile linkage). It does not gate comments, reactions, or League Admin. A Member may self-claim an unclaimed Owner, and may clear their own Claim; a League Admin may also remove a Claim. At most one Claim per Member per League, and at most one Claiming Member per Owner in that League. History and analytics show Owners with or without a Claim.
+The link that binds a Member to one Owner inside a League for “mine” identity (career highlighting, profile linkage). It does not gate comments, reactions, or League Admin. A Member may self-claim an unclaimed Owner. Only a League Admin or Platform Admin may clear a Claim — the Member cannot clear their own. Leaving or being removed from a League clears that Member’s Claim in that League. At most one Claim per Member per League, and at most one Claiming Member per Owner in that League. History and analytics show Owners with or without a Claim.
 _Avoid_: Link, bind, verify (alone)
 
 **Team**:

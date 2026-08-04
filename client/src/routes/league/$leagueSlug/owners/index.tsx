@@ -4,7 +4,6 @@ import { T } from 'gt-react';
 import { toast } from 'sonner';
 import { TeamLogo } from '@/components/archive/team-logo';
 import { YouTag } from '@/components/archive/you-tag';
-import { Button } from '@/components/ui/button';
 import { api } from '../../../../../../convex/_generated/api';
 import type { Id } from '../../../../../../convex/_generated/dataModel';
 
@@ -18,8 +17,6 @@ function OwnersIndexPage() {
   const leagueMeta = useQuery(api.leagues.getBySlug, { slug: leagueSlug });
   const claimState = useQuery(api.claims.getClaimPromptState, { slug: leagueSlug });
   const claimOwner = useMutation(api.claims.claimOwner);
-  const clearMyClaim = useMutation(api.claims.clearMyClaim);
-  const removeClaim = useMutation(api.claims.removeClaim);
 
   if (data === undefined || claimState === undefined || leagueMeta === undefined) {
     return (
@@ -62,22 +59,9 @@ function OwnersIndexPage() {
             params={{ leagueSlug }}
             className="text-league-accent underline-offset-2 hover:underline"
           >
-            <T>Merge duplicate Owners in Settings</T>
+            <T>Manage Members and merge Owners in Settings</T>
           </Link>
         </p>
-      ) : null}
-      {myClaim && claimState?.isMember ? (
-        <Button
-          className="mt-4"
-          variant="outline"
-          onClick={() => {
-            void clearMyClaim({ leagueId }).catch((error: unknown) => {
-              toast.error(error instanceof Error ? error.message : 'Could not clear Claim');
-            });
-          }}
-        >
-          <T>Clear my Claim</T>
-        </Button>
       ) : null}
       {data.owners.length === 0 ? (
         <div className="mt-12 space-y-3">
@@ -133,24 +117,6 @@ function OwnersIndexPage() {
                     }}
                   >
                     <T>Claim</T>
-                  </button>
-                ) : null}
-                {isAdmin && isClaimed && !isMine ? (
-                  <button
-                    type="button"
-                    className="font-display text-[10px] tracking-widest text-league-muted uppercase hover:text-league-fg"
-                    onClick={() => {
-                      void removeClaim({
-                        leagueId,
-                        ownerId: owner.ownerId as Id<'owners'>,
-                      }).catch((error: unknown) => {
-                        toast.error(
-                          error instanceof Error ? error.message : 'Could not remove Claim'
-                        );
-                      });
-                    }}
-                  >
-                    <T>Remove Claim</T>
                   </button>
                 ) : null}
               </li>

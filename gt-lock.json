@@ -4,12 +4,12 @@
   "entries": [
     {
       "fileId": "879f3a5f954ee8b75bf1e91f4ea9916b41c933e5beba7eb6362647a637c9c66d",
-      "versionId": "1f4398ac065f545af66f19b99590ddb34f9dadb01ecdcf87f759f8b74f56c416",
+      "versionId": "9839c0e88d9b07f8dc401cb04bd35197dc9a153ec840844d906f5576de79bc23",
       "translations": {
         "pt-BR": {
-          "updatedAt": "2026-08-04T00:32:23.985Z",
+          "updatedAt": "2026-08-04T03:45:23.772Z",
           "fileName": "client/src/_gt/pt-BR.json",
-          "postProcessHash": "80ba75de6a9c6ef030262971fe9010da7ab973936bbd5f5241a3b949fe2d9cdb"
+          "postProcessHash": "b02a87a105d5fd97bce821483e95c7ca08e7ed93c9f3456ac155db3b0b4c0a32"
         }
       },
       "fileName": "__INTERNAL_GT_TEMPLATE_NAME__"

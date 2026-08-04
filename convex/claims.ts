@@ -1,6 +1,6 @@
 import { ConvexError, v } from 'convex/values';
 import { mutation, query } from './_generated/server';
-import { isPlatformAdmin, requireUserId } from './lib/auth';
+import { isPlatformAdmin } from './lib/auth';
 import { canCreateClaim } from './lib/claimsRules';
 import { canBrowseLeagueArchive, optionalAuthUserId } from './lib/leagueArchiveAccess';
 import {
@@ -137,28 +137,6 @@ export const claimOwner = mutation({
       userId,
       ownerId: args.ownerId,
     });
-  },
-});
-
-export const clearMyClaim = mutation({
-  args: { leagueId: v.id('leagues') },
-  returns: v.null(),
-  handler: async (ctx, args) => {
-    const userId = await requireUserId(ctx);
-    const league = await ctx.db.get(args.leagueId);
-    if (!league) {
-      throw new ConvexError('League not found');
-    }
-    await requireLeagueMember(ctx, league.organizationId, userId);
-
-    const claim = await ctx.db
-      .query('claims')
-      .withIndex('by_league_and_user', (q) => q.eq('leagueId', args.leagueId).eq('userId', userId))
-      .unique();
-    if (claim) {
-      await ctx.db.delete(claim._id);
-    }
-    return null;
   },
 });
 

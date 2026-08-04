@@ -30,8 +30,10 @@ Now that comments/reactions require League membership ([ticket 11](11-grill-mode
 
 **Leave / remove**
 - Member may leave; League Admin / Platform Admin may remove a Member.
+- Leave or remove clears that Member’s Claim in the League.
 - Comments remain; re-join requires the Invite Link again.
 - No ban entity (per moderation ticket).
+- Leave **UI deferred**; Admin Remove ships in Settings → Members ([ticket 30](30-grill-league-members-settings.md)).
 
 Glossary: Invite Link (+ Member / League Admin / Platform Admin tweaks) in root [`CONTEXT.md`](../../../CONTEXT.md).
 

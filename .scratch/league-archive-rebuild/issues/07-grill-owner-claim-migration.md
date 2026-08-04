@@ -23,7 +23,7 @@ Owner identity and Claims for Watch Your Mouth (and the product pattern generall
 - **Who:** League Admin and Platform Admin. **No undo in v1.** Admin may rename the survivor Owner after merge.
 
 **Claims**
-- Member **self-claims** any unclaimed Owner in the League; Member may clear their own Claim; League Admin may remove a Claim.
+- Member **self-claims** any unclaimed Owner in the League. Only League Admin / Platform Admin may clear a Claim (Settings → Members); Member cannot clear their own.
 - Uniqueness unchanged: one Claim per Member per League; one Claiming Member per Owner.
 
 **Collisions**
@@ -36,3 +36,4 @@ Owner identity and Claims for Watch Your Mouth (and the product pattern generall
 ## Comments
 
 - **2026-08-02** — [Grill comment/reaction moderation and abuse rules](11-grill-moderation-rules.md) refined Claim: it is “mine” identity only and does **not** gate comments, reactions, or League Admin. Self-claim / Admin-remove Claim rules above still stand.
+- **2026-08-03** — [Grill League Members list in Settings](30-grill-league-members-settings.md): Member self-clear removed; Admin clears Claims from Settings → Members only.

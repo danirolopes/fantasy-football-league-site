@@ -233,8 +233,8 @@ export function OwnerMergePanel({ leagueId }: { leagueId: Id<'leagues'> }) {
           {tooManyClaims ? (
             <p className="font-serif text-sm text-destructive">
               <T>
-                More than one Claimed Owner in this selection. Remove Claims on the Owners wall
-                until only one remains, then merge.
+                More than one Claimed Owner in this selection. Clear Claims in Members until only
+                one remains, then merge.
               </T>
             </p>
           ) : null}

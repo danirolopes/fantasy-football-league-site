@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, createFileRoute } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
 import { T } from 'gt-react';
 import { toast } from 'sonner';
+import { LeagueMembersPanel } from '@/components/archive/league-members-panel';
 import { OwnerMergePanel } from '@/components/archive/owner-merge-panel';
 import { Button } from '@/components/ui/button';
 import { api } from '../../../../../convex/_generated/api';
@@ -54,7 +55,7 @@ function LeagueSettingsPage() {
           <T>League settings</T>
         </h1>
         <p className="mt-4 font-serif italic text-league-muted">
-          <T>Only League Admins can manage Invite Link, visibility, and Owner merges.</T>
+          <T>Only League Admins can manage Members, Invite Link, visibility, and Owner merges.</T>
         </p>
       </div>
     );
@@ -65,7 +66,7 @@ function LeagueSettingsPage() {
   const visibility = league.league.visibility;
 
   return (
-    <div className="mx-auto max-w-xl px-6 py-16">
+    <div className="mx-auto max-w-2xl px-6 py-16">
       <h1 className="font-display-heavy text-4xl uppercase">
         <T>League settings</T>
       </h1>
@@ -178,17 +179,12 @@ function LeagueSettingsPage() {
         )}
       </section>
 
+      <LeagueMembersPanel leagueId={league.league._id} />
+
       <OwnerMergePanel leagueId={league.league._id} />
 
       <p className="mt-10 font-serif text-sm italic text-league-muted">
-        <T>If both Owners are Claimed, clear a Claim before merging.</T>{' '}
-        <Link
-          to="/league/$leagueSlug/owners"
-          params={{ leagueSlug }}
-          className="text-league-accent underline-offset-2 hover:underline"
-        >
-          <T>Go to Owners</T>
-        </Link>
+        <T>If both Owners are Claimed, clear a Claim in Members above before merging.</T>
       </p>
     </div>
   );
