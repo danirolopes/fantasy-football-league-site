@@ -8,36 +8,9 @@ import {
   requireAuthUserId,
   requirePlatformAdmin,
 } from './lib/auth';
-import {
-  createOrganizationSchema,
-  impersonationSchema,
-  parseOrThrow,
-  slugifyOrganizationName,
-} from './lib/forms';
-import { tenantsClient } from './lib/tenantsClient';
+import { impersonationSchema, parseOrThrow } from './lib/forms';
 
 const IMPERSONATION_TTL_MS = 60 * 60 * 1000;
-
-export const createOrganization = mutation({
-  args: {
-    name: v.string(),
-    slug: v.optional(v.string()),
-  },
-  returns: v.string(),
-  handler: async (ctx, args) => {
-    const adminId = await requireAuthUserId(ctx);
-    await requirePlatformAdmin(ctx, adminId);
-    await authz.require(ctx, adminId, 'platform:manageAllOrgs');
-
-    const parsed = parseOrThrow(createOrganizationSchema, {
-      name: args.name,
-      slug: args.slug ?? '',
-    });
-    const slug = parsed.slug || slugifyOrganizationName(parsed.name);
-
-    return await tenantsClient.createOrganization(ctx, adminId, parsed.name, { slug });
-  },
-});
 
 export const getActiveImpersonation = query({
   args: {},

@@ -1,6 +1,6 @@
 # Agent orientation
 
-**Fantasy HoF** — multi-league fantasy archive on a convexplate downstream (Convex + React). Product language lives in [CONTEXT.md](./CONTEXT.md). League ≡ Organization (tenancy boundary from the plate).
+**Fantasy HoF** — multi-league fantasy archive on a convexplate downstream (Convex + React). Product language lives in [CONTEXT.md](./CONTEXT.md). A League shares the Organization tenancy boundary from the plate, but Organization alone is not a League.
 
 ## First tasks
 
@@ -12,13 +12,13 @@
 
 Use product terms from [CONTEXT.md](./CONTEXT.md) in issue titles, plans, and user-facing copy. Plate machinery still uses Organization / Member / Platform Admin under the hood:
 
-| Plate term         | Fantasy HoF meaning                                               |
-| ------------------ | ----------------------------------------------------------------- |
-| **Organization**   | **League** — primary data-isolation boundary                      |
-| **User**           | Person identified by email; linked to Google OAuth at activation  |
-| **Member**         | Membership in a League with a role                                |
-| **Platform Admin** | Operator with cross-League access via allowlist + global authz    |
-| **Invitation**     | Plate email invite path (product v1 uses **Invite Link** instead) |
+| Plate term         | Fantasy HoF meaning                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| **Organization**   | Tenancy boundary for a **League** (provisioning must also create the League product record) |
+| **User**           | Person identified by email; linked to Google OAuth at activation                            |
+| **Member**         | Membership in a League with a role                                                          |
+| **Platform Admin** | Operator with cross-League access via allowlist + global authz                              |
+| **Invitation**     | Plate email invite path (product v1 uses **Invite Link** instead)                           |
 
 Read [docs/adr/](./docs/adr/) and [CONTEXT.md](./CONTEXT.md) before changing tenancy, onboarding, or platform admin behavior.
 

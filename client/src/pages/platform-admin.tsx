@@ -10,26 +10,26 @@ import { applyServerErrors, getSubmitErrorMessage, useAppForm } from '@/componen
 import { api } from '../../../convex/_generated/api';
 import type { Id } from '../../../convex/_generated/dataModel';
 import {
-  createOrganizationSchema,
+  createLeagueSchema,
   impersonationSchema,
   provisionUserSchema,
   slugifyOrganizationName,
-  type CreateOrganizationValues,
+  type CreateLeagueValues,
   type ImpersonationValues,
   type ProvisionUserValues,
 } from '../../../convex/lib/forms';
 
-function CreateOrganizationForm() {
-  const createOrganization = useMutation(api.platform.createOrganization);
+function CreateLeagueForm() {
+  const provisionLeague = useMutation(api.leagues.provisionLeague);
 
-  const form = useAppForm<CreateOrganizationValues>({
+  const form = useAppForm<CreateLeagueValues>({
     defaultValues: {
       name: '',
       slug: '',
     },
     onSubmit: async ({ value }) => {
       try {
-        await createOrganization({
+        await provisionLeague({
           name: value.name,
           slug: value.slug || slugifyOrganizationName(value.name),
         });
@@ -50,13 +50,13 @@ function CreateOrganizationForm() {
       <fields.Text
         name="name"
         placeholder="League name"
-        validation={createOrganizationSchema.shape.name}
+        validation={createLeagueSchema.shape.name}
         data-testid="input-org-name"
       />
       <fields.Text
         name="slug"
         placeholder="slug"
-        validation={createOrganizationSchema.shape.slug}
+        validation={createLeagueSchema.shape.slug}
         data-testid="input-org-slug"
       />
       <form.SubmitButton data-testid="button-create-org">Create League</form.SubmitButton>
@@ -245,7 +245,7 @@ export function PlatformAdminPage() {
             <CardTitle>Create League</CardTitle>
           </CardHeader>
           <CardContent>
-            <CreateOrganizationForm />
+            <CreateLeagueForm />
           </CardContent>
         </Card>
 

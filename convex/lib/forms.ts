@@ -46,8 +46,9 @@ export function parseOrThrow<T>(schema: z.ZodType<T>, args: unknown): T {
   return parsed.data;
 }
 
-export const createOrganizationSchema = z.object({
-  name: z.string().min(2, 'Organization name must be at least 2 characters'),
+/** Platform Admin League create — name + optional slug (Organization is created underneath). */
+export const createLeagueSchema = z.object({
+  name: z.string().min(2, 'League name must be at least 2 characters'),
   slug: z
     .string()
     .trim()
@@ -56,7 +57,7 @@ export const createOrganizationSchema = z.object({
     }),
 });
 
-export type CreateOrganizationValues = z.infer<typeof createOrganizationSchema>;
+export type CreateLeagueValues = z.infer<typeof createLeagueSchema>;
 
 export const updateLeagueProfileSchema = z.object({
   name: z.string().trim().min(2, 'League name must be at least 2 characters').max(80),

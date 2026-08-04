@@ -84,7 +84,7 @@ The form kit lives in [client/src/components/form/](../client/src/components/for
 
 1. Put production Zod schemas and validation helpers (`validationErrorPayload` / `parseOrThrow`) in `convex/lib/forms.ts`.
 2. Each field passes its slice: `validation={mySchema.shape.email}`.
-3. Convex mutations validate args with `parseOrThrow(schema, args)` (or `safeParse` + `validationErrorPayload`) and throw structured field errors on failure. Production examples: `platform.createOrganization`, `onboarding.provisionUser`.
+3. Convex mutations validate args with `parseOrThrow(schema, args)` (or `safeParse` + `validationErrorPayload`) and throw structured field errors on failure. Production examples: `leagues.provisionLeague`, `onboarding.provisionUser`.
 4. Use `applyServerErrors(form, error)` in `onSubmit` catch blocks to map server field errors back onto the form.
 5. Wrap fields in `form.FormShell` (from `useAppForm`) and submit with `form.SubmitButton`.
 6. Preserve `data-testid` on fields used by Cypress.
@@ -104,14 +104,14 @@ import {
   getSubmitErrorMessage,
   type AppFormSubmitArgs,
 } from '@/components/form';
-import { createOrganizationSchema, type CreateOrganizationValues } from '../../../convex/lib/forms';
+import { createLeagueSchema, type CreateLeagueValues } from '../../../convex/lib/forms';
 
-type CreateOrganizationDefaultValues = {
+type CreateLeagueDefaultValues = {
   name: string;
   slug: string;
 };
 
-const form = useAppForm<CreateOrganizationDefaultValues, CreateOrganizationValues>({
+const form = useAppForm<CreateLeagueDefaultValues, CreateLeagueValues>({
   defaultValues: { name: '', slug: '' },
   onSubmit: async ({ value, unserializedValues, formApi }) => {
     try {
@@ -128,8 +128,8 @@ const form = useAppForm<CreateOrganizationDefaultValues, CreateOrganizationValue
 const { fields } = form;
 
 <form.FormShell>
-  <fields.Text name="name" label="Name" validation={createOrganizationSchema.shape.name} />
-  <fields.Text name="slug" label="Slug" validation={createOrganizationSchema.shape.slug} />
+  <fields.Text name="name" label="Name" validation={createLeagueSchema.shape.name} />
+  <fields.Text name="slug" label="Slug" validation={createLeagueSchema.shape.slug} />
   <form.SubmitButton>Submit</form.SubmitButton>
 </form.FormShell>;
 ```

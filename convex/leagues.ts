@@ -4,7 +4,7 @@ import type { Id } from './_generated/dataModel';
 import { authz } from './authz';
 import { requireAuthUserId, requirePlatformAdmin } from './lib/auth';
 import {
-  createOrganizationSchema,
+  createLeagueSchema,
   parseOrThrow,
   slugifyOrganizationName,
   updateLeagueProfileSchema,
@@ -59,7 +59,7 @@ export const provisionLeague = mutation({
     await requirePlatformAdmin(ctx, adminId);
     await authz.require(ctx, adminId, 'platform:manageAllOrgs');
 
-    const parsed = parseOrThrow(createOrganizationSchema, {
+    const parsed = parseOrThrow(createLeagueSchema, {
       name: args.name,
       slug: args.slug ?? '',
     });

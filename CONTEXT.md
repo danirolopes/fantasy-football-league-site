@@ -5,8 +5,8 @@ A multi-league product (“Hall of Fame do seu Fantasy”) for browsing fantasy 
 ## Language
 
 **League**:
-A tenant fantasy competition that owns seasons, members, visibility, and synced provider data. Public by default; a League Admin may make it private. Public means anyone may browse the archive and read comments; private means Members-only history (soft name gate for outsiders) and exclusion from the public League directory. Created only by Platform Admin provisioning in v1. In the product model, a League is the Organization from the app template — same tenancy boundary; “League” is the word we use in this domain.
-_Avoid_: Company, tenant (except when discussing the template machinery); unlisted (private is not “secret URL, open content”)
+A tenant fantasy competition that owns seasons, members, visibility, Motto, Invite Link, and synced provider data. Public by default; a League Admin may make it private. Public means anyone may browse the archive and read comments; private means Members-only history (soft name gate for outsiders) and exclusion from the public League directory. Created only by Platform Admin provisioning in v1 — provisioning must create both the tenancy Organization and the League product record; an Organization alone is not a League. Shares the Organization’s tenancy boundary from the app template, but is not the same thing as that Organization.
+_Avoid_: Company, tenant (except when discussing the template machinery); treating Organization and League as interchangeable names for one create step; unlisted (private is not “secret URL, open content”)
 
 **Motto**:
 The League's tagline, shown under the League name on the archive home hero. Optional — when unset, the archive shows the default tagline ("The chronicle of champions — each title a chapter."). Edited by a League Admin in League settings, together with the League name; the slug never changes, so links keep working.
