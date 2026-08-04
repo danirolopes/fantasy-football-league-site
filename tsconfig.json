@@ -22,9 +22,10 @@
     "useDefineForClassFields": true,
     "types": ["node", "vite/client"],
     "paths": {
-      "@/*": ["./client/src/*"]
+      "@/*": ["./client/src/*"],
+      "@shared/*": ["./shared/*"]
     }
   },
-  "include": ["client/src/**/*", "convex/**/*"],
+  "include": ["client/src/**/*", "convex/**/*", "shared/**/*"],
   "exclude": ["node_modules", "dist", ".convex", "convex/_generated", "app", "cypress"]
 }

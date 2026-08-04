@@ -10,12 +10,14 @@ export default defineConfig({
       'client/**/*.test.tsx',
       'convex/**/*.test.ts',
       'script/**/*.test.mjs',
+      'shared/**/*.test.ts',
     ],
     environment: 'happy-dom',
   },
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'client', 'src'),
+      '@shared': path.resolve(import.meta.dirname, 'shared'),
     },
   },
 });

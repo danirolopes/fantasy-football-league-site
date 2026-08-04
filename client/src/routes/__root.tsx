@@ -15,12 +15,13 @@ export const Route = createRootRouteWithContext<RouterAuthContext>()({
 function RootComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isLeagueRoute = pathname.startsWith('/league/');
+  const isInviteRoute = pathname.startsWith('/invite/');
 
   usePageMeta({
     description: rootDescription,
     image: buildOgImagePath('Fantasy HoF'),
     path: pathname,
-    enabled: !isLeagueRoute,
+    enabled: !isLeagueRoute && !isInviteRoute,
   });
 
   return (

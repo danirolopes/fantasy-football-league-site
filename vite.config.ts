@@ -14,6 +14,8 @@ import {
   readConvexDeploymentName,
   readLocalConvexBackendTargets,
 } from './script/env-urls.mjs';
+import { fetchInviteOgHtml } from './shared/invite-og-fetch';
+import { isSocialCrawlerUserAgent, matchInviteTokenPath } from './shared/social-bots';
 
 const envLocalPath = path.resolve(import.meta.dirname, '.env.local');
 
@@ -106,6 +108,45 @@ export default defineConfig({
           .replace(/href="\/favicon\.png"/, `href="${appFaviconHref}"`);
       },
     },
+    {
+      name: 'invite-og-bots',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          void (async () => {
+            const ua = req.headers['user-agent'];
+            if (!isSocialCrawlerUserAgent(typeof ua === 'string' ? ua : undefined)) {
+              next();
+              return;
+            }
+            const requestUrl = new URL(req.url ?? '/', `http://localhost:${devServerPort}`);
+            const token = matchInviteTokenPath(requestUrl.pathname);
+            if (!token) {
+              next();
+              return;
+            }
+            try {
+              const host = req.headers.host ?? `localhost:${devServerPort}`;
+              const proto =
+                host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https';
+              const origin = `${proto}://${host}`;
+              const html = await fetchInviteOgHtml({
+                convexUrl: convexBackendTargets.api,
+                token,
+                origin,
+                pagePath: `/invite/${token}`,
+                sitePrefix: appTitlePrefix,
+              });
+              res.statusCode = 200;
+              res.setHeader('content-type', 'text/html; charset=utf-8');
+              res.end(html);
+            } catch (error) {
+              console.error('[invite-og-bots]', error);
+              next();
+            }
+          })();
+        });
+      },
+    },
   ],
   envDir: path.resolve(import.meta.dirname),
   define: {
@@ -118,6 +159,7 @@ export default defineConfig({
     alias: {
       '@': path.resolve(import.meta.dirname, 'client', 'src'),
       '@assets': path.resolve(import.meta.dirname, 'public'),
+      '@shared': path.resolve(import.meta.dirname, 'shared'),
     },
   },
   root: path.resolve(import.meta.dirname, 'client'),
@@ -235,6 +277,7 @@ export default defineConfig({
     },
     fs: {
       strict: true,
+      allow: [path.resolve(import.meta.dirname)],
       deny: ['**/.*'],
     },
   },

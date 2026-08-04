@@ -4,6 +4,12 @@ import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { T } from 'gt-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import {
+  buildInviteDescription,
+  buildOgImagePath,
+  getDefaultOgImagePath,
+  usePageMeta,
+} from '@/lib/page-meta';
 import { api } from '../../../../convex/_generated/api';
 
 export const Route = createFileRoute('/invite/$token')({
@@ -17,6 +23,15 @@ function InviteRedeemPage() {
   const preview = useQuery(api.inviteLinks.getInvitePreview, { token });
   const redeem = useMutation(api.inviteLinks.redeemInviteLink);
   const [redeeming, setRedeeming] = useState(false);
+
+  const leagueName = preview?.leagueName;
+  usePageMeta({
+    title: leagueName,
+    description: leagueName ? buildInviteDescription(leagueName, preview?.motto) : undefined,
+    image: leagueName ? buildOgImagePath(leagueName) : getDefaultOgImagePath(),
+    path: `/invite/${token}`,
+    enabled: preview !== undefined,
+  });
 
   useEffect(() => {
     if (!isAuthenticated || isLoading || preview === undefined || preview === null) {

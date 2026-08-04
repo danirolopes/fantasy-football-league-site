@@ -45,6 +45,7 @@ export const getInvitePreview = query({
       leagueName: v.string(),
       leagueSlug: v.string(),
       visibility: v.union(v.literal('public'), v.literal('private')),
+      motto: v.union(v.string(), v.null()),
     }),
     v.null()
   ),
@@ -57,6 +58,7 @@ export const getInvitePreview = query({
       leagueName: league.name,
       leagueSlug: league.slug,
       visibility: league.visibility,
+      motto: league.motto ?? null,
     };
   },
 });

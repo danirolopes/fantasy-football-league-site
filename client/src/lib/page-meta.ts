@@ -1,15 +1,20 @@
 import { useEffect } from 'react';
+import {
+  DEFAULT_OG_DESCRIPTION,
+  DEFAULT_OG_IMAGE_PATH,
+  buildInviteDescription,
+  buildLeagueDescription,
+  buildOgImageApiPath,
+  buildSiteTitle as buildSiteTitleShared,
+} from '@shared/og-meta';
 
-const DEFAULT_DESCRIPTION =
-  'Hall of Fame do seu Fantasy — the chronicle of champions, seasons, and career archives.';
-
-const OG_IMAGE_PATH = '/og.jpg';
+export { buildInviteDescription, buildLeagueDescription };
 
 type PageMetaInput = {
   /** Page-specific title segment (e.g. league name). Omitted → site prefix only. */
   title?: string;
   description?: string;
-  /** Absolute or site-relative image path. Defaults to /og.png. */
+  /** Absolute or site-relative image path. Defaults to /og.jpg. */
   image?: string;
   /** Pathname for og:url (defaults to current location). */
   path?: string;
@@ -24,33 +29,24 @@ export function getSiteTitlePrefix(): string {
 }
 
 export function buildSiteTitle(pageTitle?: string): string {
-  const prefix = getSiteTitlePrefix();
-  if (!pageTitle?.trim()) {
-    return prefix;
-  }
-  return `${pageTitle.trim()} · ${prefix}`;
-}
-
-export function buildLeagueDescription(leagueName: string): string {
-  return `${leagueName} — Hall of Fame do seu Fantasy. Champions, seasons, and career archives.`;
+  return buildSiteTitleShared(pageTitle, getSiteTitlePrefix());
 }
 
 export function getDefaultDescription(): string {
-  return DEFAULT_DESCRIPTION;
+  return DEFAULT_OG_DESCRIPTION;
 }
 
 export function getDefaultOgImagePath(): string {
-  return OG_IMAGE_PATH;
+  return DEFAULT_OG_IMAGE_PATH;
 }
 
 /** Dynamic OG image that paints the league (or product) title into the card. */
 export function buildOgImagePath(title: string): string {
   // Vercel function (`api/og.tsx`). Local Vite has no /api — use the static card.
   if (import.meta.env.DEV) {
-    return OG_IMAGE_PATH;
+    return DEFAULT_OG_IMAGE_PATH;
   }
-  const params = new URLSearchParams({ title });
-  return `/api/og?${params.toString()}`;
+  return buildOgImageApiPath(title);
 }
 
 function absoluteUrl(pathOrUrl: string): string {
@@ -86,8 +82,8 @@ function upsertLink(rel: string, href: string): void {
 /** Apply document title + description + Open Graph / Twitter tags. */
 export function applyPageMeta(input: PageMetaInput = {}): void {
   const title = buildSiteTitle(input.title);
-  const description = input.description?.trim() || DEFAULT_DESCRIPTION;
-  const image = absoluteUrl(input.image ?? OG_IMAGE_PATH);
+  const description = input.description?.trim() || DEFAULT_OG_DESCRIPTION;
+  const image = absoluteUrl(input.image ?? DEFAULT_OG_IMAGE_PATH);
   const path = input.path ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
   const url = absoluteUrl(path);
 

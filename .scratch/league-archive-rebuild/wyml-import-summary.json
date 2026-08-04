@@ -1,14 +1,14 @@
 {
   "league": {
-    "created": false,
-    "leagueId": "kn76qaw2xbrknksvnhgmxchha98brfj9",
-    "organizationId": "jd75m3h5fhvcrkbj5jt5ac2n718bst9a",
-    "slug": "watch-your-mouth"
+    "created": true,
+    "leagueId": "kh786skc9axnsbw9pfe7xjtawh8bvtrh",
+    "organizationId": "jd7f2cwr8czpy2zkghzqah37998bt1kw",
+    "slug": "wyml"
   },
   "seasons": [
     {
       "year": 2015,
-      "seasonId": "m97ex9nch61g4n3h9421rzd3358bscdm",
+      "seasonId": "m973zfhd7cmp56czzh66ckc1118bva8y",
       "teamCount": 8,
       "matchupCount": 64,
       "lineupSlotCount": 1917,
@@ -16,7 +16,7 @@
     },
     {
       "year": 2016,
-      "seasonId": "m97fx4hrw38cd33d1hz400q2g18brrdz",
+      "seasonId": "m975t73q4hbrknrnbpv2bzhkax8bv7at",
       "teamCount": 10,
       "matchupCount": 78,
       "lineupSlotCount": 2652,
@@ -24,7 +24,7 @@
     },
     {
       "year": 2017,
-      "seasonId": "m97b6jqzgyd3eps13rg2nsbdrh8brjpj",
+      "seasonId": "m9795q5mwq9tch40er0d6h11n18bv5rc",
       "teamCount": 10,
       "matchupCount": 78,
       "lineupSlotCount": 2649,
@@ -32,7 +32,7 @@
     },
     {
       "year": 2018,
-      "seasonId": "m97dm1zh26zhd3vetbxme5hjtx8bss1e",
+      "seasonId": "m97ehh1h2ggx7896g3jjgqshc58bt9yf",
       "teamCount": 10,
       "matchupCount": 78,
       "lineupSlotCount": 3275,
@@ -40,7 +40,7 @@
     },
     {
       "year": 2019,
-      "seasonId": "m97b42d4tqywn0r4khrcych57h8bsv1p",
+      "seasonId": "m972acap4he06c962v891mns758bvfe0",
       "teamCount": 12,
       "matchupCount": 92,
       "lineupSlotCount": 3862,
@@ -48,7 +48,7 @@
     },
     {
       "year": 2020,
-      "seasonId": "m975jq3dt6xt89wgef4j82m6s58bsfkf",
+      "seasonId": "m97fksj42f0v9am9ypn3g1g7ad8bt4np",
       "teamCount": 12,
       "matchupCount": 92,
       "lineupSlotCount": 3862,
@@ -56,7 +56,7 @@
     },
     {
       "year": 2021,
-      "seasonId": "m972vz120gsa5k2pwxmvbn0pmx8bsnx4",
+      "seasonId": "m976erh31g4bcm7313hbke3vh98bthpp",
       "teamCount": 14,
       "matchupCount": 113,
       "lineupSlotCount": 4403,

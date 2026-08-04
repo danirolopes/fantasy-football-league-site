@@ -19,7 +19,7 @@ Where configuration lives for local dev, Vercel, and production. Template refere
 | `VITE_GT_PROJECT_ID`   | No       | Optional GT browser project id (CDN / dev hot-reload)          |
 | `VITE_GT_DEV_API_KEY`  | No       | Optional `gtx-dev-*` only — never put production API keys here |
 
-On Vercel, `pnpm run deploy:vercel` injects `VITE_CONVEX_URL` from the deploy key; you do not commit cloud URLs.
+On Vercel, `pnpm run deploy:vercel` injects `VITE_CONVEX_URL` from the deploy key and bakes it into `api/_generated/convexUrl.ts` for invite OG serverless meta; you do not commit cloud URLs.
 
 ## General Translation CLI (`.env.local`)
 

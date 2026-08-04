@@ -73,6 +73,12 @@
       }
     },
     {
+      "files": ["api/**/*.{ts,tsx}", "vite.config.ts"],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
       "files": ["client/src/main.tsx"],
       "rules": {
         "import/no-unassigned-import": "off"
