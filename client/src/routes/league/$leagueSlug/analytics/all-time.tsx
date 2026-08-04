@@ -13,6 +13,7 @@ import {
   formatRecord,
   formatWinPct,
   validateAnalyticsSearch,
+  resolveOwnerScope,
   resolveProviderFilter,
 } from '@/lib/analytics-search';
 import { api } from '../../../../../../convex/_generated/api';
@@ -25,8 +26,10 @@ export const Route = createFileRoute('/league/$leagueSlug/analytics/all-time')({
 function AllTimePage() {
   const { leagueSlug } = Route.useParams();
   const locale = useLocale();
-  const provider = resolveProviderFilter(Route.useSearch());
-  const data = useQuery(api.analytics.getAllTimeStandings, { slug: leagueSlug, provider });
+  const search = Route.useSearch();
+  const provider = resolveProviderFilter(search);
+  const scope = resolveOwnerScope(search);
+  const data = useQuery(api.analytics.getAllTimeStandings, { slug: leagueSlug, provider, scope });
 
   if (data === undefined) {
     return <AnalyticsLoading />;
@@ -42,6 +45,7 @@ function AllTimePage() {
       title={<T>All-time standings</T>}
       blurb={<T>Win% over regular and playoff Matchups, every Season.</T>}
       provider={provider}
+      scope={scope}
       switchedLeague={data.switchedLeague}
     >
       <AnalyticsTable

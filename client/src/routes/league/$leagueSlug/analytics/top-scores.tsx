@@ -11,6 +11,7 @@ import {
 import { ReactionBar } from '@/components/archive/reaction-bar';
 import {
   formatScore,
+  resolveOwnerScope,
   resolveProviderFilter,
   validateAnalyticsSearch,
 } from '@/lib/analytics-search';
@@ -88,17 +89,21 @@ function ScoreBoard({
 
 function TopScoresPage() {
   const { leagueSlug } = Route.useParams();
-  const provider = resolveProviderFilter(Route.useSearch());
+  const search = Route.useSearch();
+  const provider = resolveProviderFilter(search);
+  const scope = resolveOwnerScope(search);
   const league = useQuery(api.leagues.getBySlug, { slug: leagueSlug });
   const high = useQuery(api.analytics.getTopScores, {
     slug: leagueSlug,
     direction: 'high',
     provider,
+    scope,
   });
   const low = useQuery(api.analytics.getTopScores, {
     slug: leagueSlug,
     direction: 'low',
     provider,
+    scope,
   });
 
   if (high === undefined || low === undefined || league === undefined) {
@@ -122,6 +127,7 @@ function TopScoresPage() {
       title={<T>Highest & lowest scores</T>}
       blurb={<T>One row per Team-side of a completed Matchup.</T>}
       provider={provider}
+      scope={scope}
       switchedLeague={high.switchedLeague}
     >
       <ScoreBoard

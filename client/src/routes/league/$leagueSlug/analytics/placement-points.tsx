@@ -8,7 +8,11 @@ import {
   ArchiveUnavailable,
   OwnerLink,
 } from '@/components/archive/analytics-board';
-import { resolveProviderFilter, validateAnalyticsSearch } from '@/lib/analytics-search';
+import {
+  resolveOwnerScope,
+  resolveProviderFilter,
+  validateAnalyticsSearch,
+} from '@/lib/analytics-search';
 import { api } from '../../../../../../convex/_generated/api';
 
 export const Route = createFileRoute('/league/$leagueSlug/analytics/placement-points')({
@@ -18,8 +22,14 @@ export const Route = createFileRoute('/league/$leagueSlug/analytics/placement-po
 
 function PlacementPointsPage() {
   const { leagueSlug } = Route.useParams();
-  const provider = resolveProviderFilter(Route.useSearch());
-  const data = useQuery(api.analytics.getPlacementStandings, { slug: leagueSlug, provider });
+  const search = Route.useSearch();
+  const provider = resolveProviderFilter(search);
+  const scope = resolveOwnerScope(search);
+  const data = useQuery(api.analytics.getPlacementStandings, {
+    slug: leagueSlug,
+    provider,
+    scope,
+  });
 
   if (data === undefined) {
     return <AnalyticsLoading />;
@@ -35,6 +45,7 @@ function PlacementPointsPage() {
       title={<T>Placement points</T>}
       blurb={<T>Final place → 25-18-15-12-10-8-6-4-2-1, summed across Seasons.</T>}
       provider={provider}
+      scope={scope}
       switchedLeague={data.switchedLeague}
     >
       <AnalyticsTable

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  activeOwnerIdsFromLatestSeason,
+  buildOwnerPlacementTimeline,
+  buildRivalryMatrix,
   computeAllTimeStandings,
   computeCampaigns,
   computeMarginBoard,
@@ -7,19 +10,30 @@ import {
   computePlacementStandings,
   computeRivalries,
   computeTopScores,
+  filterByOwnerId,
+  filterMarginsByOwnerIds,
+  filterRivalriesToActiveOwners,
   isCompletedMatchup,
   matchupOutcome,
+  orientRivalryDominantFirst,
+  ownerIdsForScope,
+  ownerSeriesFromRivalries,
+  pickOwnerRivalHighlights,
   placementPointsForRank,
   rankBestCampaigns,
+  rankLopsidedRivalries,
   rankLuckyCampaigns,
   rankUnluckyCampaigns,
   rankWorstCampaigns,
+  seriesLopsidedness,
   weeklyExpectedWins,
   winPct,
   type AnalyticsMatchup,
   type AnalyticsOwner,
   type AnalyticsSeason,
   type AnalyticsTeam,
+  type OwnerH2HSeries,
+  type RivalryRow,
 } from './analyticsMetrics';
 
 const owners: AnalyticsOwner[] = [
@@ -423,6 +437,10 @@ describe('campaigns and luck', () => {
     const lucky = rankLuckyCampaigns(campaigns, 3);
     const unlucky = rankUnluckyCampaigns(campaigns, 3);
     expect(lucky[0]!.luck).toBeGreaterThanOrEqual(unlucky[0]!.luck);
+    for (const row of campaigns) {
+      expect(row.expectedWins).toBeGreaterThanOrEqual(0);
+      expect(row.luck).toBeCloseTo(row.wins - row.expectedWins, 5);
+    }
   });
 });
 
@@ -454,6 +472,146 @@ describe('computeRivalries', () => {
     expect(rivalries).toHaveLength(1);
     expect(rivalries[0]?.gamesPlayed).toBe(2);
     expect(rivalries[0]?.wins + rivalries[0]!.losses).toBe(2);
+  });
+});
+
+describe('ownerIdsForScope', () => {
+  it('active = latest year; all-time = any Season', () => {
+    expect([...ownerIdsForScope(teams, seasons, 'active')].toSorted()).toEqual(['o1', 'o2']);
+    expect([...ownerIdsForScope(teams, seasons, 'all_time')].toSorted()).toEqual([
+      'o1',
+      'o2',
+      'o3',
+    ]);
+  });
+
+  it('filters single-Owner and pair rows by scope set', () => {
+    const ownerIds = new Set(['o1']);
+    expect(filterByOwnerId([{ ownerId: 'o1' }, { ownerId: 'o2' }], ownerIds)).toEqual([
+      { ownerId: 'o1' },
+    ]);
+    expect(
+      filterMarginsByOwnerIds(
+        [
+          {
+            matchupId: 'm1',
+            seasonYear: 2022,
+            week: 1,
+            phase: 'regular',
+            winnerOwnerId: 'o1',
+            winnerDisplayName: 'Alice',
+            loserOwnerId: 'o2',
+            loserDisplayName: 'Bob',
+            margin: 10,
+            winnerScore: 100,
+            loserScore: 90,
+          },
+        ],
+        ownerIds
+      )
+    ).toHaveLength(0);
+  });
+});
+
+describe('active rivalry boards', () => {
+  const baseRows: RivalryRow[] = [
+    {
+      ownerAId: 'o1',
+      ownerADisplayName: 'Alice',
+      ownerBId: 'o2',
+      ownerBDisplayName: 'Bob',
+      wins: 8,
+      losses: 2,
+      ties: 0,
+      pointsFor: 800,
+      pointsAgainst: 700,
+      gamesPlayed: 10,
+      winPct: 0.8,
+    },
+    {
+      ownerAId: 'o1',
+      ownerADisplayName: 'Alice',
+      ownerBId: 'o3',
+      ownerBDisplayName: 'Cara',
+      wins: 9,
+      losses: 1,
+      ties: 0,
+      pointsFor: 900,
+      pointsAgainst: 600,
+      gamesPlayed: 10,
+      winPct: 0.9,
+    },
+    {
+      ownerAId: 'o2',
+      ownerADisplayName: 'Bob',
+      ownerBId: 'o3',
+      ownerBDisplayName: 'Cara',
+      wins: 1,
+      losses: 0,
+      ties: 0,
+      pointsFor: 100,
+      pointsAgainst: 90,
+      gamesPlayed: 1,
+      winPct: 1,
+    },
+  ];
+
+  it('filters pairs to active Owners only', () => {
+    const active = new Set(['o1', 'o2']);
+    const filtered = filterRivalriesToActiveOwners(baseRows, active);
+    expect(filtered).toHaveLength(1);
+    expect(filtered[0]?.ownerBId).toBe('o2');
+  });
+
+  it('ranks lopsided series by win% distance from .500 with min GP', () => {
+    expect(seriesLopsidedness(0.9)).toBeCloseTo(0.4);
+    const flipped: RivalryRow = {
+      ownerAId: 'o2',
+      ownerADisplayName: 'Bob',
+      ownerBId: 'o1',
+      ownerBDisplayName: 'Alice',
+      wins: 1,
+      losses: 9,
+      ties: 0,
+      pointsFor: 500,
+      pointsAgainst: 900,
+      gamesPlayed: 10,
+      winPct: 0.1,
+    };
+    const oriented = orientRivalryDominantFirst(flipped);
+    expect(oriented.ownerAId).toBe('o1');
+    expect(oriented.winPct).toBe(0.9);
+
+    const ranked = rankLopsidedRivalries(
+      filterRivalriesToActiveOwners(baseRows, new Set(['o1', 'o2', 'o3'])),
+      10,
+      3
+    );
+    expect(ranked).toHaveLength(2);
+    expect(ranked[0]?.ownerBDisplayName).toBe('Cara');
+    expect(ranked[0]?.winPct).toBe(0.9);
+    expect(ranked[1]?.winPct).toBe(0.8);
+  });
+
+  it('builds an active-Owner matrix with row-perspective cells', () => {
+    const matrix = buildRivalryMatrix(baseRows, owners, new Set(['o1', 'o2']));
+    expect(matrix.owners.map((o) => o.displayName)).toEqual(['Alice', 'Bob']);
+    expect(matrix.rows).toHaveLength(2);
+    expect(matrix.rows[0]?.cells[0]).toBeNull();
+    expect(matrix.rows[0]?.cells[1]).toEqual({
+      wins: 8,
+      losses: 2,
+      ties: 0,
+      winPct: 0.8,
+      gamesPlayed: 10,
+    });
+    expect(matrix.rows[1]?.cells[0]).toEqual({
+      wins: 2,
+      losses: 8,
+      ties: 0,
+      winPct: 0.2,
+      gamesPlayed: 10,
+    });
   });
 });
 
@@ -491,6 +649,225 @@ describe('computeOwnerCareer', () => {
     expect(career?.displayName).toBe('Alice');
     expect(career?.career.placementPoints).toBe(43);
     expect(career?.seasons[0]?.year).toBe(2022);
+    expect(career?.seasons[0]?.teamCount).toBe(2);
+    expect(career?.seasons[1]?.teamCount).toBe(3);
     expect(career?.seasons).toHaveLength(2);
+    expect(career?.rivalHighlights.fregues).toBeNull();
+    expect(career?.rivalHighlights.dominance).toBeNull();
+    expect(career?.placementTimeline.map((point) => point.year)).toEqual([2020, 2021, 2022]);
+    expect(career?.placementTimeline[1]).toEqual({
+      year: 2021,
+      finalRank: null,
+      teamCount: 0,
+      played: false,
+    });
+  });
+});
+
+describe('buildOwnerPlacementTimeline', () => {
+  it('fills empty years between first and last participation', () => {
+    const timeline = buildOwnerPlacementTimeline(
+      [
+        { year: 2015, finalRank: 4 },
+        { year: 2018, finalRank: 2 },
+      ],
+      new Map([
+        [2015, 10],
+        [2016, 12],
+        [2017, 12],
+        [2018, 14],
+      ])
+    );
+    expect(timeline).toEqual([
+      { year: 2015, finalRank: 4, teamCount: 10, played: true },
+      { year: 2016, finalRank: null, teamCount: 12, played: false },
+      { year: 2017, finalRank: null, teamCount: 12, played: false },
+      { year: 2018, finalRank: 2, teamCount: 14, played: true },
+    ]);
+  });
+});
+
+describe('pickOwnerRivalHighlights', () => {
+  const series: OwnerH2HSeries[] = [
+    {
+      opponentOwnerId: 'o2',
+      opponentDisplayName: 'Bob',
+      wins: 1,
+      losses: 4,
+      ties: 0,
+      gamesPlayed: 5,
+      winPct: 0.2,
+    },
+    {
+      opponentOwnerId: 'o3',
+      opponentDisplayName: 'Cara',
+      wins: 4,
+      losses: 1,
+      ties: 0,
+      gamesPlayed: 5,
+      winPct: 0.8,
+    },
+    {
+      opponentOwnerId: 'o4',
+      opponentDisplayName: 'Dan',
+      wins: 2,
+      losses: 0,
+      ties: 0,
+      gamesPlayed: 2,
+      winPct: 1,
+    },
+  ];
+
+  it('picks lowest win% as freguês and highest as dominance (min 3 GP)', () => {
+    const highlights = pickOwnerRivalHighlights(series);
+    expect(highlights.fregues?.opponentDisplayName).toBe('Bob');
+    expect(highlights.dominance?.opponentDisplayName).toBe('Cara');
+  });
+
+  it('limits career rivals to Owners active in the latest Season', () => {
+    const active = activeOwnerIdsFromLatestSeason(teams, seasons);
+    expect(active.has('o1')).toBe(true);
+    expect(active.has('o2')).toBe(true);
+    expect(active.has('o3')).toBe(false);
+
+    const career = computeOwnerCareer({
+      ownerId: 'o1',
+      owners: [...owners, { id: 'o4', displayName: 'Dan' }],
+      teams: [
+        ...teams,
+        {
+          id: 't6',
+          seasonId: 's2020',
+          ownerId: 'o4',
+          name: 'Dan 20',
+          logoPath: null,
+          finalRank: 4,
+          pointsFor: 70,
+        },
+      ],
+      matchups: [
+        m({
+          id: 'r-active-1',
+          seasonId: 's2020',
+          week: 1,
+          teamAId: 't1',
+          teamBId: 't3',
+          teamAScore: 80,
+          teamBScore: 100,
+          winnerTeamId: 't3',
+        }),
+        m({
+          id: 'r-active-2',
+          seasonId: 's2020',
+          week: 2,
+          teamAId: 't1',
+          teamBId: 't3',
+          teamAScore: 70,
+          teamBScore: 110,
+          winnerTeamId: 't3',
+        }),
+        m({
+          id: 'r-active-3',
+          seasonId: 's2020',
+          week: 3,
+          teamAId: 't1',
+          teamBId: 't3',
+          teamAScore: 90,
+          teamBScore: 95,
+          winnerTeamId: 't3',
+        }),
+        m({
+          id: 'r-active-4',
+          seasonId: 's2020',
+          week: 4,
+          teamAId: 't1',
+          teamBId: 't2',
+          teamAScore: 120,
+          teamBScore: 80,
+          winnerTeamId: 't1',
+        }),
+        m({
+          id: 'r-active-5',
+          seasonId: 's2022',
+          week: 1,
+          teamAId: 't4',
+          teamBId: 't5',
+          teamAScore: 120,
+          teamBScore: 80,
+          winnerTeamId: 't4',
+        }),
+        m({
+          id: 'r-active-6',
+          seasonId: 's2022',
+          week: 2,
+          teamAId: 't4',
+          teamBId: 't5',
+          teamAScore: 110,
+          teamBScore: 90,
+          winnerTeamId: 't4',
+        }),
+        m({
+          id: 'r-active-7',
+          seasonId: 's2022',
+          week: 3,
+          teamAId: 't4',
+          teamBId: 't5',
+          teamAScore: 105,
+          teamBScore: 100,
+          winnerTeamId: 't4',
+        }),
+      ],
+      seasons,
+    });
+
+    // Cara (o3) is Alice’s worst series but inactive in 2022 — ignored.
+    expect(career?.rivalHighlights.fregues?.opponentOwnerId).toBe('o2');
+    expect(career?.rivalHighlights.dominance?.opponentOwnerId).toBe('o2');
+  });
+
+  it('flips rivalry rows to the Owner’s perspective', () => {
+    const rivalries = computeRivalries({
+      owners,
+      teams,
+      matchups: [
+        m({
+          id: 'h1',
+          seasonId: 's2020',
+          week: 1,
+          teamAId: 't1',
+          teamBId: 't2',
+          teamAScore: 100,
+          teamBScore: 90,
+          winnerTeamId: 't1',
+        }),
+        m({
+          id: 'h2',
+          seasonId: 's2020',
+          week: 2,
+          teamAId: 't2',
+          teamBId: 't1',
+          teamAScore: 95,
+          teamBScore: 80,
+          winnerTeamId: 't2',
+        }),
+        m({
+          id: 'h3',
+          seasonId: 's2022',
+          week: 1,
+          teamAId: 't4',
+          teamBId: 't5',
+          teamAScore: 90,
+          teamBScore: 100,
+          winnerTeamId: 't5',
+        }),
+      ],
+      seasons,
+    });
+    const alice = ownerSeriesFromRivalries(rivalries, 'o1');
+    expect(alice).toHaveLength(1);
+    expect(alice[0]?.opponentOwnerId).toBe('o2');
+    expect(alice[0]?.wins).toBe(1);
+    expect(alice[0]?.losses).toBe(2);
+    expect(alice[0]?.gamesPlayed).toBe(3);
   });
 });

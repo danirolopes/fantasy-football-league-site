@@ -1,12 +1,16 @@
 import { Link } from '@tanstack/react-router';
 import { T, useLocale } from 'gt-react';
+import type { ReactNode } from 'react';
+import { OwnerLink } from '@/components/archive/analytics-board';
+import { LuckValue } from '@/components/archive/luck-value';
+import { OwnerPlacementChart } from '@/components/archive/owner-placement-chart';
 import { ProviderFilter } from '@/components/archive/provider-filter';
 import { TeamLogo } from '@/components/archive/team-logo';
 import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
 import { withEraDividers, providerEraLabel } from '@/lib/provider-era';
 import {
   formatAggregatedPoints,
-  formatLuck,
+  formatOrdinal,
   formatRecord,
   formatWinPct,
   type AnalyticsProviderFilter,
@@ -18,6 +22,7 @@ type CareerSeason = {
   teamName: string;
   logoPath: string | null;
   finalRank: number | null;
+  teamCount: number;
   wins: number;
   losses: number;
   ties: number;
@@ -25,7 +30,18 @@ type CareerSeason = {
   pointsFor: number;
   pointsAgainst: number;
   luck: number;
+  expectedWins: number;
   placementPoints: number;
+};
+
+type RivalSeries = {
+  opponentOwnerId: string;
+  opponentDisplayName: string;
+  wins: number;
+  losses: number;
+  ties: number;
+  gamesPlayed: number;
+  winPct: number;
 };
 
 export function OwnerCareerView({
@@ -34,6 +50,8 @@ export function OwnerCareerView({
   displayName,
   career,
   seasons,
+  placementTimeline,
+  rivalHighlights,
   provider,
   switchedLeague,
 }: {
@@ -52,12 +70,23 @@ export function OwnerCareerView({
     placementPoints: number;
   };
   seasons: CareerSeason[];
+  placementTimeline: Array<{
+    year: number;
+    finalRank: number | null;
+    teamCount: number;
+    played: boolean;
+  }>;
+  rivalHighlights: {
+    fregues: RivalSeries | null;
+    dominance: RivalSeries | null;
+  };
   provider: AnalyticsProviderFilter;
   switchedLeague: boolean;
 }) {
   const locale = useLocale();
   const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   const rows = withEraDividers(seasons.map((s) => ({ ...s, year: s.year, provider: s.provider })));
+  const hasRivalHighlights = rivalHighlights.fregues !== null || rivalHighlights.dominance !== null;
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12 md:px-10">
@@ -90,6 +119,30 @@ export function OwnerCareerView({
         <Stat label={<T>Games</T>} value={String(career.gamesPlayed)} />
       </dl>
 
+      {hasRivalHighlights ? (
+        <section className="mt-12 border-t border-league-border pt-8">
+          <h2 className="mb-6 font-display text-2xl tracking-wide uppercase">
+            <T>Rivals</T>
+          </h2>
+          <div className="grid gap-8 md:grid-cols-2">
+            <RivalCard
+              leagueSlug={leagueSlug}
+              label={<T>Maior freguês</T>}
+              hint={<T>Lowest series win% among active Owners</T>}
+              series={rivalHighlights.fregues}
+            />
+            <RivalCard
+              leagueSlug={leagueSlug}
+              label={<T>Maior dominância</T>}
+              hint={<T>Highest series win% among active Owners</T>}
+              series={rivalHighlights.dominance}
+            />
+          </div>
+        </section>
+      ) : null}
+
+      <OwnerPlacementChart timeline={placementTimeline} />
+
       <h2 className="mt-16 mb-6 font-display text-2xl tracking-wide uppercase">
         <T>Seasons</T>
       </h2>
@@ -120,18 +173,23 @@ export function OwnerCareerView({
                   >
                     {season.year}
                   </Link>
-                  {season.finalRank !== null ? (
-                    <span className="font-display text-xs tracking-[0.15em] text-league-muted uppercase">
-                      <T>Place</T> {season.finalRank}
-                    </span>
-                  ) : null}
+                  <span className="font-display text-xs font-bold tracking-[0.15em] text-league-fg uppercase">
+                    {season.finalRank !== null ? (
+                      <>
+                        {formatOrdinal(season.finalRank, locale)} <T>Place</T> |{' '}
+                      </>
+                    ) : null}
+                    {season.placementPoints} <T>pts</T>
+                  </span>
                 </div>
                 <p className="font-serif text-lg italic">{season.teamName}</p>
                 <p className="mt-2 text-sm text-league-muted">
-                  {formatRecord(season.wins, season.losses, season.ties)} ·{' '}
-                  {formatWinPct(season.winPct)} · PF{' '}
+                  <span className="font-bold text-league-fg">
+                    {formatRecord(season.wins, season.losses, season.ties)}
+                  </span>{' '}
+                  · {formatWinPct(season.winPct)} · PF{' '}
                   {formatAggregatedPoints(season.pointsFor, locale)} · <T>Luck</T>{' '}
-                  {formatLuck(season.luck)} · {season.placementPoints} <T>pts</T>
+                  <LuckValue luck={season.luck} expectedWins={season.expectedWins} />
                 </p>
               </div>
             </li>
@@ -142,11 +200,50 @@ export function OwnerCareerView({
   );
 }
 
-function Stat({ label, value }: { label: React.ReactNode; value: string }) {
+function Stat({ label, value }: { label: ReactNode; value: string }) {
   return (
     <div>
       <dt className="font-display text-xs tracking-[0.2em] text-league-muted uppercase">{label}</dt>
       <dd className="mt-1 font-display text-2xl">{value}</dd>
+    </div>
+  );
+}
+
+function RivalCard({
+  leagueSlug,
+  label,
+  hint,
+  series,
+}: {
+  leagueSlug: string;
+  label: ReactNode;
+  hint: ReactNode;
+  series: RivalSeries | null;
+}) {
+  if (!series) {
+    return (
+      <div>
+        <p className="font-display text-xs tracking-[0.2em] text-league-muted uppercase">{label}</p>
+        <p className="mt-2 font-serif italic text-league-muted">
+          <T>Not enough head-to-head games yet.</T>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <p className="font-display text-xs tracking-[0.2em] text-league-muted uppercase">{label}</p>
+      <p className="mt-1 font-serif text-sm italic text-league-muted">{hint}</p>
+      <p className="mt-3 font-display text-3xl">
+        <OwnerLink leagueSlug={leagueSlug} ownerId={series.opponentOwnerId}>
+          {series.opponentDisplayName}
+        </OwnerLink>
+      </p>
+      <p className="mt-2 text-sm text-league-muted">
+        {formatRecord(series.wins, series.losses, series.ties)} · {formatWinPct(series.winPct)} ·{' '}
+        {series.gamesPlayed} <T>GP</T>
+      </p>
     </div>
   );
 }

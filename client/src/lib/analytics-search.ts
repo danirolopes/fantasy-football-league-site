@@ -1,20 +1,34 @@
 export type AnalyticsProviderFilter = 'all' | 'nfl_fantasy' | 'sleeper';
 
+/** Latest-Season Owners only vs full archive participants. */
+export type AnalyticsOwnerScope = 'active' | 'all_time';
+
 export type AnalyticsSearch = {
   /** Omitted means All (keeps Owner/analytics Links free of required search). */
   provider?: AnalyticsProviderFilter;
+  /** Omitted means Active. */
+  scope?: AnalyticsOwnerScope;
 };
 
 export function validateAnalyticsSearch(search: Record<string, unknown>): AnalyticsSearch {
-  const raw = search.provider;
-  if (raw === 'nfl_fantasy' || raw === 'sleeper' || raw === 'all') {
-    return { provider: raw };
+  const result: AnalyticsSearch = {};
+  const provider = search.provider;
+  if (provider === 'nfl_fantasy' || provider === 'sleeper' || provider === 'all') {
+    result.provider = provider;
   }
-  return {};
+  if (search.scope === 'active' || search.scope === 'all_time') {
+    result.scope = search.scope;
+  }
+  return result;
 }
 
 export function resolveProviderFilter(search: AnalyticsSearch): AnalyticsProviderFilter {
   return search.provider ?? 'all';
+}
+
+/** Default active — latest-Season Owners. */
+export function resolveOwnerScope(search: AnalyticsSearch): AnalyticsOwnerScope {
+  return search.scope ?? 'active';
 }
 
 export function providerFilterLabel(filter: AnalyticsProviderFilter): string {
@@ -32,8 +46,47 @@ export function providerFilterLabel(filter: AnalyticsProviderFilter): string {
   }
 }
 
+export function ownerScopeLabel(scope: AnalyticsOwnerScope): string {
+  switch (scope) {
+    case 'active':
+      return 'Active';
+    case 'all_time':
+      return 'All-time';
+    default: {
+      const _exhaustive: never = scope;
+      return _exhaustive;
+    }
+  }
+}
+
 export function formatWinPct(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
+}
+
+/** Locale-aware ordinal place: 1st / 2º / … */
+export function formatOrdinal(value: number, locale: string): string {
+  const language = locale.toLowerCase().split('-')[0] ?? 'en';
+  if (language === 'pt') {
+    return `${value}º`;
+  }
+
+  const category = new Intl.PluralRules('en', { type: 'ordinal' }).select(value);
+  switch (category) {
+    case 'one':
+      return `${value}st`;
+    case 'two':
+      return `${value}nd`;
+    case 'few':
+      return `${value}rd`;
+    case 'zero':
+    case 'many':
+    case 'other':
+      return `${value}th`;
+    default: {
+      const _exhaustive: never = category;
+      return _exhaustive;
+    }
+  }
 }
 
 export function formatRecord(wins: number, losses: number, ties: number): string {
@@ -55,4 +108,22 @@ export function formatAggregatedPoints(value: number, locale: string): string {
 export function formatLuck(value: number): string {
   const rounded = Math.round(value * 100) / 100;
   return rounded > 0 ? `+${rounded.toFixed(2)}` : rounded.toFixed(2);
+}
+
+/** Expected wins for a Season (same precision as luck). */
+export function formatExpectedWins(value: number): string {
+  const rounded = Math.round(value * 100) / 100;
+  return rounded.toFixed(2);
+}
+
+/** Positive = lucky (green), negative = unlucky (red), near-zero = muted. */
+export function luckTone(value: number): 'lucky' | 'unlucky' | 'neutral' {
+  const rounded = Math.round(value * 100) / 100;
+  if (rounded > 0) {
+    return 'lucky';
+  }
+  if (rounded < 0) {
+    return 'unlucky';
+  }
+  return 'neutral';
 }

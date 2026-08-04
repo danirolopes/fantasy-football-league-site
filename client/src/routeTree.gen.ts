@@ -31,12 +31,16 @@ import { Route as LeagueLeagueSlugAnalyticsIndexRouteImport } from './routes/lea
 import { Route as LeagueLeagueSlugSeasonsYearRouteImport } from './routes/league/$leagueSlug/seasons/$year'
 import { Route as LeagueLeagueSlugOwnersOwnerIdRouteImport } from './routes/league/$leagueSlug/owners/$ownerId'
 import { Route as LeagueLeagueSlugMembersUserIdRouteImport } from './routes/league/$leagueSlug/members/$userId'
+import { Route as LeagueLeagueSlugAnalyticsWorstCampaignsRouteImport } from './routes/league/$leagueSlug/analytics/worst-campaigns'
 import { Route as LeagueLeagueSlugAnalyticsTopScoresRouteImport } from './routes/league/$leagueSlug/analytics/top-scores'
+import { Route as LeagueLeagueSlugAnalyticsRivalryMatrixRouteImport } from './routes/league/$leagueSlug/analytics/rivalry-matrix'
 import { Route as LeagueLeagueSlugAnalyticsRivalryRouteImport } from './routes/league/$leagueSlug/analytics/rivalry'
 import { Route as LeagueLeagueSlugAnalyticsPlacementPointsRouteImport } from './routes/league/$leagueSlug/analytics/placement-points'
+import { Route as LeagueLeagueSlugAnalyticsMostUnluckyRouteImport } from './routes/league/$leagueSlug/analytics/most-unlucky'
+import { Route as LeagueLeagueSlugAnalyticsMostLuckyRouteImport } from './routes/league/$leagueSlug/analytics/most-lucky'
 import { Route as LeagueLeagueSlugAnalyticsMarginsRouteImport } from './routes/league/$leagueSlug/analytics/margins'
-import { Route as LeagueLeagueSlugAnalyticsCampaignsRouteImport } from './routes/league/$leagueSlug/analytics/campaigns'
 import { Route as LeagueLeagueSlugAnalyticsBlowoutsRouteImport } from './routes/league/$leagueSlug/analytics/blowouts'
+import { Route as LeagueLeagueSlugAnalyticsBestCampaignsRouteImport } from './routes/league/$leagueSlug/analytics/best-campaigns'
 import { Route as LeagueLeagueSlugAnalyticsAllTimeRouteImport } from './routes/league/$leagueSlug/analytics/all-time'
 import { Route as LeagueLeagueSlugSeasonsYearIndexRouteImport } from './routes/league/$leagueSlug/seasons/$year/index'
 import { Route as LeagueLeagueSlugSeasonsYearDraftRouteImport } from './routes/league/$leagueSlug/seasons/$year/draft'
@@ -162,10 +166,22 @@ const LeagueLeagueSlugMembersUserIdRoute =
     path: '/members/$userId',
     getParentRoute: () => LeagueLeagueSlugRoute,
   } as any)
+const LeagueLeagueSlugAnalyticsWorstCampaignsRoute =
+  LeagueLeagueSlugAnalyticsWorstCampaignsRouteImport.update({
+    id: '/analytics/worst-campaigns',
+    path: '/analytics/worst-campaigns',
+    getParentRoute: () => LeagueLeagueSlugRoute,
+  } as any)
 const LeagueLeagueSlugAnalyticsTopScoresRoute =
   LeagueLeagueSlugAnalyticsTopScoresRouteImport.update({
     id: '/analytics/top-scores',
     path: '/analytics/top-scores',
+    getParentRoute: () => LeagueLeagueSlugRoute,
+  } as any)
+const LeagueLeagueSlugAnalyticsRivalryMatrixRoute =
+  LeagueLeagueSlugAnalyticsRivalryMatrixRouteImport.update({
+    id: '/analytics/rivalry-matrix',
+    path: '/analytics/rivalry-matrix',
     getParentRoute: () => LeagueLeagueSlugRoute,
   } as any)
 const LeagueLeagueSlugAnalyticsRivalryRoute =
@@ -180,22 +196,34 @@ const LeagueLeagueSlugAnalyticsPlacementPointsRoute =
     path: '/analytics/placement-points',
     getParentRoute: () => LeagueLeagueSlugRoute,
   } as any)
+const LeagueLeagueSlugAnalyticsMostUnluckyRoute =
+  LeagueLeagueSlugAnalyticsMostUnluckyRouteImport.update({
+    id: '/analytics/most-unlucky',
+    path: '/analytics/most-unlucky',
+    getParentRoute: () => LeagueLeagueSlugRoute,
+  } as any)
+const LeagueLeagueSlugAnalyticsMostLuckyRoute =
+  LeagueLeagueSlugAnalyticsMostLuckyRouteImport.update({
+    id: '/analytics/most-lucky',
+    path: '/analytics/most-lucky',
+    getParentRoute: () => LeagueLeagueSlugRoute,
+  } as any)
 const LeagueLeagueSlugAnalyticsMarginsRoute =
   LeagueLeagueSlugAnalyticsMarginsRouteImport.update({
     id: '/analytics/margins',
     path: '/analytics/margins',
     getParentRoute: () => LeagueLeagueSlugRoute,
   } as any)
-const LeagueLeagueSlugAnalyticsCampaignsRoute =
-  LeagueLeagueSlugAnalyticsCampaignsRouteImport.update({
-    id: '/analytics/campaigns',
-    path: '/analytics/campaigns',
-    getParentRoute: () => LeagueLeagueSlugRoute,
-  } as any)
 const LeagueLeagueSlugAnalyticsBlowoutsRoute =
   LeagueLeagueSlugAnalyticsBlowoutsRouteImport.update({
     id: '/analytics/blowouts',
     path: '/analytics/blowouts',
+    getParentRoute: () => LeagueLeagueSlugRoute,
+  } as any)
+const LeagueLeagueSlugAnalyticsBestCampaignsRoute =
+  LeagueLeagueSlugAnalyticsBestCampaignsRouteImport.update({
+    id: '/analytics/best-campaigns',
+    path: '/analytics/best-campaigns',
     getParentRoute: () => LeagueLeagueSlugRoute,
   } as any)
 const LeagueLeagueSlugAnalyticsAllTimeRoute =
@@ -240,12 +268,16 @@ export interface FileRoutesByFullPath {
   '/league/$leagueSlug/settings': typeof LeagueLeagueSlugSettingsRoute
   '/league/$leagueSlug/': typeof LeagueLeagueSlugIndexRoute
   '/league/$leagueSlug/analytics/all-time': typeof LeagueLeagueSlugAnalyticsAllTimeRoute
+  '/league/$leagueSlug/analytics/best-campaigns': typeof LeagueLeagueSlugAnalyticsBestCampaignsRoute
   '/league/$leagueSlug/analytics/blowouts': typeof LeagueLeagueSlugAnalyticsBlowoutsRoute
-  '/league/$leagueSlug/analytics/campaigns': typeof LeagueLeagueSlugAnalyticsCampaignsRoute
   '/league/$leagueSlug/analytics/margins': typeof LeagueLeagueSlugAnalyticsMarginsRoute
+  '/league/$leagueSlug/analytics/most-lucky': typeof LeagueLeagueSlugAnalyticsMostLuckyRoute
+  '/league/$leagueSlug/analytics/most-unlucky': typeof LeagueLeagueSlugAnalyticsMostUnluckyRoute
   '/league/$leagueSlug/analytics/placement-points': typeof LeagueLeagueSlugAnalyticsPlacementPointsRoute
   '/league/$leagueSlug/analytics/rivalry': typeof LeagueLeagueSlugAnalyticsRivalryRoute
+  '/league/$leagueSlug/analytics/rivalry-matrix': typeof LeagueLeagueSlugAnalyticsRivalryMatrixRoute
   '/league/$leagueSlug/analytics/top-scores': typeof LeagueLeagueSlugAnalyticsTopScoresRoute
+  '/league/$leagueSlug/analytics/worst-campaigns': typeof LeagueLeagueSlugAnalyticsWorstCampaignsRoute
   '/league/$leagueSlug/members/$userId': typeof LeagueLeagueSlugMembersUserIdRoute
   '/league/$leagueSlug/owners/$ownerId': typeof LeagueLeagueSlugOwnersOwnerIdRoute
   '/league/$leagueSlug/seasons/$year': typeof LeagueLeagueSlugSeasonsYearRouteWithChildren
@@ -272,12 +304,16 @@ export interface FileRoutesByTo {
   '/league/$leagueSlug/settings': typeof LeagueLeagueSlugSettingsRoute
   '/league/$leagueSlug': typeof LeagueLeagueSlugIndexRoute
   '/league/$leagueSlug/analytics/all-time': typeof LeagueLeagueSlugAnalyticsAllTimeRoute
+  '/league/$leagueSlug/analytics/best-campaigns': typeof LeagueLeagueSlugAnalyticsBestCampaignsRoute
   '/league/$leagueSlug/analytics/blowouts': typeof LeagueLeagueSlugAnalyticsBlowoutsRoute
-  '/league/$leagueSlug/analytics/campaigns': typeof LeagueLeagueSlugAnalyticsCampaignsRoute
   '/league/$leagueSlug/analytics/margins': typeof LeagueLeagueSlugAnalyticsMarginsRoute
+  '/league/$leagueSlug/analytics/most-lucky': typeof LeagueLeagueSlugAnalyticsMostLuckyRoute
+  '/league/$leagueSlug/analytics/most-unlucky': typeof LeagueLeagueSlugAnalyticsMostUnluckyRoute
   '/league/$leagueSlug/analytics/placement-points': typeof LeagueLeagueSlugAnalyticsPlacementPointsRoute
   '/league/$leagueSlug/analytics/rivalry': typeof LeagueLeagueSlugAnalyticsRivalryRoute
+  '/league/$leagueSlug/analytics/rivalry-matrix': typeof LeagueLeagueSlugAnalyticsRivalryMatrixRoute
   '/league/$leagueSlug/analytics/top-scores': typeof LeagueLeagueSlugAnalyticsTopScoresRoute
+  '/league/$leagueSlug/analytics/worst-campaigns': typeof LeagueLeagueSlugAnalyticsWorstCampaignsRoute
   '/league/$leagueSlug/members/$userId': typeof LeagueLeagueSlugMembersUserIdRoute
   '/league/$leagueSlug/owners/$ownerId': typeof LeagueLeagueSlugOwnersOwnerIdRoute
   '/league/$leagueSlug/analytics': typeof LeagueLeagueSlugAnalyticsIndexRoute
@@ -306,12 +342,16 @@ export interface FileRoutesById {
   '/league/$leagueSlug/settings': typeof LeagueLeagueSlugSettingsRoute
   '/league/$leagueSlug/': typeof LeagueLeagueSlugIndexRoute
   '/league/$leagueSlug/analytics/all-time': typeof LeagueLeagueSlugAnalyticsAllTimeRoute
+  '/league/$leagueSlug/analytics/best-campaigns': typeof LeagueLeagueSlugAnalyticsBestCampaignsRoute
   '/league/$leagueSlug/analytics/blowouts': typeof LeagueLeagueSlugAnalyticsBlowoutsRoute
-  '/league/$leagueSlug/analytics/campaigns': typeof LeagueLeagueSlugAnalyticsCampaignsRoute
   '/league/$leagueSlug/analytics/margins': typeof LeagueLeagueSlugAnalyticsMarginsRoute
+  '/league/$leagueSlug/analytics/most-lucky': typeof LeagueLeagueSlugAnalyticsMostLuckyRoute
+  '/league/$leagueSlug/analytics/most-unlucky': typeof LeagueLeagueSlugAnalyticsMostUnluckyRoute
   '/league/$leagueSlug/analytics/placement-points': typeof LeagueLeagueSlugAnalyticsPlacementPointsRoute
   '/league/$leagueSlug/analytics/rivalry': typeof LeagueLeagueSlugAnalyticsRivalryRoute
+  '/league/$leagueSlug/analytics/rivalry-matrix': typeof LeagueLeagueSlugAnalyticsRivalryMatrixRoute
   '/league/$leagueSlug/analytics/top-scores': typeof LeagueLeagueSlugAnalyticsTopScoresRoute
+  '/league/$leagueSlug/analytics/worst-campaigns': typeof LeagueLeagueSlugAnalyticsWorstCampaignsRoute
   '/league/$leagueSlug/members/$userId': typeof LeagueLeagueSlugMembersUserIdRoute
   '/league/$leagueSlug/owners/$ownerId': typeof LeagueLeagueSlugOwnersOwnerIdRoute
   '/league/$leagueSlug/seasons/$year': typeof LeagueLeagueSlugSeasonsYearRouteWithChildren
@@ -341,12 +381,16 @@ export interface FileRouteTypes {
     | '/league/$leagueSlug/settings'
     | '/league/$leagueSlug/'
     | '/league/$leagueSlug/analytics/all-time'
+    | '/league/$leagueSlug/analytics/best-campaigns'
     | '/league/$leagueSlug/analytics/blowouts'
-    | '/league/$leagueSlug/analytics/campaigns'
     | '/league/$leagueSlug/analytics/margins'
+    | '/league/$leagueSlug/analytics/most-lucky'
+    | '/league/$leagueSlug/analytics/most-unlucky'
     | '/league/$leagueSlug/analytics/placement-points'
     | '/league/$leagueSlug/analytics/rivalry'
+    | '/league/$leagueSlug/analytics/rivalry-matrix'
     | '/league/$leagueSlug/analytics/top-scores'
+    | '/league/$leagueSlug/analytics/worst-campaigns'
     | '/league/$leagueSlug/members/$userId'
     | '/league/$leagueSlug/owners/$ownerId'
     | '/league/$leagueSlug/seasons/$year'
@@ -373,12 +417,16 @@ export interface FileRouteTypes {
     | '/league/$leagueSlug/settings'
     | '/league/$leagueSlug'
     | '/league/$leagueSlug/analytics/all-time'
+    | '/league/$leagueSlug/analytics/best-campaigns'
     | '/league/$leagueSlug/analytics/blowouts'
-    | '/league/$leagueSlug/analytics/campaigns'
     | '/league/$leagueSlug/analytics/margins'
+    | '/league/$leagueSlug/analytics/most-lucky'
+    | '/league/$leagueSlug/analytics/most-unlucky'
     | '/league/$leagueSlug/analytics/placement-points'
     | '/league/$leagueSlug/analytics/rivalry'
+    | '/league/$leagueSlug/analytics/rivalry-matrix'
     | '/league/$leagueSlug/analytics/top-scores'
+    | '/league/$leagueSlug/analytics/worst-campaigns'
     | '/league/$leagueSlug/members/$userId'
     | '/league/$leagueSlug/owners/$ownerId'
     | '/league/$leagueSlug/analytics'
@@ -406,12 +454,16 @@ export interface FileRouteTypes {
     | '/league/$leagueSlug/settings'
     | '/league/$leagueSlug/'
     | '/league/$leagueSlug/analytics/all-time'
+    | '/league/$leagueSlug/analytics/best-campaigns'
     | '/league/$leagueSlug/analytics/blowouts'
-    | '/league/$leagueSlug/analytics/campaigns'
     | '/league/$leagueSlug/analytics/margins'
+    | '/league/$leagueSlug/analytics/most-lucky'
+    | '/league/$leagueSlug/analytics/most-unlucky'
     | '/league/$leagueSlug/analytics/placement-points'
     | '/league/$leagueSlug/analytics/rivalry'
+    | '/league/$leagueSlug/analytics/rivalry-matrix'
     | '/league/$leagueSlug/analytics/top-scores'
+    | '/league/$leagueSlug/analytics/worst-campaigns'
     | '/league/$leagueSlug/members/$userId'
     | '/league/$leagueSlug/owners/$ownerId'
     | '/league/$leagueSlug/seasons/$year'
@@ -589,11 +641,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeagueLeagueSlugMembersUserIdRouteImport
       parentRoute: typeof LeagueLeagueSlugRoute
     }
+    '/league/$leagueSlug/analytics/worst-campaigns': {
+      id: '/league/$leagueSlug/analytics/worst-campaigns'
+      path: '/analytics/worst-campaigns'
+      fullPath: '/league/$leagueSlug/analytics/worst-campaigns'
+      preLoaderRoute: typeof LeagueLeagueSlugAnalyticsWorstCampaignsRouteImport
+      parentRoute: typeof LeagueLeagueSlugRoute
+    }
     '/league/$leagueSlug/analytics/top-scores': {
       id: '/league/$leagueSlug/analytics/top-scores'
       path: '/analytics/top-scores'
       fullPath: '/league/$leagueSlug/analytics/top-scores'
       preLoaderRoute: typeof LeagueLeagueSlugAnalyticsTopScoresRouteImport
+      parentRoute: typeof LeagueLeagueSlugRoute
+    }
+    '/league/$leagueSlug/analytics/rivalry-matrix': {
+      id: '/league/$leagueSlug/analytics/rivalry-matrix'
+      path: '/analytics/rivalry-matrix'
+      fullPath: '/league/$leagueSlug/analytics/rivalry-matrix'
+      preLoaderRoute: typeof LeagueLeagueSlugAnalyticsRivalryMatrixRouteImport
       parentRoute: typeof LeagueLeagueSlugRoute
     }
     '/league/$leagueSlug/analytics/rivalry': {
@@ -610,6 +676,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeagueLeagueSlugAnalyticsPlacementPointsRouteImport
       parentRoute: typeof LeagueLeagueSlugRoute
     }
+    '/league/$leagueSlug/analytics/most-unlucky': {
+      id: '/league/$leagueSlug/analytics/most-unlucky'
+      path: '/analytics/most-unlucky'
+      fullPath: '/league/$leagueSlug/analytics/most-unlucky'
+      preLoaderRoute: typeof LeagueLeagueSlugAnalyticsMostUnluckyRouteImport
+      parentRoute: typeof LeagueLeagueSlugRoute
+    }
+    '/league/$leagueSlug/analytics/most-lucky': {
+      id: '/league/$leagueSlug/analytics/most-lucky'
+      path: '/analytics/most-lucky'
+      fullPath: '/league/$leagueSlug/analytics/most-lucky'
+      preLoaderRoute: typeof LeagueLeagueSlugAnalyticsMostLuckyRouteImport
+      parentRoute: typeof LeagueLeagueSlugRoute
+    }
     '/league/$leagueSlug/analytics/margins': {
       id: '/league/$leagueSlug/analytics/margins'
       path: '/analytics/margins'
@@ -617,18 +697,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeagueLeagueSlugAnalyticsMarginsRouteImport
       parentRoute: typeof LeagueLeagueSlugRoute
     }
-    '/league/$leagueSlug/analytics/campaigns': {
-      id: '/league/$leagueSlug/analytics/campaigns'
-      path: '/analytics/campaigns'
-      fullPath: '/league/$leagueSlug/analytics/campaigns'
-      preLoaderRoute: typeof LeagueLeagueSlugAnalyticsCampaignsRouteImport
-      parentRoute: typeof LeagueLeagueSlugRoute
-    }
     '/league/$leagueSlug/analytics/blowouts': {
       id: '/league/$leagueSlug/analytics/blowouts'
       path: '/analytics/blowouts'
       fullPath: '/league/$leagueSlug/analytics/blowouts'
       preLoaderRoute: typeof LeagueLeagueSlugAnalyticsBlowoutsRouteImport
+      parentRoute: typeof LeagueLeagueSlugRoute
+    }
+    '/league/$leagueSlug/analytics/best-campaigns': {
+      id: '/league/$leagueSlug/analytics/best-campaigns'
+      path: '/analytics/best-campaigns'
+      fullPath: '/league/$leagueSlug/analytics/best-campaigns'
+      preLoaderRoute: typeof LeagueLeagueSlugAnalyticsBestCampaignsRouteImport
       parentRoute: typeof LeagueLeagueSlugRoute
     }
     '/league/$leagueSlug/analytics/all-time': {
@@ -711,12 +791,16 @@ interface LeagueLeagueSlugRouteChildren {
   LeagueLeagueSlugSettingsRoute: typeof LeagueLeagueSlugSettingsRoute
   LeagueLeagueSlugIndexRoute: typeof LeagueLeagueSlugIndexRoute
   LeagueLeagueSlugAnalyticsAllTimeRoute: typeof LeagueLeagueSlugAnalyticsAllTimeRoute
+  LeagueLeagueSlugAnalyticsBestCampaignsRoute: typeof LeagueLeagueSlugAnalyticsBestCampaignsRoute
   LeagueLeagueSlugAnalyticsBlowoutsRoute: typeof LeagueLeagueSlugAnalyticsBlowoutsRoute
-  LeagueLeagueSlugAnalyticsCampaignsRoute: typeof LeagueLeagueSlugAnalyticsCampaignsRoute
   LeagueLeagueSlugAnalyticsMarginsRoute: typeof LeagueLeagueSlugAnalyticsMarginsRoute
+  LeagueLeagueSlugAnalyticsMostLuckyRoute: typeof LeagueLeagueSlugAnalyticsMostLuckyRoute
+  LeagueLeagueSlugAnalyticsMostUnluckyRoute: typeof LeagueLeagueSlugAnalyticsMostUnluckyRoute
   LeagueLeagueSlugAnalyticsPlacementPointsRoute: typeof LeagueLeagueSlugAnalyticsPlacementPointsRoute
   LeagueLeagueSlugAnalyticsRivalryRoute: typeof LeagueLeagueSlugAnalyticsRivalryRoute
+  LeagueLeagueSlugAnalyticsRivalryMatrixRoute: typeof LeagueLeagueSlugAnalyticsRivalryMatrixRoute
   LeagueLeagueSlugAnalyticsTopScoresRoute: typeof LeagueLeagueSlugAnalyticsTopScoresRoute
+  LeagueLeagueSlugAnalyticsWorstCampaignsRoute: typeof LeagueLeagueSlugAnalyticsWorstCampaignsRoute
   LeagueLeagueSlugMembersUserIdRoute: typeof LeagueLeagueSlugMembersUserIdRoute
   LeagueLeagueSlugOwnersOwnerIdRoute: typeof LeagueLeagueSlugOwnersOwnerIdRoute
   LeagueLeagueSlugSeasonsYearRoute: typeof LeagueLeagueSlugSeasonsYearRouteWithChildren
@@ -729,16 +813,24 @@ const LeagueLeagueSlugRouteChildren: LeagueLeagueSlugRouteChildren = {
   LeagueLeagueSlugSettingsRoute: LeagueLeagueSlugSettingsRoute,
   LeagueLeagueSlugIndexRoute: LeagueLeagueSlugIndexRoute,
   LeagueLeagueSlugAnalyticsAllTimeRoute: LeagueLeagueSlugAnalyticsAllTimeRoute,
+  LeagueLeagueSlugAnalyticsBestCampaignsRoute:
+    LeagueLeagueSlugAnalyticsBestCampaignsRoute,
   LeagueLeagueSlugAnalyticsBlowoutsRoute:
     LeagueLeagueSlugAnalyticsBlowoutsRoute,
-  LeagueLeagueSlugAnalyticsCampaignsRoute:
-    LeagueLeagueSlugAnalyticsCampaignsRoute,
   LeagueLeagueSlugAnalyticsMarginsRoute: LeagueLeagueSlugAnalyticsMarginsRoute,
+  LeagueLeagueSlugAnalyticsMostLuckyRoute:
+    LeagueLeagueSlugAnalyticsMostLuckyRoute,
+  LeagueLeagueSlugAnalyticsMostUnluckyRoute:
+    LeagueLeagueSlugAnalyticsMostUnluckyRoute,
   LeagueLeagueSlugAnalyticsPlacementPointsRoute:
     LeagueLeagueSlugAnalyticsPlacementPointsRoute,
   LeagueLeagueSlugAnalyticsRivalryRoute: LeagueLeagueSlugAnalyticsRivalryRoute,
+  LeagueLeagueSlugAnalyticsRivalryMatrixRoute:
+    LeagueLeagueSlugAnalyticsRivalryMatrixRoute,
   LeagueLeagueSlugAnalyticsTopScoresRoute:
     LeagueLeagueSlugAnalyticsTopScoresRoute,
+  LeagueLeagueSlugAnalyticsWorstCampaignsRoute:
+    LeagueLeagueSlugAnalyticsWorstCampaignsRoute,
   LeagueLeagueSlugMembersUserIdRoute: LeagueLeagueSlugMembersUserIdRoute,
   LeagueLeagueSlugOwnersOwnerIdRoute: LeagueLeagueSlugOwnersOwnerIdRoute,
   LeagueLeagueSlugSeasonsYearRoute:

@@ -44,6 +44,8 @@ function OwnerCareerPage() {
       displayName={data.displayName}
       career={data.career}
       seasons={data.seasons}
+      placementTimeline={data.placementTimeline}
+      rivalHighlights={data.rivalHighlights}
       provider={provider}
       switchedLeague={data.switchedLeague}
     />

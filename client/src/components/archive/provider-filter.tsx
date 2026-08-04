@@ -23,7 +23,7 @@ export function ProviderFilter({
           <Link
             key={option}
             to="."
-            search={{ provider: option }}
+            search={(prev) => ({ ...prev, provider: option })}
             className={cn(
               'inline-flex items-center border px-3 py-1.5 font-display text-xs tracking-[0.15em] uppercase transition-colors',
               selected

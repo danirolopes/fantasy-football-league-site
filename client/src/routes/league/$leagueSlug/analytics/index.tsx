@@ -39,17 +39,37 @@ const LEAGUE_RECORDS = [
 
 const SEASON_RECORDS = [
   {
-    to: '/league/$leagueSlug/analytics/campaigns' as const,
-    title: t('Campaigns'),
-    blurb: t('Best, worst, lucky, and unlucky Season campaigns.'),
+    to: '/league/$leagueSlug/analytics/best-campaigns' as const,
+    title: t('Best campaigns'),
+    blurb: t('Highest win% for one Owner’s Team in one Season.'),
+  },
+  {
+    to: '/league/$leagueSlug/analytics/worst-campaigns' as const,
+    title: t('Worst campaigns'),
+    blurb: t('Lowest win% for one Owner’s Team in one Season.'),
+  },
+  {
+    to: '/league/$leagueSlug/analytics/most-lucky' as const,
+    title: t('Most lucky'),
+    blurb: t('Biggest surplus of actual wins over expected.'),
+  },
+  {
+    to: '/league/$leagueSlug/analytics/most-unlucky' as const,
+    title: t('Most unlucky'),
+    blurb: t('Biggest deficit of actual wins versus expected.'),
   },
 ];
 
 const RIVALRY_RECORDS = [
   {
     to: '/league/$leagueSlug/analytics/rivalry' as const,
-    title: t('Head-to-head'),
-    blurb: t('Owner-pair series across the archive.'),
+    title: t('Most lopsided'),
+    blurb: t('Top-10 series farthest from .500.'),
+  },
+  {
+    to: '/league/$leagueSlug/analytics/rivalry-matrix' as const,
+    title: t('Record matrix'),
+    blurb: t('Owner head-to-head grid.'),
   },
 ];
 

@@ -10,6 +10,7 @@ import {
 import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
 import {
   formatScore,
+  resolveOwnerScope,
   resolveProviderFilter,
   validateAnalyticsSearch,
 } from '@/lib/analytics-search';
@@ -22,12 +23,15 @@ export const Route = createFileRoute('/league/$leagueSlug/analytics/margins')({
 
 function MarginsPage() {
   const { leagueSlug } = Route.useParams();
-  const provider = resolveProviderFilter(Route.useSearch());
+  const search = Route.useSearch();
+  const provider = resolveProviderFilter(search);
+  const scope = resolveOwnerScope(search);
   const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
   const data = useQuery(api.analytics.getMarginBoard, {
     slug: leagueSlug,
     direction: 'thin',
     provider,
+    scope,
   });
 
   if (data === undefined) {
@@ -44,6 +48,7 @@ function MarginsPage() {
       title={<T>Thinnest margins</T>}
       blurb={<T>Closest finishes — ties do not appear here.</T>}
       provider={provider}
+      scope={scope}
       switchedLeague={data.switchedLeague}
     >
       <AnalyticsTable

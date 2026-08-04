@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 import { query, type QueryCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import {
+  buildRivalryMatrix,
   computeAllTimeStandings,
   computeCampaigns,
   computeMarginBoard,
@@ -9,13 +10,19 @@ import {
   computePlacementStandings,
   computeRivalries,
   computeTopScores,
+  filterByOwnerId,
+  filterMarginsByOwnerIds,
+  filterRivalriesToActiveOwners,
   filterSeasonsByProvider,
+  ownerIdsForScope,
   rankBestCampaigns,
+  rankLopsidedRivalries,
   rankLuckyCampaigns,
   rankUnluckyCampaigns,
   rankWorstCampaigns,
   type AnalyticsMatchup,
   type AnalyticsOwner,
+  type AnalyticsOwnerScope,
   type AnalyticsProvider,
   type AnalyticsSeason,
   type AnalyticsTeam,
@@ -34,6 +41,19 @@ const gatedOrNull = {
   gated: v.object({ access: v.literal('gated') }),
   null: v.null(),
 } as const;
+
+const ownerH2HSeriesValidator = v.union(
+  v.object({
+    opponentOwnerId: v.id('owners'),
+    opponentDisplayName: v.string(),
+    wins: v.number(),
+    losses: v.number(),
+    ties: v.number(),
+    gamesPlayed: v.number(),
+    winPct: v.number(),
+  }),
+  v.null()
+);
 
 type HistoryBundle = {
   league: Doc<'leagues'>;
@@ -137,11 +157,22 @@ async function loadHistoryBundle(
   return { league, seasons, allSeasons, owners, teams, matchups, switchedLeague };
 }
 
+const ownerScopeValidator = v.union(v.literal('active'), v.literal('all_time'));
+
 const fullMetaFields = {
   access: v.literal('full'),
   switchedLeague: v.boolean(),
   providerFilter: providerFilterValidator,
 } as const;
+
+const boardMetaFields = {
+  ...fullMetaFields,
+  scope: ownerScopeValidator,
+} as const;
+
+function resolveScope(scope: AnalyticsOwnerScope | undefined): AnalyticsOwnerScope {
+  return scope ?? 'active';
+}
 
 export const getHubMeta = query({
   args: { slug: v.string() },
@@ -175,10 +206,11 @@ export const getAllTimeStandings = query({
   args: {
     slug: v.string(),
     provider: v.optional(providerFilterValidator),
+    scope: v.optional(ownerScopeValidator),
   },
   returns: v.union(
     v.object({
-      ...fullMetaFields,
+      ...boardMetaFields,
       rows: v.array(
         v.object({
           ownerId: v.id('owners'),
@@ -199,6 +231,7 @@ export const getAllTimeStandings = query({
   ),
   handler: async (ctx, args) => {
     const provider = args.provider ?? 'all';
+    const scope = resolveScope(args.scope);
     const bundle = await loadHistoryBundle(ctx, args.slug, provider);
     if (bundle === 'missing') {
       return null;
@@ -206,7 +239,8 @@ export const getAllTimeStandings = query({
     if (bundle === 'gated') {
       return { access: 'gated' as const };
     }
-    const rows = computeAllTimeStandings(bundle).map((row) => ({
+    const ownerIds = ownerIdsForScope(bundle.teams, bundle.seasons, scope);
+    const rows = filterByOwnerId(computeAllTimeStandings(bundle), ownerIds).map((row) => ({
       ...row,
       ownerId: row.ownerId as Id<'owners'>,
     }));
@@ -214,6 +248,7 @@ export const getAllTimeStandings = query({
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
       providerFilter: provider,
+      scope,
       rows,
     };
   },
@@ -223,10 +258,11 @@ export const getPlacementStandings = query({
   args: {
     slug: v.string(),
     provider: v.optional(providerFilterValidator),
+    scope: v.optional(ownerScopeValidator),
   },
   returns: v.union(
     v.object({
-      ...fullMetaFields,
+      ...boardMetaFields,
       rows: v.array(
         v.object({
           ownerId: v.id('owners'),
@@ -243,6 +279,7 @@ export const getPlacementStandings = query({
   ),
   handler: async (ctx, args) => {
     const provider = args.provider ?? 'all';
+    const scope = resolveScope(args.scope);
     const bundle = await loadHistoryBundle(ctx, args.slug, provider);
     if (bundle === 'missing') {
       return null;
@@ -250,7 +287,8 @@ export const getPlacementStandings = query({
     if (bundle === 'gated') {
       return { access: 'gated' as const };
     }
-    const rows = computePlacementStandings(bundle).map((row) => ({
+    const ownerIds = ownerIdsForScope(bundle.teams, bundle.seasons, scope);
+    const rows = filterByOwnerId(computePlacementStandings(bundle), ownerIds).map((row) => ({
       ...row,
       ownerId: row.ownerId as Id<'owners'>,
     }));
@@ -258,6 +296,7 @@ export const getPlacementStandings = query({
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
       providerFilter: provider,
+      scope,
       rows,
     };
   },
@@ -268,10 +307,11 @@ export const getTopScores = query({
     slug: v.string(),
     direction: v.union(v.literal('high'), v.literal('low')),
     provider: v.optional(providerFilterValidator),
+    scope: v.optional(ownerScopeValidator),
   },
   returns: v.union(
     v.object({
-      ...fullMetaFields,
+      ...boardMetaFields,
       rows: v.array(
         v.object({
           matchupId: v.id('matchups'),
@@ -291,6 +331,7 @@ export const getTopScores = query({
   ),
   handler: async (ctx, args) => {
     const provider = args.provider ?? 'all';
+    const scope = resolveScope(args.scope);
     const bundle = await loadHistoryBundle(ctx, args.slug, provider);
     if (bundle === 'missing') {
       return null;
@@ -298,15 +339,22 @@ export const getTopScores = query({
     if (bundle === 'gated') {
       return { access: 'gated' as const };
     }
-    const rows = computeTopScores(bundle, args.direction, 10).map((row) => ({
-      ...row,
-      matchupId: row.matchupId as Id<'matchups'>,
-      ownerId: row.ownerId as Id<'owners'>,
-    }));
+    const ownerIds = ownerIdsForScope(bundle.teams, bundle.seasons, scope);
+    const rows = filterByOwnerId(
+      computeTopScores(bundle, args.direction, Number.POSITIVE_INFINITY),
+      ownerIds
+    )
+      .slice(0, 10)
+      .map((row) => ({
+        ...row,
+        matchupId: row.matchupId as Id<'matchups'>,
+        ownerId: row.ownerId as Id<'owners'>,
+      }));
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
       providerFilter: provider,
+      scope,
       rows,
     };
   },
@@ -317,10 +365,11 @@ export const getMarginBoard = query({
     slug: v.string(),
     direction: v.union(v.literal('blowout'), v.literal('thin')),
     provider: v.optional(providerFilterValidator),
+    scope: v.optional(ownerScopeValidator),
   },
   returns: v.union(
     v.object({
-      ...fullMetaFields,
+      ...boardMetaFields,
       rows: v.array(
         v.object({
           matchupId: v.id('matchups'),
@@ -342,6 +391,7 @@ export const getMarginBoard = query({
   ),
   handler: async (ctx, args) => {
     const provider = args.provider ?? 'all';
+    const scope = resolveScope(args.scope);
     const bundle = await loadHistoryBundle(ctx, args.slug, provider);
     if (bundle === 'missing') {
       return null;
@@ -349,16 +399,23 @@ export const getMarginBoard = query({
     if (bundle === 'gated') {
       return { access: 'gated' as const };
     }
-    const rows = computeMarginBoard(bundle, args.direction, 10).map((row) => ({
-      ...row,
-      matchupId: row.matchupId as Id<'matchups'>,
-      winnerOwnerId: row.winnerOwnerId as Id<'owners'>,
-      loserOwnerId: row.loserOwnerId as Id<'owners'>,
-    }));
+    const ownerIds = ownerIdsForScope(bundle.teams, bundle.seasons, scope);
+    const rows = filterMarginsByOwnerIds(
+      computeMarginBoard(bundle, args.direction, Number.POSITIVE_INFINITY),
+      ownerIds
+    )
+      .slice(0, 10)
+      .map((row) => ({
+        ...row,
+        matchupId: row.matchupId as Id<'matchups'>,
+        winnerOwnerId: row.winnerOwnerId as Id<'owners'>,
+        loserOwnerId: row.loserOwnerId as Id<'owners'>,
+      }));
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
       providerFilter: provider,
+      scope,
       rows,
     };
   },
@@ -376,6 +433,7 @@ const campaignRowValidator = v.object({
   winPct: v.number(),
   pointsFor: v.number(),
   luck: v.number(),
+  expectedWins: v.number(),
 });
 
 function asCampaignRows(rows: ReturnType<typeof rankBestCampaigns>): Array<{
@@ -390,6 +448,7 @@ function asCampaignRows(rows: ReturnType<typeof rankBestCampaigns>): Array<{
   winPct: number;
   pointsFor: number;
   luck: number;
+  expectedWins: number;
 }> {
   return rows.map((row) => ({
     ...row,
@@ -397,24 +456,32 @@ function asCampaignRows(rows: ReturnType<typeof rankBestCampaigns>): Array<{
   }));
 }
 
+const seasonRecordBoardValidator = v.union(
+  v.literal('best'),
+  v.literal('worst'),
+  v.literal('lucky'),
+  v.literal('unlucky')
+);
+
 export const getSeasonRecords = query({
   args: {
     slug: v.string(),
+    board: seasonRecordBoardValidator,
     provider: v.optional(providerFilterValidator),
+    scope: v.optional(ownerScopeValidator),
   },
   returns: v.union(
     v.object({
-      ...fullMetaFields,
-      best: v.array(campaignRowValidator),
-      worst: v.array(campaignRowValidator),
-      lucky: v.array(campaignRowValidator),
-      unlucky: v.array(campaignRowValidator),
+      ...boardMetaFields,
+      board: seasonRecordBoardValidator,
+      rows: v.array(campaignRowValidator),
     }),
     gatedOrNull.gated,
     gatedOrNull.null
   ),
   handler: async (ctx, args) => {
     const provider = args.provider ?? 'all';
+    const scope = resolveScope(args.scope);
     const bundle = await loadHistoryBundle(ctx, args.slug, provider);
     if (bundle === 'missing') {
       return null;
@@ -422,48 +489,78 @@ export const getSeasonRecords = query({
     if (bundle === 'gated') {
       return { access: 'gated' as const };
     }
-    const campaigns = computeCampaigns(bundle);
+    const ownerIds = ownerIdsForScope(bundle.teams, bundle.seasons, scope);
+    const campaigns = filterByOwnerId(computeCampaigns(bundle), ownerIds);
+    const ranked = (() => {
+      switch (args.board) {
+        case 'best':
+          return rankBestCampaigns(campaigns, 10);
+        case 'worst':
+          return rankWorstCampaigns(campaigns, 10);
+        case 'lucky':
+          return rankLuckyCampaigns(campaigns, 10);
+        case 'unlucky':
+          return rankUnluckyCampaigns(campaigns, 10);
+        default: {
+          const _exhaustive: never = args.board;
+          return _exhaustive;
+        }
+      }
+    })();
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
       providerFilter: provider,
-      best: asCampaignRows(rankBestCampaigns(campaigns, 10)),
-      worst: asCampaignRows(rankWorstCampaigns(campaigns, 10)),
-      lucky: asCampaignRows(rankLuckyCampaigns(campaigns, 10)),
-      unlucky: asCampaignRows(rankUnluckyCampaigns(campaigns, 10)),
+      scope,
+      board: args.board,
+      rows: asCampaignRows(ranked),
     };
   },
 });
 
+const rivalryRowValidator = v.object({
+  ownerAId: v.id('owners'),
+  ownerADisplayName: v.string(),
+  ownerBId: v.id('owners'),
+  ownerBDisplayName: v.string(),
+  wins: v.number(),
+  losses: v.number(),
+  ties: v.number(),
+  winPct: v.number(),
+  pointsFor: v.number(),
+  pointsAgainst: v.number(),
+  gamesPlayed: v.number(),
+});
+
+const rivalryMatrixCellValidator = v.union(
+  v.object({
+    wins: v.number(),
+    losses: v.number(),
+    ties: v.number(),
+    winPct: v.number(),
+    gamesPlayed: v.number(),
+  }),
+  v.null()
+);
+
+/** Top-10 most lopsided H2H series (by win% distance from .500); scope filters Owners. */
 export const getRivalries = query({
   args: {
     slug: v.string(),
     provider: v.optional(providerFilterValidator),
+    scope: v.optional(ownerScopeValidator),
   },
   returns: v.union(
     v.object({
-      ...fullMetaFields,
-      rows: v.array(
-        v.object({
-          ownerAId: v.id('owners'),
-          ownerADisplayName: v.string(),
-          ownerBId: v.id('owners'),
-          ownerBDisplayName: v.string(),
-          wins: v.number(),
-          losses: v.number(),
-          ties: v.number(),
-          winPct: v.number(),
-          pointsFor: v.number(),
-          pointsAgainst: v.number(),
-          gamesPlayed: v.number(),
-        })
-      ),
+      ...boardMetaFields,
+      rows: v.array(rivalryRowValidator),
     }),
     gatedOrNull.gated,
     gatedOrNull.null
   ),
   handler: async (ctx, args) => {
     const provider = args.provider ?? 'all';
+    const scope = resolveScope(args.scope);
     const bundle = await loadHistoryBundle(ctx, args.slug, provider);
     if (bundle === 'missing') {
       return null;
@@ -471,7 +568,10 @@ export const getRivalries = query({
     if (bundle === 'gated') {
       return { access: 'gated' as const };
     }
-    const rows = computeRivalries(bundle).map((row) => ({
+    const ownerIds = ownerIdsForScope(bundle.teams, bundle.seasons, scope);
+    const rows = rankLopsidedRivalries(
+      filterRivalriesToActiveOwners(computeRivalries(bundle), ownerIds)
+    ).map((row) => ({
       ...row,
       ownerAId: row.ownerAId as Id<'owners'>,
       ownerBId: row.ownerBId as Id<'owners'>,
@@ -480,7 +580,65 @@ export const getRivalries = query({
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
       providerFilter: provider,
+      scope,
       rows,
+    };
+  },
+});
+
+/** H2H record matrix (row Owner’s perspective); axes follow Owner scope. */
+export const getRivalryMatrix = query({
+  args: {
+    slug: v.string(),
+    provider: v.optional(providerFilterValidator),
+    scope: v.optional(ownerScopeValidator),
+  },
+  returns: v.union(
+    v.object({
+      ...boardMetaFields,
+      owners: v.array(
+        v.object({
+          ownerId: v.id('owners'),
+          displayName: v.string(),
+        })
+      ),
+      rows: v.array(
+        v.object({
+          ownerId: v.id('owners'),
+          displayName: v.string(),
+          cells: v.array(rivalryMatrixCellValidator),
+        })
+      ),
+    }),
+    gatedOrNull.gated,
+    gatedOrNull.null
+  ),
+  handler: async (ctx, args) => {
+    const provider = args.provider ?? 'all';
+    const scope = resolveScope(args.scope);
+    const bundle = await loadHistoryBundle(ctx, args.slug, provider);
+    if (bundle === 'missing') {
+      return null;
+    }
+    if (bundle === 'gated') {
+      return { access: 'gated' as const };
+    }
+    const ownerIds = ownerIdsForScope(bundle.teams, bundle.seasons, scope);
+    const matrix = buildRivalryMatrix(computeRivalries(bundle), bundle.owners, ownerIds);
+    return {
+      access: 'full' as const,
+      switchedLeague: bundle.switchedLeague,
+      providerFilter: provider,
+      scope,
+      owners: matrix.owners.map((owner) => ({
+        ownerId: owner.ownerId as Id<'owners'>,
+        displayName: owner.displayName,
+      })),
+      rows: matrix.rows.map((row) => ({
+        ownerId: row.ownerId as Id<'owners'>,
+        displayName: row.displayName,
+        cells: row.cells,
+      })),
     };
   },
 });
@@ -514,6 +672,7 @@ export const getOwnerCareer = query({
           teamName: v.string(),
           logoPath: v.union(v.string(), v.null()),
           finalRank: v.union(v.number(), v.null()),
+          teamCount: v.number(),
           wins: v.number(),
           losses: v.number(),
           ties: v.number(),
@@ -521,9 +680,22 @@ export const getOwnerCareer = query({
           pointsFor: v.number(),
           pointsAgainst: v.number(),
           luck: v.number(),
+          expectedWins: v.number(),
           placementPoints: v.number(),
         })
       ),
+      placementTimeline: v.array(
+        v.object({
+          year: v.number(),
+          finalRank: v.union(v.number(), v.null()),
+          teamCount: v.number(),
+          played: v.boolean(),
+        })
+      ),
+      rivalHighlights: v.object({
+        fregues: ownerH2HSeriesValidator,
+        dominance: ownerH2HSeriesValidator,
+      }),
     }),
     gatedOrNull.gated,
     gatedOrNull.null
@@ -541,6 +713,42 @@ export const getOwnerCareer = query({
     if (!career) {
       return null;
     }
+
+    type H2HReturn = {
+      opponentOwnerId: Id<'owners'>;
+      opponentDisplayName: string;
+      wins: number;
+      losses: number;
+      ties: number;
+      gamesPlayed: number;
+      winPct: number;
+    } | null;
+
+    const castSeries = (
+      series: {
+        opponentOwnerId: string;
+        opponentDisplayName: string;
+        wins: number;
+        losses: number;
+        ties: number;
+        gamesPlayed: number;
+        winPct: number;
+      } | null
+    ): H2HReturn => {
+      if (!series) {
+        return null;
+      }
+      return {
+        opponentOwnerId: series.opponentOwnerId as Id<'owners'>,
+        opponentDisplayName: series.opponentDisplayName,
+        wins: series.wins,
+        losses: series.losses,
+        ties: series.ties,
+        gamesPlayed: series.gamesPlayed,
+        winPct: series.winPct,
+      };
+    };
+
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
@@ -549,6 +757,11 @@ export const getOwnerCareer = query({
       displayName: career.displayName,
       career: career.career,
       seasons: career.seasons,
+      placementTimeline: career.placementTimeline,
+      rivalHighlights: {
+        fregues: castSeries(career.rivalHighlights.fregues),
+        dominance: castSeries(career.rivalHighlights.dominance),
+      },
     };
   },
 });

@@ -102,6 +102,8 @@ export type CampaignRow = {
   winPct: number;
   pointsFor: number;
   luck: number;
+  /** Sum of weekly expected wins for this Season’s completed weeks. */
+  expectedWins: number;
 };
 
 export type RivalryRow = RecordLine & {
@@ -112,12 +114,35 @@ export type RivalryRow = RecordLine & {
   winPct: number;
 };
 
+/** One Owner’s H2H series vs a single opponent (from that Owner’s perspective). */
+export type OwnerH2HSeries = {
+  opponentOwnerId: string;
+  opponentDisplayName: string;
+  wins: number;
+  losses: number;
+  ties: number;
+  gamesPlayed: number;
+  winPct: number;
+};
+
+export type OwnerRivalHighlights = {
+  /** Lowest series win% against (Maior freguês). */
+  fregues: OwnerH2HSeries | null;
+  /** Highest series win% against (Maior dominância). */
+  dominance: OwnerH2HSeries | null;
+};
+
+/** Minimum completed H2H games before a series can be a career rival highlight. */
+export const OWNER_RIVAL_MIN_GAMES = 3;
+
 export type OwnerCareerSeason = {
   year: number;
   provider: AnalyticsProvider;
   teamName: string;
   logoPath: string | null;
   finalRank: number | null;
+  /** Number of Teams in this Season (league size). */
+  teamCount: number;
   wins: number;
   losses: number;
   ties: number;
@@ -125,7 +150,18 @@ export type OwnerCareerSeason = {
   pointsFor: number;
   pointsAgainst: number;
   luck: number;
+  /** Sum of weekly expected wins for this Season’s completed weeks. */
+  expectedWins: number;
   placementPoints: number;
+};
+
+/** One year on the placement chart, including gaps when the Owner sat out. */
+export type OwnerPlacementPoint = {
+  year: number;
+  finalRank: number | null;
+  teamCount: number;
+  /** False when the Owner had no Team in this league year. */
+  played: boolean;
 };
 
 export type OwnerCareer = {
@@ -133,6 +169,9 @@ export type OwnerCareer = {
   displayName: string;
   career: RecordLine & { winPct: number; seasonsPlayed: number; placementPoints: number };
   seasons: OwnerCareerSeason[];
+  /** First→last played year, with empty years filled for discontinuous careers. */
+  placementTimeline: OwnerPlacementPoint[];
+  rivalHighlights: OwnerRivalHighlights;
 };
 
 /** F1-style placement points for final ranks 1–10; else 0. */
@@ -268,6 +307,11 @@ function seasonWeekScores(
   return out;
 }
 
+/**
+ * Luck = actual H2H wins − expected wins.
+ * Expected wins sum weekly all-play shares (Teams outscored / opponents that week).
+ * Totals are for that Season’s completed week count (season-length native).
+ */
 function campaignLuck(
   teamId: string,
   matchups: AnalyticsMatchup[]
@@ -579,7 +623,7 @@ export function computeCampaigns(input: {
     if (record.gamesPlayed === 0) {
       continue;
     }
-    const { luck } = campaignLuck(team.id, seasonMatchups);
+    const { luck, expectedWins } = campaignLuck(team.id, seasonMatchups);
     rows.push({
       ownerId: team.ownerId,
       displayName: names.get(team.ownerId) ?? 'Unknown',
@@ -592,6 +636,7 @@ export function computeCampaigns(input: {
       winPct: winPct(record.wins, record.losses, record.ties),
       pointsFor: record.pointsFor,
       luck,
+      expectedWins,
     });
   }
   return rows;
@@ -736,6 +781,287 @@ export function computeRivalries(input: {
     });
 }
 
+/** Project league rivalries into one Owner’s win% against each opponent. */
+export function ownerSeriesFromRivalries(
+  rivalries: RivalryRow[],
+  ownerId: string
+): OwnerH2HSeries[] {
+  const series: OwnerH2HSeries[] = [];
+  for (const row of rivalries) {
+    if (row.ownerAId === ownerId) {
+      series.push({
+        opponentOwnerId: row.ownerBId,
+        opponentDisplayName: row.ownerBDisplayName,
+        wins: row.wins,
+        losses: row.losses,
+        ties: row.ties,
+        gamesPlayed: row.gamesPlayed,
+        winPct: row.winPct,
+      });
+      continue;
+    }
+    if (row.ownerBId === ownerId) {
+      const wins = row.losses;
+      const losses = row.wins;
+      series.push({
+        opponentOwnerId: row.ownerAId,
+        opponentDisplayName: row.ownerADisplayName,
+        wins,
+        losses,
+        ties: row.ties,
+        gamesPlayed: row.gamesPlayed,
+        winPct: winPct(wins, losses, row.ties),
+      });
+    }
+  }
+  return series;
+}
+
+/** Owners with a Team in the latest Season year (active league participants). */
+export function activeOwnerIdsFromLatestSeason(
+  teams: AnalyticsTeam[],
+  seasons: AnalyticsSeason[]
+): Set<string> {
+  if (seasons.length === 0) {
+    return new Set();
+  }
+  const latestYear = Math.max(...seasons.map((season) => season.year));
+  const latestSeasonIds = new Set(
+    seasons.filter((season) => season.year === latestYear).map((season) => season.id)
+  );
+  const active = new Set<string>();
+  for (const team of teams) {
+    if (latestSeasonIds.has(team.seasonId)) {
+      active.add(team.ownerId);
+    }
+  }
+  return active;
+}
+
+/** Owners with a Team in any of the given Seasons (all-time archive participants). */
+export function ownerIdsFromSeasons(
+  teams: AnalyticsTeam[],
+  seasons: AnalyticsSeason[]
+): Set<string> {
+  const seasonIds = new Set(seasons.map((season) => season.id));
+  const ids = new Set<string>();
+  for (const team of teams) {
+    if (seasonIds.has(team.seasonId)) {
+      ids.add(team.ownerId);
+    }
+  }
+  return ids;
+}
+
+export type AnalyticsOwnerScope = 'active' | 'all_time';
+
+/** Active = latest Season year; all-time = any Season in the (provider-filtered) set. */
+export function ownerIdsForScope(
+  teams: AnalyticsTeam[],
+  seasons: AnalyticsSeason[],
+  scope: AnalyticsOwnerScope
+): Set<string> {
+  return scope === 'active'
+    ? activeOwnerIdsFromLatestSeason(teams, seasons)
+    : ownerIdsFromSeasons(teams, seasons);
+}
+
+export function filterByOwnerId<T extends { ownerId: string }>(
+  rows: T[],
+  ownerIds: Set<string>
+): T[] {
+  return rows.filter((row) => ownerIds.has(row.ownerId));
+}
+
+export function filterMarginsByOwnerIds(rows: MarginRow[], ownerIds: Set<string>): MarginRow[] {
+  return rows.filter((row) => ownerIds.has(row.winnerOwnerId) && ownerIds.has(row.loserOwnerId));
+}
+
+/** Keep only series where both Owners are active. */
+export function filterRivalriesToActiveOwners(
+  rivalries: RivalryRow[],
+  activeOwnerIds: Set<string>
+): RivalryRow[] {
+  return rivalries.filter(
+    (row) => activeOwnerIds.has(row.ownerAId) && activeOwnerIds.has(row.ownerBId)
+  );
+}
+
+/** Distance from a .500 series — 0 is even, 0.5 is a sweep. */
+export function seriesLopsidedness(seriesWinPct: number): number {
+  return Math.abs(seriesWinPct - 0.5);
+}
+
+/** Orient a pair so the higher series win% Owner is first (dominant side). */
+export function orientRivalryDominantFirst(row: RivalryRow): RivalryRow {
+  if (row.winPct >= 0.5) {
+    return row;
+  }
+  const wins = row.losses;
+  const losses = row.wins;
+  return {
+    ownerAId: row.ownerBId,
+    ownerADisplayName: row.ownerBDisplayName,
+    ownerBId: row.ownerAId,
+    ownerBDisplayName: row.ownerADisplayName,
+    wins,
+    losses,
+    ties: row.ties,
+    pointsFor: row.pointsAgainst,
+    pointsAgainst: row.pointsFor,
+    gamesPlayed: row.gamesPlayed,
+    winPct: winPct(wins, losses, row.ties),
+  };
+}
+
+/**
+ * Top most-lopsided active Owner-pair series by win% distance from .500.
+ * Requires min games; ties → more GP, then dominant display name.
+ */
+export function rankLopsidedRivalries(
+  rivalries: RivalryRow[],
+  limit = 10,
+  minGames = OWNER_RIVAL_MIN_GAMES
+): RivalryRow[] {
+  return rivalries
+    .filter((row) => row.gamesPlayed >= minGames)
+    .map(orientRivalryDominantFirst)
+    .toSorted((a, b) => {
+      const lopA = seriesLopsidedness(a.winPct);
+      const lopB = seriesLopsidedness(b.winPct);
+      if (lopB !== lopA) {
+        return lopB - lopA;
+      }
+      if (b.gamesPlayed !== a.gamesPlayed) {
+        return b.gamesPlayed - a.gamesPlayed;
+      }
+      return a.ownerADisplayName.localeCompare(b.ownerADisplayName);
+    })
+    .slice(0, limit);
+}
+
+export type RivalryMatrixOwner = {
+  ownerId: string;
+  displayName: string;
+};
+
+export type RivalryMatrixCell = {
+  wins: number;
+  losses: number;
+  ties: number;
+  winPct: number;
+  gamesPlayed: number;
+};
+
+export type RivalryMatrix = {
+  owners: RivalryMatrixOwner[];
+  /** rows[i].cells[j] = owners[i] vs owners[j] (null on diagonal / no series). */
+  rows: Array<{
+    ownerId: string;
+    displayName: string;
+    cells: Array<RivalryMatrixCell | null>;
+  }>;
+};
+
+/** N×N H2H matrix for active Owners (display-name order); cell from row Owner’s view. */
+export function buildRivalryMatrix(
+  rivalries: RivalryRow[],
+  owners: AnalyticsOwner[],
+  activeOwnerIds: Set<string>
+): RivalryMatrix {
+  const activeOwners = owners
+    .filter((owner) => activeOwnerIds.has(owner.id))
+    .toSorted((a, b) => a.displayName.localeCompare(b.displayName));
+
+  const seriesByPair = new Map<string, RivalryRow>();
+  for (const row of rivalries) {
+    if (!activeOwnerIds.has(row.ownerAId) || !activeOwnerIds.has(row.ownerBId)) {
+      continue;
+    }
+    seriesByPair.set(rivalryKey(row.ownerAId, row.ownerBId), row);
+  }
+
+  const matrixOwners: RivalryMatrixOwner[] = activeOwners.map((owner) => ({
+    ownerId: owner.id,
+    displayName: owner.displayName,
+  }));
+
+  const rows = activeOwners.map((rowOwner) => {
+    const cells: Array<RivalryMatrixCell | null> = activeOwners.map((colOwner) => {
+      if (rowOwner.id === colOwner.id) {
+        return null;
+      }
+      const pair = seriesByPair.get(rivalryKey(rowOwner.id, colOwner.id));
+      if (!pair) {
+        return null;
+      }
+      if (pair.ownerAId === rowOwner.id) {
+        return {
+          wins: pair.wins,
+          losses: pair.losses,
+          ties: pair.ties,
+          winPct: pair.winPct,
+          gamesPlayed: pair.gamesPlayed,
+        };
+      }
+      const wins = pair.losses;
+      const losses = pair.wins;
+      return {
+        wins,
+        losses,
+        ties: pair.ties,
+        winPct: winPct(wins, losses, pair.ties),
+        gamesPlayed: pair.gamesPlayed,
+      };
+    });
+    return {
+      ownerId: rowOwner.id,
+      displayName: rowOwner.displayName,
+      cells,
+    };
+  });
+
+  return { owners: matrixOwners, rows };
+}
+
+/**
+ * Maior freguês = lowest series win% against; Maior dominância = highest.
+ * Ties: more games played, then opponent display name.
+ */
+export function pickOwnerRivalHighlights(
+  series: OwnerH2HSeries[],
+  minGames = OWNER_RIVAL_MIN_GAMES
+): OwnerRivalHighlights {
+  const qualified = series.filter((entry) => entry.gamesPlayed >= minGames);
+  if (qualified.length === 0) {
+    return { fregues: null, dominance: null };
+  }
+
+  const byLowestWinPct = [...qualified].toSorted((a, b) => {
+    if (a.winPct !== b.winPct) {
+      return a.winPct - b.winPct;
+    }
+    if (b.gamesPlayed !== a.gamesPlayed) {
+      return b.gamesPlayed - a.gamesPlayed;
+    }
+    return a.opponentDisplayName.localeCompare(b.opponentDisplayName);
+  });
+  const byHighestWinPct = [...qualified].toSorted((a, b) => {
+    if (b.winPct !== a.winPct) {
+      return b.winPct - a.winPct;
+    }
+    if (b.gamesPlayed !== a.gamesPlayed) {
+      return b.gamesPlayed - a.gamesPlayed;
+    }
+    return a.opponentDisplayName.localeCompare(b.opponentDisplayName);
+  });
+
+  return {
+    fregues: byLowestWinPct[0] ?? null,
+    dominance: byHighestWinPct[0] ?? null,
+  };
+}
+
 export function computeOwnerCareer(input: {
   ownerId: string;
   owners: AnalyticsOwner[];
@@ -766,6 +1092,14 @@ export function computeOwnerCareer(input: {
     matchupsBySeason.set(matchup.seasonId, list);
   }
 
+  const teamCountBySeason = new Map<string, number>();
+  for (const team of input.teams) {
+    if (!seasonById.has(team.seasonId)) {
+      continue;
+    }
+    teamCountBySeason.set(team.seasonId, (teamCountBySeason.get(team.seasonId) ?? 0) + 1);
+  }
+
   const seasons: OwnerCareerSeason[] = [];
   const career = emptyLine();
   let placementPoints = 0;
@@ -774,7 +1108,7 @@ export function computeOwnerCareer(input: {
     const season = seasonById.get(team.seasonId)!;
     const seasonMatchups = matchupsBySeason.get(team.seasonId) ?? [];
     const record = teamRecordFromMatchups(team.id, seasonMatchups);
-    const { luck } = campaignLuck(team.id, seasonMatchups);
+    const { luck, expectedWins } = campaignLuck(team.id, seasonMatchups);
     const pts = placementPointsForRank(team.finalRank);
     placementPoints += pts;
     career.wins += record.wins;
@@ -789,6 +1123,7 @@ export function computeOwnerCareer(input: {
       teamName: team.name,
       logoPath: team.logoPath,
       finalRank: team.finalRank,
+      teamCount: teamCountBySeason.get(team.seasonId) ?? 0,
       wins: record.wins,
       losses: record.losses,
       ties: record.ties,
@@ -796,8 +1131,21 @@ export function computeOwnerCareer(input: {
       pointsFor: record.pointsFor,
       pointsAgainst: record.pointsAgainst,
       luck,
+      expectedWins,
       placementPoints: pts,
     });
+  }
+
+  const activeOwnerIds = activeOwnerIdsFromLatestSeason(input.teams, input.seasons);
+  const rivalHighlights = pickOwnerRivalHighlights(
+    ownerSeriesFromRivalries(computeRivalries(input), input.ownerId).filter((series) =>
+      activeOwnerIds.has(series.opponentOwnerId)
+    )
+  );
+
+  const teamCountByYear = new Map<number, number>();
+  for (const season of input.seasons) {
+    teamCountByYear.set(season.year, teamCountBySeason.get(season.id) ?? 0);
   }
 
   return {
@@ -810,5 +1158,35 @@ export function computeOwnerCareer(input: {
       placementPoints,
     },
     seasons,
+    placementTimeline: buildOwnerPlacementTimeline(seasons, teamCountByYear),
+    rivalHighlights,
   };
+}
+
+/**
+ * Fill every calendar year from first to last participation so discontinuous
+ * careers show empty years on the placement chart.
+ */
+export function buildOwnerPlacementTimeline(
+  playedSeasons: Array<{ year: number; finalRank: number | null }>,
+  teamCountByYear: Map<number, number>
+): OwnerPlacementPoint[] {
+  if (playedSeasons.length === 0) {
+    return [];
+  }
+  const byYear = new Map(playedSeasons.map((season) => [season.year, season]));
+  const years = [...byYear.keys()];
+  const minYear = Math.min(...years);
+  const maxYear = Math.max(...years);
+  const timeline: OwnerPlacementPoint[] = [];
+  for (let year = minYear; year <= maxYear; year += 1) {
+    const played = byYear.get(year);
+    timeline.push({
+      year,
+      finalRank: played?.finalRank ?? null,
+      teamCount: teamCountByYear.get(year) ?? 0,
+      played: played !== undefined,
+    });
+  }
+  return timeline;
 }

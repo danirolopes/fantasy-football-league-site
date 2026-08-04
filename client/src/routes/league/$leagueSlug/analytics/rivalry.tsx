@@ -13,6 +13,7 @@ import {
   formatRecord,
   formatWinPct,
   validateAnalyticsSearch,
+  resolveOwnerScope,
   resolveProviderFilter,
 } from '@/lib/analytics-search';
 import { api } from '../../../../../../convex/_generated/api';
@@ -25,8 +26,10 @@ export const Route = createFileRoute('/league/$leagueSlug/analytics/rivalry')({
 function RivalryPage() {
   const { leagueSlug } = Route.useParams();
   const locale = useLocale();
-  const provider = resolveProviderFilter(Route.useSearch());
-  const data = useQuery(api.analytics.getRivalries, { slug: leagueSlug, provider });
+  const search = Route.useSearch();
+  const provider = resolveProviderFilter(search);
+  const scope = resolveOwnerScope(search);
+  const data = useQuery(api.analytics.getRivalries, { slug: leagueSlug, provider, scope });
 
   if (data === undefined) {
     return <AnalyticsLoading />;
@@ -39,9 +42,10 @@ function RivalryPage() {
     <AnalyticsBoardShell
       leagueSlug={leagueSlug}
       eyebrow={<T>Rivalry records</T>}
-      title={<T>Head-to-head</T>}
-      blurb={<T>Owner-pair series — sorted by games played, then series win%.</T>}
+      title={<T>Most lopsided</T>}
+      blurb={<T>Top-10 Owner series farthest from .500 — min 3 games, ranked by win%.</T>}
       provider={provider}
+      scope={scope}
       switchedLeague={data.switchedLeague}
     >
       <AnalyticsTable
@@ -78,7 +82,10 @@ function RivalryPage() {
         ))}
       </AnalyticsTable>
       <p className="mt-6 font-serif text-sm italic text-league-muted">
-        <T>Series record is from the first Owner’s perspective (alphabetical id order).</T>
+        <T>
+          Series record is from the dominant Owner’s perspective. Active = Teams in the latest
+          Season.
+        </T>
       </p>
     </AnalyticsBoardShell>
   );
