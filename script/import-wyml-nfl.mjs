@@ -5,7 +5,9 @@
  *   pnpm run import:wyml-nfl            # local/dev (.env.local)
  *   pnpm run import:wyml-nfl -- --prod  # production (or set CONVEX_DEPLOY_KEY)
  *
- * Prod requires functions already deployed (`npx convex deploy` / Vercel).
+ * Prod requires:
+ *   - functions already deployed (`npx convex deploy` / Vercel)
+ *   - PLATFORM_ADMIN_EMAILS set on the Convex deployment (first email is the bootstrap actor)
  * `convex run --push` is not allowed on production.
  */
 import { execFileSync } from 'node:child_process';
@@ -33,15 +35,37 @@ function log(message) {
   console.error(`[import-wyml] ${message}`);
 }
 
+function convexCliArgs(baseArgs) {
+  const cliArgs = [...baseArgs];
+  if (targetProd && !process.env.CONVEX_DEPLOY_KEY?.trim()) {
+    cliArgs.push('--prod');
+  }
+  return cliArgs;
+}
+
+function logPlatformAdminEmails() {
+  try {
+    const out = execFileSync(
+      'npx',
+      convexCliArgs(['convex', 'env', 'get', 'PLATFORM_ADMIN_EMAILS']),
+      {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }
+    ).trim();
+    log(`PLATFORM_ADMIN_EMAILS=${out || '(empty)'}`);
+  } catch {
+    log('PLATFORM_ADMIN_EMAILS=(unset or unreadable)');
+  }
+}
+
 function convexRun(functionName, args, { push = false } = {}) {
   const argsJson = JSON.stringify(args);
-  const cliArgs = ['convex', 'run', functionName, argsJson];
+  const cliArgs = convexCliArgs(['convex', 'run', functionName, argsJson]);
   // `convex run --push` is rejected on production deployments.
   if (push && !targetProd) {
     cliArgs.push('--push');
-  }
-  if (targetProd && !process.env.CONVEX_DEPLOY_KEY?.trim()) {
-    cliArgs.push('--prod');
   }
   const out = execFileSync('npx', cliArgs, {
     cwd: ROOT,
@@ -112,6 +136,7 @@ function main() {
   if (targetProd) {
     log('Targeting production (no --push; deploy functions first if needed)');
   }
+  logPlatformAdminEmails();
 
   copyLogos();
 

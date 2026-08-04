@@ -2,14 +2,24 @@ import { v } from 'convex/values';
 import { internalMutation } from './_generated/server';
 import { bootstrapPlatformAdmin } from './lib/auth';
 import { generateInviteToken } from './lib/inviteToken';
-import { ensureUserByEmail } from './lib/users';
+import { ensureUserByEmail, normalizeEmail } from './lib/users';
 import { tenantsClient } from './lib/tenantsClient';
 
-const PLATFORM_ADMIN_EMAIL = 'platform@example.com';
+const FALLBACK_PLATFORM_ADMIN_EMAIL = 'platform@example.com';
+
+/** First allowlisted email so bootstrapPlatformAdmin can grant platform_admin on prod. */
+function bootstrapActorEmail(): string {
+  const raw = process.env.PLATFORM_ADMIN_EMAILS ?? FALLBACK_PLATFORM_ADMIN_EMAIL;
+  const first = raw
+    .split(',')
+    .map((email) => email.trim())
+    .find(Boolean);
+  return first ? normalizeEmail(first) : FALLBACK_PLATFORM_ADMIN_EMAIL;
+}
 
 const WYML = {
   name: 'Watch Your Mouth',
-  slug: 'watch-your-mouth',
+  slug: 'wyml',
   paletteKey: 'wyml',
 } as const;
 
@@ -28,7 +38,7 @@ export const ensureWatchYourMouthLeague = internalMutation({
   handler: async (ctx) => {
     const { user: platformUser } = await ensureUserByEmail(
       ctx,
-      PLATFORM_ADMIN_EMAIL,
+      bootstrapActorEmail(),
       'Platform Admin'
     );
     await bootstrapPlatformAdmin(ctx, platformUser._id);
