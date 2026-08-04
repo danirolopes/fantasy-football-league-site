@@ -73,7 +73,7 @@
       }
     },
     {
-      "files": ["api/**/*.{ts,tsx}", "vite.config.ts"],
+      "files": ["api/**/*.{ts,tsx}", "api/**/*.js", "vite.config.ts"],
       "rules": {
         "no-console": "off"
       }

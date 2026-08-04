@@ -26,6 +26,12 @@
       "@shared/*": ["./shared/*"]
     }
   },
-  "include": ["client/src/**/*", "convex/**/*", "shared/**/*"],
+  "include": [
+    "client/src/**/*",
+    "convex/**/*",
+    "shared/**/*",
+    "api/_lib/**/*",
+    "api/_generated/**/*"
+  ],
   "exclude": ["node_modules", "dist", ".convex", "convex/_generated", "app", "cypress"]
 }
