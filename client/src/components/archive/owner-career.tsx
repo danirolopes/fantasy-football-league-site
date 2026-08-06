@@ -13,6 +13,7 @@ import {
   formatOrdinal,
   formatRecord,
   formatWinPct,
+  type AnalyticsProvider,
   type AnalyticsProviderFilter,
 } from '@/lib/analytics-search';
 
@@ -56,6 +57,7 @@ export function OwnerCareerView({
   rivalHighlights,
   provider,
   switchedLeague,
+  providers,
 }: {
   leagueSlug: string;
   ownerId: string;
@@ -85,6 +87,7 @@ export function OwnerCareerView({
   };
   provider: AnalyticsProviderFilter;
   switchedLeague: boolean;
+  providers: AnalyticsProvider[];
 }) {
   const locale = useLocale();
   const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
@@ -110,7 +113,7 @@ export function OwnerCareerView({
       <p className="mt-3 font-serif text-xl italic text-league-muted">
         <T>Career chapters across every Season.</T>
       </p>
-      <ProviderFilter current={provider} switchedLeague={switchedLeague} />
+      <ProviderFilter current={provider} switchedLeague={switchedLeague} providers={providers} />
 
       <dl className="mt-12 grid grid-cols-2 gap-6 border-t border-league-border pt-8 md:grid-cols-4">
         <Stat label={<T>Record</T>} value={formatRecord(career.wins, career.losses, career.ties)} />

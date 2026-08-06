@@ -58,6 +58,14 @@ const ownerH2HSeriesValidator = v.union(
   v.null()
 );
 
+/** Stable filter order — only Providers present on the League are returned. */
+const PROVIDER_FILTER_ORDER: AnalyticsProvider[] = ['nfl_fantasy', 'sleeper', 'espn'];
+
+function providersFromSeasons(seasons: AnalyticsSeason[]): AnalyticsProvider[] {
+  const present = new Set(seasons.map((season) => season.provider));
+  return PROVIDER_FILTER_ORDER.filter((provider) => present.has(provider));
+}
+
 type HistoryBundle = {
   league: Doc<'leagues'>;
   seasons: AnalyticsSeason[];
@@ -67,6 +75,7 @@ type HistoryBundle = {
   teams: AnalyticsTeam[];
   matchups: AnalyticsMatchup[];
   switchedLeague: boolean;
+  providers: AnalyticsProvider[];
 };
 
 function ownerSlugFromBundle(bundle: HistoryBundle, ownerId: string): string {
@@ -125,7 +134,8 @@ async function loadHistoryBundle(
     provider: s.provider,
   }));
   const seasons = filterSeasonsByProvider(allSeasons, providerFilter);
-  const switchedLeague = new Set(allSeasons.map((s) => s.provider)).size > 1;
+  const providers = providersFromSeasons(allSeasons);
+  const switchedLeague = providers.length > 1;
 
   const ownerDocs = await ctx.db
     .query('owners')
@@ -174,6 +184,7 @@ async function loadHistoryBundle(
     teams,
     matchups,
     switchedLeague,
+    providers,
   };
 }
 
@@ -182,6 +193,7 @@ const ownerScopeValidator = v.union(v.literal('active'), v.literal('all_time'));
 const fullMetaFields = {
   access: v.literal('full'),
   switchedLeague: v.boolean(),
+  providers: v.array(providerValidator),
   providerFilter: providerFilterValidator,
 } as const;
 
@@ -213,11 +225,10 @@ export const getHubMeta = query({
     if (bundle === 'gated') {
       return { access: 'gated' as const };
     }
-    const providers = [...new Set(bundle.allSeasons.map((s) => s.provider))];
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
-      providers,
+      providers: bundle.providers,
     };
   },
 });
@@ -269,6 +280,7 @@ export const getAllTimeStandings = query({
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
+      providers: bundle.providers,
       providerFilter: provider,
       scope,
       rows,
@@ -319,6 +331,7 @@ export const getPlacementStandings = query({
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
+      providers: bundle.providers,
       providerFilter: provider,
       scope,
       rows,
@@ -379,6 +392,7 @@ export const getTopScores = query({
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
+      providers: bundle.providers,
       providerFilter: provider,
       scope,
       rows,
@@ -440,6 +454,7 @@ export const getMarginBoard = query({
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
+      providers: bundle.providers,
       providerFilter: provider,
       scope,
       rows,
@@ -542,6 +557,7 @@ export const getSeasonRecords = query({
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
+      providers: bundle.providers,
       providerFilter: provider,
       scope,
       board: args.board,
@@ -615,6 +631,7 @@ export const getRivalries = query({
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
+      providers: bundle.providers,
       providerFilter: provider,
       scope,
       rows,
@@ -666,6 +683,7 @@ export const getRivalryMatrix = query({
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
+      providers: bundle.providers,
       providerFilter: provider,
       scope,
       owners: matrix.owners.map((owner) => ({
@@ -799,6 +817,7 @@ export const getOwnerCareer = query({
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
+      providers: bundle.providers,
       providerFilter: provider,
       ownerId: career.ownerId as Id<'owners'>,
       ownerSlug: ownerPublicSlug(owner),

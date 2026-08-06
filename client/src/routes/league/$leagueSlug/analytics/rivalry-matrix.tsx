@@ -45,6 +45,7 @@ function RivalryMatrixPage() {
       provider={provider}
       scope={scope}
       switchedLeague={data.switchedLeague}
+      providers={data.providers}
       wide
     >
       {empty ? (

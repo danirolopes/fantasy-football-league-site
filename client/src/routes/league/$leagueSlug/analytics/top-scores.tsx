@@ -130,6 +130,7 @@ function TopScoresPage() {
       provider={provider}
       scope={scope}
       switchedLeague={high.switchedLeague}
+      providers={high.providers}
     >
       <ScoreBoard
         leagueSlug={leagueSlug}

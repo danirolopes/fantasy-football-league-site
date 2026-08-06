@@ -1,23 +1,31 @@
 import { Link } from '@tanstack/react-router';
-import { providerFilterLabel, type AnalyticsProviderFilter } from '@/lib/analytics-search';
+import {
+  providerFilterLabel,
+  providerFilterOptions,
+  type AnalyticsProvider,
+  type AnalyticsProviderFilter,
+} from '@/lib/analytics-search';
 import { cn } from '@/lib/utils';
-
-const OPTIONS: AnalyticsProviderFilter[] = ['all', 'nfl_fantasy', 'sleeper', 'espn'];
 
 export function ProviderFilter({
   current,
   switchedLeague,
+  providers,
 }: {
   current: AnalyticsProviderFilter;
   switchedLeague: boolean;
+  /** Providers present on this League’s Seasons. */
+  providers: AnalyticsProvider[];
 }) {
   if (!switchedLeague) {
     return null;
   }
 
+  const options = providerFilterOptions(providers);
+
   return (
     <div className="mt-6 flex flex-wrap gap-2">
-      {OPTIONS.map((option) => {
+      {options.map((option) => {
         const selected = option === current;
         return (
           <Link

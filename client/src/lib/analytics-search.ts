@@ -1,4 +1,11 @@
-export type AnalyticsProviderFilter = 'all' | 'nfl_fantasy' | 'sleeper' | 'espn';
+export type AnalyticsProvider = 'nfl_fantasy' | 'sleeper' | 'espn';
+
+export type AnalyticsProviderFilter = 'all' | AnalyticsProvider;
+
+/** Filter chips: All + only Providers that appear on this League. */
+export function providerFilterOptions(providers: AnalyticsProvider[]): AnalyticsProviderFilter[] {
+  return ['all', ...providers];
+}
 
 /** Latest-Season Owners only vs full archive participants. */
 export type AnalyticsOwnerScope = 'active' | 'all_time';

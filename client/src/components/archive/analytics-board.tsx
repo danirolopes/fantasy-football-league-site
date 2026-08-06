@@ -4,7 +4,11 @@ import type { ReactNode } from 'react';
 import { AnalyticsScopeFilter } from '@/components/archive/analytics-scope-filter';
 import { ProviderFilter } from '@/components/archive/provider-filter';
 import { YouTag, isMyClaimedOwner, useMyClaimOwnerId } from '@/components/archive/you-tag';
-import type { AnalyticsOwnerScope, AnalyticsProviderFilter } from '@/lib/analytics-search';
+import type {
+  AnalyticsOwnerScope,
+  AnalyticsProvider,
+  AnalyticsProviderFilter,
+} from '@/lib/analytics-search';
 
 export function AnalyticsBoardShell({
   leagueSlug,
@@ -14,6 +18,7 @@ export function AnalyticsBoardShell({
   provider,
   scope,
   switchedLeague,
+  providers,
   children,
   wide = false,
 }: {
@@ -24,6 +29,7 @@ export function AnalyticsBoardShell({
   provider: AnalyticsProviderFilter;
   scope: AnalyticsOwnerScope;
   switchedLeague: boolean;
+  providers: AnalyticsProvider[];
   children: ReactNode;
   /** Wider shell for matrices / dense boards. */
   wide?: boolean;
@@ -44,7 +50,7 @@ export function AnalyticsBoardShell({
         {title}
       </h1>
       <p className="mt-3 font-serif text-xl italic text-league-muted">{blurb}</p>
-      <ProviderFilter current={provider} switchedLeague={switchedLeague} />
+      <ProviderFilter current={provider} switchedLeague={switchedLeague} providers={providers} />
       <AnalyticsScopeFilter current={scope} />
       <div className="mt-12">{children}</div>
     </div>

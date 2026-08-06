@@ -48,6 +48,7 @@ function OwnerCareerPage() {
       rivalHighlights={data.rivalHighlights}
       provider={provider}
       switchedLeague={data.switchedLeague}
+      providers={data.providers}
     />
   );
 }

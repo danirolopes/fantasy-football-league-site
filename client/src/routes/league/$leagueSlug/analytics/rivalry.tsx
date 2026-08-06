@@ -47,6 +47,7 @@ function RivalryPage() {
       provider={provider}
       scope={scope}
       switchedLeague={data.switchedLeague}
+      providers={data.providers}
     >
       <AnalyticsTable
         empty={data.rows.length === 0}

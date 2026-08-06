@@ -31,10 +31,11 @@ ESPN is a first-class Provider with **history import only**. A runtime-configura
 - [Grill WYML ESPN destination after zero gap years](issues/05-grill-wyml-espn-destination.md) — Acceptance target is **`esportes-americanos`** + `143823` years **2018–2023**; CLI defaults follow; fail-on-overlap unchanged; not WYML.
 - [Ship ESPN Provider schema and import pipeline](issues/03-task-espn-provider-import.md) — `espn` Provider + CLI import; **2018–2023** into `esportes-americanos`; pointer `143823`; summary [esportes-americanos-espn-import-summary.json](esportes-americanos-espn-import-summary.json).
 - [Speed up ESPN history import inside Convex](issues/06-task-espn-import-perf.md) — Node-runtime `backfillLeague` + thin CLI; same counts; local re-import **~115s** (was ~7+ min).
+- [Surface ESPN in archive and analytics UI](issues/04-task-espn-archive-ui.md) — `espn` in era labels, season chips, analytics filter + validators; shipped with import commit, verified clean.
 
 ## Not yet specified
 
-<!-- empty — CLI flags shipped with the import task -->
+<!-- empty — destination reached; no open tickets -->
 
 ## Out of scope
 
