@@ -37,6 +37,11 @@ const publicLeagueSummary = v.object({
   name: v.string(),
   visibility: leagueVisibilityValidator,
   paletteKey: v.string(),
+  motto: v.optional(v.string()),
+  seasonCount: v.optional(v.number()),
+  ownerCount: v.optional(v.number()),
+  firstSeasonYear: v.optional(v.number()),
+  lastSeasonYear: v.optional(v.number()),
 });
 
 const sleeperSyncMetaValidator = v.object({
@@ -102,13 +107,33 @@ export const listPublicLeagues = query({
       .query('leagues')
       .withIndex('by_visibility', (q) => q.eq('visibility', 'public'))
       .collect();
-    return leagues.map((league) => ({
-      _id: league._id,
-      slug: league.slug,
-      name: league.name,
-      visibility: league.visibility,
-      paletteKey: league.paletteKey,
-    }));
+    return await Promise.all(
+      leagues.map(async (league) => {
+        const [seasons, owners] = await Promise.all([
+          ctx.db
+            .query('seasons')
+            .withIndex('by_league', (q) => q.eq('leagueId', league._id))
+            .collect(),
+          ctx.db
+            .query('owners')
+            .withIndex('by_league', (q) => q.eq('leagueId', league._id))
+            .collect(),
+        ]);
+        const years = seasons.map((season) => season.year).toSorted((a, b) => a - b);
+        return {
+          _id: league._id,
+          slug: league.slug,
+          name: league.name,
+          visibility: league.visibility,
+          paletteKey: league.paletteKey,
+          motto: league.motto,
+          seasonCount: seasons.length,
+          ownerCount: owners.length,
+          firstSeasonYear: years[0],
+          lastSeasonYear: years[years.length - 1],
+        };
+      })
+    );
   },
 });
 
