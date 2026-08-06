@@ -22,17 +22,6 @@ export function ProductHeader({ signInRedirect = '/' }: { signInRedirect?: strin
         Fantasy HoF
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <Link
-          to="/leagues"
-          data-testid="link-public-leagues"
-          className="font-display text-xs tracking-[0.2em] uppercase hover:text-brand"
-        >
-          {({ isActive }) => (
-            <span className={isActive ? 'text-brand' : 'text-muted-foreground'}>
-              <T>Leagues</T>
-            </span>
-          )}
-        </Link>
         <LocaleSelector className="border-foreground/15 bg-transparent" />
         {isPlatformAdmin ? (
           <Link

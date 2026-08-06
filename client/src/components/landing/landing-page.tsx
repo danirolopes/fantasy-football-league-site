@@ -107,6 +107,18 @@ function Hero() {
                 aria-hidden
               />
             </Link>
+            <Link
+              to="/leagues"
+              data-testid="link-public-leagues"
+              className="group inline-flex items-center gap-2 font-display text-xs tracking-[0.25em] text-muted-foreground uppercase hover:text-brand"
+            >
+              <T>Browse public Leagues</T>
+              <ArrowRight
+                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                strokeWidth={2}
+                aria-hidden
+              />
+            </Link>
           </Reveal>
         </div>
         <Reveal delay={250} className="lg:pl-4">
