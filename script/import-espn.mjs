@@ -1,9 +1,8 @@
 /**
  * Backfill ESPN Fantasy seasons into an existing League (history import only).
  *
- * ESPN HTTP fetches run in Node (avoids Convex action 64MB limit). Convex is
- * used only for overlap checks + archive writes. Team logo URLs are stored as
- * remote URLs (dead hosts fall back to empty/placeholder in UI).
+ * Thin CLI: resolve League slug, then run Convex Node action `backfillLeague`
+ * (ESPN HTTP + archive writes). Cookies are action args only — never stored.
  *
  * Usage:
  *   pnpm run import:espn -- --slug <league-slug> --espn-league-id <id>
@@ -15,26 +14,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  buildEspnSeasonImport,
-  harvestEspnPlayersFromSchedule,
-  isEspnSeasonComplete,
-  matchupsFromEspnWeekSchedule,
-  weeksFromEspnSchedule,
-} from '../convex/lib/espnImport.ts';
 import { readEnvFile } from './env-file.mjs';
-import {
-  fetchEspnPlayerInfo,
-  fetchEspnSeasonBundle,
-  fetchEspnWeekMatchups,
-} from './espn-fetch.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_SLUG = 'esportes-americanos';
 const DEFAULT_ESPN_LEAGUE_ID = '143823';
-const MATCHUP_BATCH = 2;
-const DRAFT_BATCH = 50;
-const PROBE_START_YEAR = 2015;
 const targetProd =
   process.argv.includes('--prod') || Boolean(process.env.CONVEX_DEPLOY_KEY?.trim());
 
@@ -80,7 +64,18 @@ function convexCliArgs(baseArgs) {
   return cliArgs;
 }
 
-function convexRun(functionName, args, { push = false } = {}) {
+function redactSecrets(text, auth) {
+  let out = text;
+  if (auth.swid) {
+    out = out.split(auth.swid).join('[REDACTED_SWID]');
+  }
+  if (auth.espnS2) {
+    out = out.split(auth.espnS2).join('[REDACTED_ESPN_S2]');
+  }
+  return out;
+}
+
+function convexRun(functionName, args, { push = false, auth = null } = {}) {
   const argsJson = JSON.stringify(args);
   const cliArgs = convexCliArgs(['convex', 'run', functionName, argsJson]);
   if (push && !targetProd) {
@@ -98,11 +93,11 @@ function convexRun(functionName, args, { push = false } = {}) {
     const detail =
       error && typeof error === 'object' && 'stderr' in error && error.stderr
         ? String(error.stderr).trim()
-        : '';
-    throw new Error(
-      detail || `convex run ${functionName} failed (exit ${error?.status ?? 'unknown'})`,
-      { cause: error }
-    );
+        : error instanceof Error
+          ? error.message
+          : String(error);
+    const safe = auth ? redactSecrets(detail, auth) : detail;
+    throw new Error(safe || `convex run ${functionName} failed`, { cause: error });
   }
 }
 
@@ -127,127 +122,7 @@ function resolveLeague(slug) {
   };
 }
 
-async function listReachableYears(espnLeagueId, auth) {
-  const end = new Date().getUTCFullYear() + 1;
-  const years = [];
-  for (let year = PROBE_START_YEAR; year <= end; year += 1) {
-    const path = `/seasons/${year}/segments/0/leagues/${espnLeagueId}?view=mSettings`;
-    const response = await fetch(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl${path}`, {
-      headers: {
-        Cookie: `SWID=${auth.swid}; espn_s2=${auth.espnS2}`,
-        Accept: 'application/json',
-      },
-    });
-    if (response.ok) {
-      years.push(year);
-      await response.arrayBuffer();
-    }
-  }
-  return years;
-}
-
-async function importYear(leagueId, espnLeagueId, year, auth) {
-  const bundle = await fetchEspnSeasonBundle(espnLeagueId, year, auth);
-  if (!bundle || !isEspnSeasonComplete(bundle)) {
-    throw new Error(`ESPN season ${year} is missing or incomplete`);
-  }
-
-  const weeks = weeksFromEspnSchedule(bundle.schedule);
-  /** @type {Map<string, { playerId: string, fullName: string, defaultPosition: string }>} */
-  const players = new Map();
-
-  // Clear existing ESPN season children (same-provider rewrite).
-  for (;;) {
-    const cleared = convexRun('espnImport:clearEspnSeasonChildrenChunk', {
-      leagueId,
-      year,
-    });
-    if (cleared.done) {
-      break;
-    }
-  }
-
-  // Harvest names from lineups while writing matchups week-by-week.
-  let matchupCount = 0;
-  let lineupSlotCount = 0;
-
-  // Build teams/draft first without schedule; matchups inserted after teams exist.
-  const seasonDto = buildEspnSeasonImport({
-    espnLeagueId,
-    league: { ...bundle, schedule: [] },
-    players,
-    skipCompletenessCheck: true,
-  });
-
-  // Prefer remote logo URL as logoPath (Convex storage download is action-only).
-  const teams = seasonDto.teams.map((team) => ({
-    ...team,
-    logoPath: team.logoUrl || team.logoPath,
-  }));
-
-  const teamsResult = convexRun('espnImport:upsertEspnSeasonTeams', {
-    leagueId,
-    year: seasonDto.year,
-    externalSeasonId: seasonDto.externalSeasonId,
-    status: seasonDto.status,
-    teams,
-  });
-  const seasonId = teamsResult.seasonId;
-
-  for (const week of weeks) {
-    const weekSchedule = await fetchEspnWeekMatchups(espnLeagueId, year, week, auth);
-    harvestEspnPlayersFromSchedule(weekSchedule, players);
-    const weekMatchups = matchupsFromEspnWeekSchedule(weekSchedule, week);
-    for (let i = 0; i < weekMatchups.length; i += MATCHUP_BATCH) {
-      const batch = weekMatchups.slice(i, i + MATCHUP_BATCH);
-      const result = convexRun('espnImport:insertEspnMatchupBatch', {
-        leagueId,
-        seasonId,
-        matchups: batch,
-      });
-      matchupCount += result.matchupCount;
-      lineupSlotCount += result.lineupSlotCount;
-    }
-  }
-
-  // Draft names: lineup harvest first, then kona for remaining ids.
-  // Positive ids only for kona (D/ST are negative and resolved via abbrev map).
-  const draftIds = (bundle.draftDetail?.picks ?? [])
-    .map((pick) => pick.playerId)
-    .filter((id) => typeof id === 'number' && id > 0);
-  const missing = draftIds.filter((id) => {
-    const info = players.get(String(id));
-    return !info || info.fullName.startsWith('Player ');
-  });
-  if (missing.length > 0) {
-    const fetched = await fetchEspnPlayerInfo(year, missing, auth);
-    for (const [id, info] of fetched) {
-      players.set(id, info);
-    }
-  }
-
-  const draftDto = buildEspnSeasonImport({
-    espnLeagueId,
-    league: { ...bundle, schedule: [] },
-    players,
-    skipCompletenessCheck: true,
-  });
-
-  let draftPickCount = 0;
-  for (let i = 0; i < draftDto.draftPicks.length; i += DRAFT_BATCH) {
-    const batch = draftDto.draftPicks.slice(i, i + DRAFT_BATCH);
-    const result = convexRun('espnImport:insertEspnDraftBatch', {
-      leagueId,
-      seasonId,
-      draftPicks: batch,
-    });
-    draftPickCount += result.draftPickCount;
-  }
-
-  return { year, matchupCount, lineupSlotCount, draftPickCount };
-}
-
-async function main() {
+function main() {
   const flags = parseArgs(process.argv.slice(2));
   const slug = (flags.slug ?? DEFAULT_SLUG).trim();
   const espnLeagueId = (flags['espn-league-id'] ?? DEFAULT_ESPN_LEAGUE_ID).trim();
@@ -279,69 +154,45 @@ async function main() {
     process.exit(1);
   }
   log(`League ${league.slug}${league.name ? ` (${league.name})` : ''} ${league.leagueId}`);
+  log(`Running Convex ESPN backfill for league id ${espnLeagueId}…`);
 
-  log(`Discovering ESPN years for ${espnLeagueId}…`);
-  const reachable = await listReachableYears(espnLeagueId, auth);
-  const completeYears = [];
-  const skippedIncompleteYears = [];
-  for (const year of reachable) {
-    const bundle = await fetchEspnSeasonBundle(espnLeagueId, year, auth);
-    if (!bundle) {
-      continue;
-    }
-    if (isEspnSeasonComplete(bundle)) {
-      completeYears.push(year);
-    } else {
-      skippedIncompleteYears.push(year);
-    }
-  }
-  if (completeYears.length === 0) {
-    log('No complete ESPN seasons found');
+  const started = Date.now();
+  let result;
+  try {
+    result = convexRun(
+      'espnImportActions:backfillLeague',
+      {
+        leagueId: league.leagueId,
+        espnLeagueId,
+        swid: auth.swid,
+        espnS2: auth.espnS2,
+      },
+      { auth }
+    );
+  } catch (error) {
+    log(error instanceof Error ? error.message : String(error));
     process.exit(1);
   }
 
-  const existing = convexRun('espnImport:listSeasonYearsForLeague', {
-    leagueId: league.leagueId,
-  });
-  const foreignOverlaps = completeYears.filter((year) => {
-    const row = existing.find((s) => s.year === year);
-    return row && row.provider !== 'espn';
-  });
-  if (foreignOverlaps.length > 0) {
-    log(
-      `Fail-on-overlap: Season(s) already exist for other Provider(s) in year(s) ${foreignOverlaps.join(', ')}`
-    );
+  if (!result?.ok) {
+    log(result?.error ?? 'ESPN backfill failed');
     process.exit(1);
   }
 
-  /** @type {Array<{ year: number, matchupCount: number, lineupSlotCount: number, draftPickCount: number }>} */
-  const yearResults = [];
-  for (const year of completeYears.toSorted((a, b) => a - b)) {
-    log(`Importing ${year}…`);
-    const result = await importYear(league.leagueId, espnLeagueId, year, auth);
-    yearResults.push(result);
-    log(
-      `  ${year}: matchups=${result.matchupCount} lineupSlots=${result.lineupSlotCount} draftPicks=${result.draftPickCount}`
-    );
-  }
-
-  convexRun('espnImport:setEspnLeaguePointer', {
-    leagueId: league.leagueId,
-    espnExternalLeagueId: espnLeagueId,
-  });
-
+  const elapsedSec = ((Date.now() - started) / 1000).toFixed(1);
   const summary = {
     leagueId: league.leagueId,
     slug: league.slug,
     espnLeagueId,
     result: {
       ok: true,
-      espnLeagueId,
-      importedYears: yearResults.map((r) => r.year),
-      skippedIncompleteYears,
-      yearResults,
+      espnLeagueId: result.espnLeagueId ?? espnLeagueId,
+      importedYears: result.importedYears ?? [],
+      skippedIncompleteYears: result.skippedIncompleteYears ?? [],
+      yearResults: result.yearResults ?? [],
     },
     importedAt: new Date().toISOString(),
+    elapsedSeconds: Number(elapsedSec),
   };
   const summaryPath = join(
     ROOT,
@@ -349,15 +200,18 @@ async function main() {
   );
   writeFileSync(summaryPath, JSON.stringify(summary, null, 2));
   log(`Summary → ${summaryPath}`);
+  for (const year of summary.result.yearResults) {
+    log(
+      `  ${year.year}: matchups=${year.matchupCount} lineupSlots=${year.lineupSlotCount} draftPicks=${year.draftPickCount}`
+    );
+  }
   log(
-    `OK espnLeagueId=${espnLeagueId} years=${summary.result.importedYears.join(',')}` +
-      (skippedIncompleteYears.length
-        ? ` skippedIncomplete=${skippedIncompleteYears.join(',')}`
+    `OK espnLeagueId=${espnLeagueId} years=${summary.result.importedYears.join(',')} ` +
+      `elapsed=${elapsedSec}s` +
+      (summary.result.skippedIncompleteYears.length
+        ? ` skippedIncomplete=${summary.result.skippedIncompleteYears.join(',')}`
         : '')
   );
 }
 
-main().catch((error) => {
-  log(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+main();

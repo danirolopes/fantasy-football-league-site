@@ -1,8 +1,11 @@
 import type { Id } from '../_generated/dataModel';
 import type { MutationCtx } from '../_generated/server';
 
-/** Matchups (+ lineup slots) per clear chunk — stay under Convex 4096-read limit. */
-export const CLEAR_MATCHUP_CHUNK = 4;
+/**
+ * Matchups (+ lineup slots) per clear chunk — stay under Convex 4096-read limit.
+ * ~48 matchups × ~45 slots ≈ 2.2k ops (headroom under 4096).
+ */
+export const CLEAR_MATCHUP_CHUNK = 48;
 
 /**
  * Delete a batch of matchups (and their lineup slots) for a Season.

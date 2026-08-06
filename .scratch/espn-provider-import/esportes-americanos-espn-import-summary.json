@@ -1,5 +1,5 @@
 {
-  "leagueId": "kn713a125etw7vzre1fa3kw6418bygyg",
+  "leagueId": "kn7dbhmmg7a5j2kav29gqzk9yn8by7c7",
   "slug": "esportes-americanos",
   "espnLeagueId": "143823",
   "result": {
@@ -19,42 +19,43 @@
     ],
     "yearResults": [
       {
-        "year": 2018,
-        "matchupCount": 112,
+        "draftPickCount": 308,
         "lineupSlotCount": 5043,
-        "draftPickCount": 308
+        "matchupCount": 112,
+        "year": 2018
       },
       {
-        "year": 2019,
-        "matchupCount": 112,
+        "draftPickCount": 308,
         "lineupSlotCount": 4987,
-        "draftPickCount": 308
-      },
-      {
-        "year": 2020,
         "matchupCount": 112,
+        "year": 2019
+      },
+      {
+        "draftPickCount": 308,
         "lineupSlotCount": 5035,
-        "draftPickCount": 308
+        "matchupCount": 112,
+        "year": 2020
       },
       {
-        "year": 2021,
-        "matchupCount": 119,
+        "draftPickCount": 224,
         "lineupSlotCount": 3940,
-        "draftPickCount": 224
+        "matchupCount": 119,
+        "year": 2021
       },
       {
-        "year": 2022,
-        "matchupCount": 119,
+        "draftPickCount": 224,
         "lineupSlotCount": 3950,
-        "draftPickCount": 224
+        "matchupCount": 119,
+        "year": 2022
       },
       {
-        "year": 2023,
-        "matchupCount": 119,
+        "draftPickCount": 196,
         "lineupSlotCount": 3423,
-        "draftPickCount": 196
+        "matchupCount": 119,
+        "year": 2023
       }
     ]
   },
-  "importedAt": "2026-08-06T13:30:11.924Z"
+  "importedAt": "2026-08-06T13:54:26.023Z",
+  "elapsedSeconds": 32.5
 }

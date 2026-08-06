@@ -1,6 +1,11 @@
 import { v } from 'convex/values';
 import { internalMutation, internalQuery } from './_generated/server';
 import { bootstrapPlatformAdmin } from './lib/auth';
+import {
+  clearSeasonDraftPicks,
+  clearSeasonMatchupChunk,
+  clearSeasonTeams,
+} from './lib/clearSeasonHistory';
 import { generateInviteToken } from './lib/inviteToken';
 import { ensureUserByEmail, normalizeEmail } from './lib/users';
 import { tenantsClient } from './lib/tenantsClient';
@@ -119,6 +124,102 @@ export const ensureWatchYourMouthLeague = internalMutation({
       slug: WYML.slug,
       created: true,
     };
+  },
+});
+
+/**
+ * Chunked wipe of Esportes Americanos archive + League row (local acceptance).
+ * Call until `{ done: true }`, then `ensureEsportesAmericanosLeague` + import.
+ * Leaves the tenants Organization in place so ensure can reuse its slug.
+ */
+export const wipeEsportesAmericanosLeagueChunk = internalMutation({
+  args: {},
+  returns: v.object({
+    done: v.boolean(),
+    phase: v.string(),
+    deleted: v.number(),
+  }),
+  handler: async (ctx) => {
+    const league = await ctx.db
+      .query('leagues')
+      .withIndex('by_slug', (q) => q.eq('slug', ESPORTES_AMERICANOS.slug))
+      .unique();
+    if (!league) {
+      return { done: true, phase: 'absent', deleted: 0 };
+    }
+
+    const season = await ctx.db
+      .query('seasons')
+      .withIndex('by_league', (q) => q.eq('leagueId', league._id))
+      .first();
+    if (season) {
+      const deletedMatchups = await clearSeasonMatchupChunk(ctx, season._id);
+      if (deletedMatchups > 0) {
+        return { done: false, phase: 'matchups', deleted: deletedMatchups };
+      }
+      await clearSeasonDraftPicks(ctx, season._id);
+      await clearSeasonTeams(ctx, season._id);
+      await ctx.db.delete(season._id);
+      return { done: false, phase: 'season', deleted: 1 };
+    }
+
+    const OWNER_CHUNK = 40;
+    const owners = await ctx.db
+      .query('owners')
+      .withIndex('by_league', (q) => q.eq('leagueId', league._id))
+      .take(OWNER_CHUNK);
+    if (owners.length > 0) {
+      let deleted = 0;
+      for (const owner of owners) {
+        const refs = await ctx.db
+          .query('ownerProviderRefs')
+          .withIndex('by_owner', (q) => q.eq('ownerId', owner._id))
+          .collect();
+        for (const ref of refs) {
+          await ctx.db.delete(ref._id);
+          deleted += 1;
+        }
+        const ownerClaims = await ctx.db
+          .query('claims')
+          .withIndex('by_league_and_owner', (q) =>
+            q.eq('leagueId', league._id).eq('ownerId', owner._id)
+          )
+          .collect();
+        for (const claim of ownerClaims) {
+          await ctx.db.delete(claim._id);
+          deleted += 1;
+        }
+        await ctx.db.delete(owner._id);
+        deleted += 1;
+      }
+      return { done: false, phase: 'owners', deleted };
+    }
+
+    // Residual league-scoped rows (comments/reactions) if any.
+    const comments = await ctx.db
+      .query('comments')
+      .withIndex('by_league', (q) => q.eq('leagueId', league._id))
+      .take(50);
+    if (comments.length > 0) {
+      for (const comment of comments) {
+        await ctx.db.delete(comment._id);
+      }
+      return { done: false, phase: 'comments', deleted: comments.length };
+    }
+
+    const reactions = await ctx.db
+      .query('reactions')
+      .withIndex('by_league_and_moment', (q) => q.eq('leagueId', league._id))
+      .take(50);
+    if (reactions.length > 0) {
+      for (const reaction of reactions) {
+        await ctx.db.delete(reaction._id);
+      }
+      return { done: false, phase: 'reactions', deleted: reactions.length };
+    }
+
+    await ctx.db.delete(league._id);
+    return { done: true, phase: 'league', deleted: 1 };
   },
 });
 

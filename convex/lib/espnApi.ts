@@ -60,6 +60,26 @@ export async function fetchEspnSeasonBundle(
 }
 
 /**
+ * Lightweight payload for completeness classification only
+ * (`drafted` + decided schedule rows) — avoids mTeam logos/members.
+ */
+export async function fetchEspnSeasonCompleteness(
+  espnLeagueId: string,
+  year: number,
+  auth: EspnAuth
+): Promise<EspnLeagueSeasonRaw | null> {
+  const path = `/seasons/${year}/segments/0/leagues/${espnLeagueId}?view=mDraftDetail&view=mMatchupScore`;
+  const result = await espnGetJson<EspnLeagueSeasonRaw>(path, auth);
+  if (!result.ok) {
+    if (result.status === 404) {
+      return null;
+    }
+    throw new Error(`ESPN season ${year} completeness fetch failed: HTTP ${result.status}`);
+  }
+  return result.body;
+}
+
+/**
  * Week schedule with lineup rosters (`rosterForCurrentScoringPeriod`).
  * Prefer over score-only views when importing lineups.
  */
@@ -99,6 +119,46 @@ export async function discoverEspnSeasonYears(
     }
   }
   return years;
+}
+
+/**
+ * Discover reachable years via newest mSettings anchor + `status.previousSeasons`
+ * (avoids probing every year from 2015 when the chain is present).
+ * Falls back to a full probe if the anchor has no previousSeasons.
+ */
+export async function discoverEspnSeasonYearsFromAnchor(
+  espnLeagueId: string,
+  auth: EspnAuth,
+  range?: { startYear?: number; endYear?: number }
+): Promise<number[]> {
+  const start = range?.startYear ?? DEFAULT_PROBE_START_YEAR;
+  const end = range?.endYear ?? new Date().getUTCFullYear() + 1;
+
+  let anchorYear: number | null = null;
+  let previousSeasons: number[] = [];
+  for (let year = end; year >= start; year -= 1) {
+    const path = `/seasons/${year}/segments/0/leagues/${espnLeagueId}?view=mSettings`;
+    const result = await espnGetJson<{
+      status?: { previousSeasons?: number[] | null } | null;
+    }>(path, auth);
+    if (!result.ok) {
+      continue;
+    }
+    anchorYear = year;
+    previousSeasons = result.body.status?.previousSeasons ?? [];
+    break;
+  }
+
+  if (anchorYear === null) {
+    return [];
+  }
+
+  if (previousSeasons.length === 0) {
+    return discoverEspnSeasonYears(espnLeagueId, auth, { startYear: start, endYear: end });
+  }
+
+  const years = new Set<number>([anchorYear, ...previousSeasons]);
+  return [...years].filter((year) => year >= start && year <= end).toSorted((a, b) => a - b);
 }
 
 /**
