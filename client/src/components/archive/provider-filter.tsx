@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { providerFilterLabel, type AnalyticsProviderFilter } from '@/lib/analytics-search';
 import { cn } from '@/lib/utils';
 
-const OPTIONS: AnalyticsProviderFilter[] = ['all', 'nfl_fantasy', 'sleeper'];
+const OPTIONS: AnalyticsProviderFilter[] = ['all', 'nfl_fantasy', 'sleeper', 'espn'];
 
 export function ProviderFilter({
   current,

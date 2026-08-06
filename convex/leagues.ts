@@ -22,6 +22,7 @@ import { canBrowseLeagueArchive, optionalAuthUserId } from './lib/leagueArchiveA
 import { requireLeagueAdminOrPlatformAdmin } from './lib/leagueMembership';
 import { findOwnerBySlug, ownerPublicSlug } from './lib/ownerSlugs';
 import { inferSeasonStatus, isSeasonComplete } from './lib/seasonStatus';
+import { resolveEspnStoredSlotLabel } from './lib/espnImport';
 import { tenantsClient } from './lib/tenantsClient';
 import {
   leagueVisibilityValidator,
@@ -401,7 +402,7 @@ export const getLeagueHome = query({
 
     const champions: Array<{
       year: number;
-      provider: 'nfl_fantasy' | 'sleeper';
+      provider: 'nfl_fantasy' | 'sleeper' | 'espn';
       ownerId: Id<'owners'>;
       ownerSlug: string;
       ownerDisplayName: string;
@@ -548,7 +549,7 @@ export const getSeasonStandings = query({
       access: v.literal('full'),
       season: v.object({
         year: v.number(),
-        provider: v.union(v.literal('nfl_fantasy'), v.literal('sleeper')),
+        provider: providerValidator,
         isComplete: v.boolean(),
       }),
       standings: v.array(
@@ -775,17 +776,20 @@ type LineupSlotSummary = {
   teamId: Id<'teams'>;
 };
 
-function toLineupSlotSummary(slot: {
-  slot: string;
-  playerId: string;
-  playerName: string;
-  playerPosition: string;
-  points: number;
-  status: 'starter' | 'bench';
-  teamId: Id<'teams'>;
-}): LineupSlotSummary {
+function toLineupSlotSummary(
+  slot: {
+    slot: string;
+    playerId: string;
+    playerName: string;
+    playerPosition: string;
+    points: number;
+    status: 'starter' | 'bench';
+    teamId: Id<'teams'>;
+  },
+  provider?: 'nfl_fantasy' | 'sleeper' | 'espn'
+): LineupSlotSummary {
   return {
-    slot: slot.slot,
+    slot: provider === 'espn' ? resolveEspnStoredSlotLabel(slot.slot) : slot.slot,
     playerId: slot.playerId,
     playerName: slot.playerName,
     playerPosition: slot.playerPosition,
@@ -804,11 +808,18 @@ const LINEUP_SLOT_RANK: Record<string, number> = {
   FLEX: 5,
   REC_FLEX: 6,
   SUPER_FLEX: 7,
+  OP: 7,
   K: 8,
   DEF: 9,
+  'D/ST': 9,
+  DT: 10,
+  DE: 10,
   DL: 10,
   LB: 11,
+  CB: 12,
+  S: 12,
   DB: 12,
+  DP: 13,
   IDP_FLEX: 13,
   BN: 100,
   IR: 101,
@@ -889,10 +900,14 @@ export const getMatchupDetail = query({
       .collect();
 
     const teamASlots = sortLineupSlots(
-      slots.filter((slot) => slot.teamId === matchup.teamAId).map(toLineupSlotSummary)
+      slots
+        .filter((slot) => slot.teamId === matchup.teamAId)
+        .map((slot) => toLineupSlotSummary(slot, season.provider))
     );
     const teamBSlots = sortLineupSlots(
-      slots.filter((slot) => slot.teamId === matchup.teamBId).map(toLineupSlotSummary)
+      slots
+        .filter((slot) => slot.teamId === matchup.teamBId)
+        .map((slot) => toLineupSlotSummary(slot, season.provider))
     );
 
     return {

@@ -13,7 +13,7 @@ import {
 export { isCompletedMatchup, matchupOutcome };
 export type { MatchupOutcomeSide as MatchupOutcome, MatchupSides };
 
-export type AnalyticsProvider = 'nfl_fantasy' | 'sleeper';
+export type AnalyticsProvider = 'nfl_fantasy' | 'sleeper' | 'espn';
 
 export type AnalyticsTeam = {
   id: string;

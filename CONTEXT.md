@@ -37,7 +37,7 @@ One head-to-head contest between two Teams in a Season week (or playoff round). 
 _Avoid_: Game (ambiguous with NFL games), fixture
 
 **Provider**:
-An external fantasy platform that supplies League history — NFL Fantasy (legacy import) or Sleeper (import + weekly sync).
+An external fantasy platform that supplies League history — NFL Fantasy (legacy import), Sleeper (import + weekly sync), or ESPN (history import only; no weekly sync).
 _Avoid_: Source, platform (overloaded)
 
 **Platform Admin**:

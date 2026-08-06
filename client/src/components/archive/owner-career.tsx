@@ -18,7 +18,7 @@ import {
 
 type CareerSeason = {
   year: number;
-  provider: 'nfl_fantasy' | 'sleeper';
+  provider: 'nfl_fantasy' | 'sleeper' | 'espn';
   teamName: string;
   logoPath: string | null;
   finalRank: number | null;

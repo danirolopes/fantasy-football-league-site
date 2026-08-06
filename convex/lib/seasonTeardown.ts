@@ -12,7 +12,7 @@ import {
   clearSeasonTeams,
 } from './clearSeasonHistory';
 
-export type ArchiveProvider = 'nfl_fantasy' | 'sleeper';
+export type ArchiveProvider = 'nfl_fantasy' | 'sleeper' | 'espn';
 
 /** How far to tear down a Season year before re-import. */
 export type SeasonTeardownPolicy = 'replaceIncludingOrphanOwners' | 'replaceChildrenKeepOwners';
@@ -22,6 +22,8 @@ export function teardownPolicyForProvider(provider: ArchiveProvider): SeasonTear
     case 'nfl_fantasy':
       return 'replaceIncludingOrphanOwners';
     case 'sleeper':
+      return 'replaceChildrenKeepOwners';
+    case 'espn':
       return 'replaceChildrenKeepOwners';
     default: {
       const _exhaustive: never = provider;

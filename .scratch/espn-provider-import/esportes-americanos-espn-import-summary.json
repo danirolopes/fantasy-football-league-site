@@ -1,0 +1,60 @@
+{
+  "leagueId": "kn713a125etw7vzre1fa3kw6418bygyg",
+  "slug": "esportes-americanos",
+  "espnLeagueId": "143823",
+  "result": {
+    "ok": true,
+    "espnLeagueId": "143823",
+    "importedYears": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ],
+    "skippedIncompleteYears": [
+      2024,
+      2025
+    ],
+    "yearResults": [
+      {
+        "year": 2018,
+        "matchupCount": 112,
+        "lineupSlotCount": 5043,
+        "draftPickCount": 308
+      },
+      {
+        "year": 2019,
+        "matchupCount": 112,
+        "lineupSlotCount": 4987,
+        "draftPickCount": 308
+      },
+      {
+        "year": 2020,
+        "matchupCount": 112,
+        "lineupSlotCount": 5035,
+        "draftPickCount": 308
+      },
+      {
+        "year": 2021,
+        "matchupCount": 119,
+        "lineupSlotCount": 3940,
+        "draftPickCount": 224
+      },
+      {
+        "year": 2022,
+        "matchupCount": 119,
+        "lineupSlotCount": 3950,
+        "draftPickCount": 224
+      },
+      {
+        "year": 2023,
+        "matchupCount": 119,
+        "lineupSlotCount": 3423,
+        "draftPickCount": 196
+      }
+    ]
+  },
+  "importedAt": "2026-08-06T13:30:11.924Z"
+}

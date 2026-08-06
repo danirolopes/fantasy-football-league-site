@@ -1,4 +1,4 @@
-export type AnalyticsProviderFilter = 'all' | 'nfl_fantasy' | 'sleeper';
+export type AnalyticsProviderFilter = 'all' | 'nfl_fantasy' | 'sleeper' | 'espn';
 
 /** Latest-Season Owners only vs full archive participants. */
 export type AnalyticsOwnerScope = 'active' | 'all_time';
@@ -13,7 +13,12 @@ export type AnalyticsSearch = {
 export function validateAnalyticsSearch(search: Record<string, unknown>): AnalyticsSearch {
   const result: AnalyticsSearch = {};
   const provider = search.provider;
-  if (provider === 'nfl_fantasy' || provider === 'sleeper' || provider === 'all') {
+  if (
+    provider === 'nfl_fantasy' ||
+    provider === 'sleeper' ||
+    provider === 'espn' ||
+    provider === 'all'
+  ) {
     result.provider = provider;
   }
   if (search.scope === 'active' || search.scope === 'all_time') {
@@ -39,6 +44,8 @@ export function providerFilterLabel(filter: AnalyticsProviderFilter): string {
       return 'NFL Fantasy';
     case 'sleeper':
       return 'Sleeper';
+    case 'espn':
+      return 'ESPN';
     default: {
       const _exhaustive: never = filter;
       return _exhaustive;

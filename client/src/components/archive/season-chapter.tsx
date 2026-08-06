@@ -135,7 +135,7 @@ export function SeasonChapterView({
   seasonId?: Id<'seasons'>;
   year: number;
   years: number[];
-  provider: 'nfl_fantasy' | 'sleeper';
+  provider: 'nfl_fantasy' | 'sleeper' | 'espn';
   standings: StandingRow[];
   /** False for pre_draft / in-season — no Champion / Runner-up / Last place. */
   isComplete?: boolean;
@@ -155,7 +155,10 @@ export function SeasonChapterView({
     lastPlace !== undefined &&
     lastPlace.ownerId !== champion?.ownerId &&
     lastPlace.ownerId !== runnerUp?.ownerId;
-  const providerLabel = provider === 'nfl_fantasy' ? 'NFL Fantasy' : 'Sleeper';
+  const providerLabel =
+    provider === 'nfl_fantasy' ? 'NFL Fantasy' : provider === 'sleeper' ? 'Sleeper' : 'ESPN';
+  const providerChip =
+    provider === 'nfl_fantasy' ? 'NFL' : provider === 'sleeper' ? 'Sleeper' : 'ESPN';
   const hasHighlights = Boolean(champion || runnerUp || showLastPlace);
   const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
 
@@ -189,7 +192,7 @@ export function SeasonChapterView({
             title={providerLabel}
             aria-label={providerLabel}
           >
-            {provider === 'nfl_fantasy' ? 'NFL' : 'Sleeper'}
+            {providerChip}
           </span>
         ) : null}
       </div>

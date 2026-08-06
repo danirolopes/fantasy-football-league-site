@@ -32,6 +32,8 @@ export function importProfileForProvider(provider: ArchiveProvider): ProviderImp
       return { provider, ownerStrategy: 'alwaysInsert' };
     case 'sleeper':
       return { provider, ownerStrategy: 'upsertByExternalId' };
+    case 'espn':
+      return { provider, ownerStrategy: 'upsertByExternalId' };
     default: {
       const _exhaustive: never = provider;
       return _exhaustive;

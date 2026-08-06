@@ -65,7 +65,7 @@ export function TeamSeasonView({
   ownerDisplayName: string;
   teamName: string;
   logoPath: string | null;
-  provider: 'nfl_fantasy' | 'sleeper';
+  provider: 'nfl_fantasy' | 'sleeper' | 'espn';
   isComplete: boolean;
   switchedLeague: boolean;
   wins: number;
@@ -84,7 +84,10 @@ export function TeamSeasonView({
 }) {
   const locale = useLocale();
   const myClaimOwnerId = useMyClaimOwnerId(leagueSlug);
-  const providerLabel = provider === 'nfl_fantasy' ? 'NFL Fantasy' : 'Sleeper';
+  const providerLabel =
+    provider === 'nfl_fantasy' ? 'NFL Fantasy' : provider === 'sleeper' ? 'Sleeper' : 'ESPN';
+  const providerChip =
+    provider === 'nfl_fantasy' ? 'NFL' : provider === 'sleeper' ? 'Sleeper' : 'ESPN';
   const record = formatRecord(wins, losses, ties);
 
   return (
@@ -120,7 +123,7 @@ export function TeamSeasonView({
                 className="ml-3 inline-flex h-5 items-center border border-league-border px-1.5 font-display text-[10px] tracking-wider text-league-muted uppercase"
                 title={providerLabel}
               >
-                {provider === 'nfl_fantasy' ? 'NFL' : 'Sleeper'}
+                {providerChip}
               </span>
             ) : null}
           </p>

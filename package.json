@@ -41,6 +41,7 @@
     "import:wyml-nfl": "node --experimental-strip-types script/import-wyml-nfl.mjs",
     "import:sleeper": "node --experimental-strip-types script/import-wyml-sleeper.mjs",
     "import:wyml-sleeper": "node --experimental-strip-types script/import-wyml-sleeper.mjs",
+    "import:espn": "node --experimental-strip-types script/import-espn.mjs",
     "e2e:stack": "node script/e2e.mjs monitor",
     "e2e:stack:up": "node script/e2e.mjs up",
     "e2e:stack:down": "node script/e2e.mjs down",

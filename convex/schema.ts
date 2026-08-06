@@ -2,7 +2,11 @@ import { defineSchema, defineTable } from 'convex/server';
 import { authTables } from '@convex-dev/auth/server';
 import { v } from 'convex/values';
 
-export const providerValidator = v.union(v.literal('nfl_fantasy'), v.literal('sleeper'));
+export const providerValidator = v.union(
+  v.literal('nfl_fantasy'),
+  v.literal('sleeper'),
+  v.literal('espn')
+);
 
 export const leagueVisibilityValidator = v.union(v.literal('public'), v.literal('private'));
 
@@ -66,6 +70,8 @@ const schema = defineSchema({
     sleeperSyncLastSuccessAt: v.optional(v.number()),
     sleeperSyncLastAttemptAt: v.optional(v.number()),
     sleeperSyncLastError: v.optional(v.string()),
+    /** ESPN Fantasy league id after a successful history import (no sync fields). */
+    espnExternalLeagueId: v.optional(v.string()),
   })
     .index('by_organization', ['organizationId'])
     .index('by_slug', ['slug'])

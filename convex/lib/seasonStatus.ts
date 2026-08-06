@@ -22,7 +22,7 @@ export function isSeasonComplete(season: { status?: SeasonStatus | null }): bool
  * Sleeper Seasons with zero games played are treated as in progress.
  */
 export function inferSeasonStatus(args: {
-  provider: 'nfl_fantasy' | 'sleeper';
+  provider: 'nfl_fantasy' | 'sleeper' | 'espn';
   status?: SeasonStatus | null;
   teams: Array<{
     regularSeasonWins?: number | null;
@@ -33,7 +33,7 @@ export function inferSeasonStatus(args: {
   if (args.status === 'complete' || args.status === 'in_progress') {
     return args.status;
   }
-  if (args.provider === 'nfl_fantasy') {
+  if (args.provider === 'nfl_fantasy' || args.provider === 'espn') {
     return 'complete';
   }
   const played = args.teams.some((team) => {

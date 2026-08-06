@@ -23,6 +23,13 @@ const WYML = {
   paletteKey: 'wyml',
 } as const;
 
+/** Acceptance League for ESPN history import (provision once; importer does not bootstrap). */
+const ESPORTES_AMERICANOS = {
+  name: 'Esportes Americanos',
+  slug: 'esportes-americanos',
+  paletteKey: 'wyml',
+} as const;
+
 /** Resolve an existing League by slug for import scripts (internal only). */
 export const getLeagueBySlug = internalQuery({
   args: { slug: v.string() },
@@ -32,6 +39,7 @@ export const getLeagueBySlug = internalQuery({
       slug: v.string(),
       name: v.string(),
       sleeperExternalLeagueId: v.union(v.string(), v.null()),
+      espnExternalLeagueId: v.union(v.string(), v.null()),
     }),
     v.null()
   ),
@@ -48,6 +56,7 @@ export const getLeagueBySlug = internalQuery({
       slug: league.slug,
       name: league.name,
       sleeperExternalLeagueId: league.sleeperExternalLeagueId ?? null,
+      espnExternalLeagueId: league.espnExternalLeagueId ?? null,
     };
   },
 });
@@ -108,6 +117,67 @@ export const ensureWatchYourMouthLeague = internalMutation({
       organizationId,
       leagueId,
       slug: WYML.slug,
+      created: true,
+    };
+  },
+});
+
+/**
+ * Idempotent: ensure Organization + public League for Esportes Americanos.
+ * Platform-style bootstrap for the ESPN import acceptance target (not called by import:espn).
+ */
+export const ensureEsportesAmericanosLeague = internalMutation({
+  args: {},
+  returns: v.object({
+    organizationId: v.string(),
+    leagueId: v.id('leagues'),
+    slug: v.string(),
+    created: v.boolean(),
+  }),
+  handler: async (ctx) => {
+    const { user: platformUser } = await ensureUserByEmail(
+      ctx,
+      bootstrapActorEmail(),
+      'Platform Admin'
+    );
+    await bootstrapPlatformAdmin(ctx, platformUser._id);
+
+    const existingLeague = await ctx.db
+      .query('leagues')
+      .withIndex('by_slug', (q) => q.eq('slug', ESPORTES_AMERICANOS.slug))
+      .unique();
+    if (existingLeague) {
+      if (!existingLeague.inviteToken) {
+        await ctx.db.patch(existingLeague._id, { inviteToken: generateInviteToken() });
+      }
+      return {
+        organizationId: existingLeague.organizationId,
+        leagueId: existingLeague._id,
+        slug: existingLeague.slug,
+        created: false,
+      };
+    }
+
+    const existingOrg = await tenantsClient.getOrganizationBySlug(ctx, ESPORTES_AMERICANOS.slug);
+    const organizationId =
+      existingOrg?._id ??
+      (await tenantsClient.createOrganization(ctx, platformUser._id, ESPORTES_AMERICANOS.name, {
+        slug: ESPORTES_AMERICANOS.slug,
+      }));
+
+    const leagueId = await ctx.db.insert('leagues', {
+      organizationId,
+      slug: ESPORTES_AMERICANOS.slug,
+      name: ESPORTES_AMERICANOS.name,
+      visibility: 'public',
+      paletteKey: ESPORTES_AMERICANOS.paletteKey,
+      inviteToken: generateInviteToken(),
+    });
+
+    return {
+      organizationId,
+      leagueId,
+      slug: ESPORTES_AMERICANOS.slug,
       created: true,
     };
   },

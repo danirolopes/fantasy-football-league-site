@@ -1,4 +1,4 @@
-export type ArchiveProvider = 'nfl_fantasy' | 'sleeper';
+export type ArchiveProvider = 'nfl_fantasy' | 'sleeper' | 'espn';
 
 export function providerEraLabel(provider: ArchiveProvider): string {
   switch (provider) {
@@ -6,6 +6,8 @@ export function providerEraLabel(provider: ArchiveProvider): string {
       return 'NFL Fantasy era';
     case 'sleeper':
       return 'Sleeper era';
+    case 'espn':
+      return 'ESPN era';
     default: {
       const _exhaustive: never = provider;
       return _exhaustive;

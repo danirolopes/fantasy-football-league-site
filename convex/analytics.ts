@@ -35,7 +35,8 @@ import { providerValidator } from './schema';
 const providerFilterValidator = v.union(
   v.literal('all'),
   v.literal('nfl_fantasy'),
-  v.literal('sleeper')
+  v.literal('sleeper'),
+  v.literal('espn')
 );
 
 const gatedOrNull = {
