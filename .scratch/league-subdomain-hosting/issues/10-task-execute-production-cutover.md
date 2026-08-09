@@ -60,4 +60,17 @@ Human will flip Convex `SITE_URL` and Google Authorized JavaScript origins. Agen
 | Google redirect URI | **Do not change** — stays Convex `.site` callback (`https://enchanted-wren-547.convex.site/api/auth/callback/google` or current production `.site`) |
 | After eight-point pass | Remove `https://fantasy.danirolopes.com.br` from Authorized JavaScript origins |
 
-After you flip those, say when redirects are deployed / checklist is green so we can close this ticket.
+### 2026-08-09 — deploy `a76d09e` live; root/trailing-slash gaps
+
+Verified against production after env flip + redirect deploy:
+
+| Check | Result |
+| ----- | ------ |
+| Old `/league/wyml` | 308 → `https://wyml.fantasyhof.com.br/` |
+| Old `/league/wyml/seasons/2024` | 308 → League host nested path |
+| Apex `/league/wyml` (+ nested) | 308 → League host |
+| Old `/leagues`, `/login` | 308 → fantasyhof apex paths |
+| Old `/` | **200** — `/:path*` did not match root |
+| Old + apex `/league/wyml/` | **200** — trailing-slash League home missed |
+
+Fix staged in working tree: explicit `/` + `/league/:slug/` rules; catch-all `/(.*)`. Needs commit/deploy.

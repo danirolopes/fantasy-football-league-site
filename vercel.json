@@ -20,19 +20,37 @@
       "permanent": true
     },
     {
+      "source": "/league/:slug/",
+      "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
+      "destination": "https://:slug.fantasyhof.com.br/",
+      "permanent": true
+    },
+    {
       "source": "/league/:slug/:path*",
       "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
       "destination": "https://:slug.fantasyhof.com.br/:path*",
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
-      "destination": "https://fantasyhof.com.br/:path*",
+      "destination": "https://fantasyhof.com.br/",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
+      "destination": "https://fantasyhof.com.br/$1",
       "permanent": true
     },
     {
       "source": "/league/:slug",
+      "has": [{ "type": "host", "value": "fantasyhof.com.br" }],
+      "destination": "https://:slug.fantasyhof.com.br/",
+      "permanent": true
+    },
+    {
+      "source": "/league/:slug/",
       "has": [{ "type": "host", "value": "fantasyhof.com.br" }],
       "destination": "https://:slug.fantasyhof.com.br/",
       "permanent": true
