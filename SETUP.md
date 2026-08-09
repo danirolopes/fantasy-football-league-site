@@ -52,11 +52,11 @@ Programmatic auth is configured automatically by the E2E stack — no `.env.loca
 Configure environment variables per [docs/environment.md](./docs/environment.md).
 
 1. Import the GitHub repo in [Vercel](https://vercel.com/new) (framework Vite; `vercel.json` sets build/output).
-2. **Production** env: set `CONVEX_DEPLOY_KEY` (Convex production deploy key). Optionally set `PUBLIC_APP_URL` to `https://fantasy.danirolopes.com.br`.
+2. **Production** env: set `CONVEX_DEPLOY_KEY` (Convex production deploy key). Optionally set `PUBLIC_APP_URL` to `https://fantasyhof.com.br`.
 3. **Preview** env: set a separate Convex **preview** deploy key as `CONVEX_DEPLOY_KEY` so each PR gets its own Convex backend.
-4. On the Convex deployment, set `SITE_URL` to the public app URL, real `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`, and Resend credentials. Unset emulate URLs.
-5. Point Google OAuth redirect URIs at the production host (and preview hosts if you test OAuth on previews).
-6. Attach the custom domain `fantasy.danirolopes.com.br` in the Vercel project.
+4. On the Convex deployment, set `SITE_URL` to `https://fantasyhof.com.br`, real `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`, and Resend credentials. Unset emulate URLs.
+5. Google OAuth: Authorized JavaScript origin = apex `https://fantasyhof.com.br`; redirect URI stays on the Convex `.site` callback (not the SPA host).
+6. Attach `fantasyhof.com.br`, `*.fantasyhof.com.br`, and `www.fantasyhof.com.br` (308→apex) on the Vercel project. After cutover, keep `fantasy.danirolopes.com.br` as indefinite 308 redirects to the matching fantasyhof URL.
 
 Build command (from `vercel.json`): `pnpm run deploy:vercel` — runs `convex deploy` then `vite build` with `VITE_CONVEX_URL` injected.
 
