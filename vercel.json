@@ -12,6 +12,38 @@
       "includeFiles": "package.json"
     }
   },
+  "redirects": [
+    {
+      "source": "/league/:slug",
+      "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
+      "destination": "https://:slug.fantasyhof.com.br/",
+      "permanent": true
+    },
+    {
+      "source": "/league/:slug/:path*",
+      "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
+      "destination": "https://:slug.fantasyhof.com.br/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
+      "destination": "https://fantasyhof.com.br/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/league/:slug",
+      "has": [{ "type": "host", "value": "fantasyhof.com.br" }],
+      "destination": "https://:slug.fantasyhof.com.br/",
+      "permanent": true
+    },
+    {
+      "source": "/league/:slug/:path*",
+      "has": [{ "type": "host", "value": "fantasyhof.com.br" }],
+      "destination": "https://:slug.fantasyhof.com.br/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }

@@ -13,14 +13,14 @@ Run the cutover window from [Grill fantasyhof.com.br production cutover](06-gril
 
 ## Checklist (HITL)
 
-- [ ] **Blocker:** merge/deploy phase-1 code (`research/spa-host-routing` @ `eddbfad`) to production — live build is still pre-subdomain (Aug 7); old host still 200 SPA
-- [ ] Confirm phase-1 deploy smoked on `fantasyhof.com.br` (rewrite, helpers, cookie session, Invite host URLs) — old host still SPA
-- [ ] Set Convex production `SITE_URL=https://fantasyhof.com.br`
-- [ ] Set Vercel `PUBLIC_APP_URL=https://fantasyhof.com.br` (if used)
-- [ ] Add Google JS origin `https://fantasyhof.com.br` (keep old origin until checklist passes)
-- [ ] Enable old-host → fantasyhof 308 redirects (see Comments for `vercel.json` snippet) + apex `/league/:slug…` edge 308s if not relying on SPA alone
+- [x] **Blocker:** merge/deploy phase-1 code — live @ `9defd3c` on `fantasyhof.com.br` (bundle has host rewrite + cookie `Domain`)
+- [ ] Confirm phase-1 deploy smoked on `fantasyhof.com.br` (rewrite, helpers, cookie session, Invite host URLs)
+- [ ] Set Convex production `SITE_URL=https://fantasyhof.com.br` (**human**)
+- [ ] Set Vercel `PUBLIC_APP_URL=https://fantasyhof.com.br` if set (**human**)
+- [ ] Add Google JS origin `https://fantasyhof.com.br`; keep old origin until done checks (**human**)
+- [x] Old-host + apex `/league/:slug…` 308s landed in `vercel.json` (needs commit/deploy to go live)
 - [ ] Pass eight-point done checklist from ticket 06 Answer
-- [ ] Remove old Google JS origin for `fantasy.danirolopes.com.br`
+- [ ] Remove old Google JS origin for `fantasy.danirolopes.com.br` (**human**, after checklist)
 - [x] Update `SETUP.md` production URL examples to fantasyhof (env.md already updated)
 - [ ] Record in Answer: exact env values flipped, redirect rules, checklist results (no secrets)
 
@@ -28,7 +28,7 @@ Run the cutover window from [Grill fantasyhof.com.br production cutover](06-gril
 
 ### 2026-08-09 — claimed; cutover blocked on phase-1 deploy
 
-**Live reality check**
+**Live reality check (superseded — see next comment)**
 
 | Host | Status |
 | ---- | ------ |
@@ -40,41 +40,24 @@ Phase-1 implementation (tickets 07–09) lives on branch `research/spa-host-rout
 
 **AFK done this claim:** `SETUP.md` Vercel section now cites `fantasyhof.com.br` + cookie/OAuth notes.
 
-**`vercel.json` redirects to add in the cutover window (after fantasyhof smoke, same deploy as env flip or immediate follow-up deploy):**
+### 2026-08-09 — phase-1 deploy confirmed live
 
-```json
-"redirects": [
-  {
-    "source": "/league/:slug",
-    "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
-    "destination": "https://:slug.fantasyhof.com.br/",
-    "permanent": true
-  },
-  {
-    "source": "/league/:slug/:path*",
-    "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
-    "destination": "https://:slug.fantasyhof.com.br/:path*",
-    "permanent": true
-  },
-  {
-    "source": "/:path*",
-    "has": [{ "type": "host", "value": "fantasy.danirolopes.com.br" }],
-    "destination": "https://fantasyhof.com.br/:path*",
-    "permanent": true
-  },
-  {
-    "source": "/league/:slug",
-    "has": [{ "type": "host", "value": "fantasyhof.com.br" }],
-    "destination": "https://:slug.fantasyhof.com.br/",
-    "permanent": true
-  },
-  {
-    "source": "/league/:slug/:path*",
-    "has": [{ "type": "host", "value": "fantasyhof.com.br" }],
-    "destination": "https://:slug.fantasyhof.com.br/:path*",
-    "permanent": true
-  }
-]
-```
+- `main` @ `9defd3c` (“Setup”) on `origin/main`; Vercel production deploy embeds that SHA (`VITE_VERCEL_GIT_COMMIT_SHA`).
+- Prod `main-*.js` contains `fantasyhof.com.br` apex const, reserved labels, and cookie `Domain=${apex}` — host rewrite + cookie session code is in the live bundle.
+- Old host still **200 SPA** (redirects not enabled yet) — correct for pre-cutover smoke window.
 
-Order matters: League-path rules before the catch-all `/:path*` on the old host.
+### 2026-08-09 — human owns Convex + Google; agent lands redirects
+
+Human will flip Convex `SITE_URL` and Google Authorized JavaScript origins. Agent added `vercel.json` `redirects` (old host → fantasyhof; apex `/league/:slug…` → League host). **Not live until commit + Vercel deploy.**
+
+**Human flip values (copy/paste)**
+
+| Where | Action |
+| ----- | ------ |
+| Convex production env | `SITE_URL` = `https://fantasyhof.com.br` (no trailing slash) |
+| Vercel project env (optional) | `PUBLIC_APP_URL` = `https://fantasyhof.com.br` |
+| Google Cloud OAuth client → Authorized JavaScript origins | **Add** `https://fantasyhof.com.br` (keep `https://fantasy.danirolopes.com.br` until eight-point passes) |
+| Google redirect URI | **Do not change** — stays Convex `.site` callback (`https://enchanted-wren-547.convex.site/api/auth/callback/google` or current production `.site`) |
+| After eight-point pass | Remove `https://fantasy.danirolopes.com.br` from Authorized JavaScript origins |
+
+After you flip those, say when redirects are deployed / checklist is green so we can close this ticket.
