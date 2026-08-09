@@ -15,6 +15,7 @@ import {
   readLocalConvexBackendTargets,
 } from './script/env-urls.mjs';
 import { fetchInviteOgHtml } from './shared/invite-og-fetch';
+import { parseLeagueSlugFromHostname } from './shared/league-host';
 import { isSocialCrawlerUserAgent, matchInviteTokenPath } from './shared/social-bots';
 
 const envLocalPath = path.resolve(import.meta.dirname, '.env.local');
@@ -126,6 +127,7 @@ export default defineConfig({
             }
             try {
               const host = req.headers.host ?? `localhost:${devServerPort}`;
+              const hostname = host.split(':')[0] ?? host;
               const proto =
                 host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https';
               const origin = `${proto}://${host}`;
@@ -134,6 +136,7 @@ export default defineConfig({
                 token,
                 origin,
                 pagePath: `/invite/${token}`,
+                leagueSlug: parseLeagueSlugFromHostname(hostname),
                 sitePrefix: appTitlePrefix,
               });
               res.statusCode = 200;

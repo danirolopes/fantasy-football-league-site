@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { AuthRouterProvider } from '@/components/auth-router-provider';
+import { fantasyHofAuthStorage } from '@/lib/auth-cookie-storage';
 
 const convexUrl = import.meta.env.VITE_CONVEX_URL?.trim();
 const rootElement = document.getElementById('root');
@@ -20,10 +21,11 @@ const root = createRoot(rootElement);
 
 if (convexUrl) {
   const convex = new ConvexReactClient(convexUrl);
+  const storage = fantasyHofAuthStorage();
 
   root.render(
     <StrictMode>
-      <ConvexAuthProvider client={convex}>
+      <ConvexAuthProvider client={convex} {...(storage ? { storage } : {})}>
         <ThemeProvider defaultTheme="system" storageKey="app-theme">
           <TooltipProvider>
             <Toaster />

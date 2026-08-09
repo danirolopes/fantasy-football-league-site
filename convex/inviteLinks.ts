@@ -15,11 +15,43 @@ import { tenantsClient } from './lib/tenantsClient';
 
 type DbCtx = QueryCtx | MutationCtx;
 
+const FANTASY_HOF_APEX = 'fantasyhof.com.br';
+
+function siteUrlUsesFantasyHofHosts(): boolean {
+  const raw = process.env.SITE_URL?.trim();
+  if (!raw) {
+    return false;
+  }
+  try {
+    const hostname = new URL(raw).hostname;
+    return hostname === FANTASY_HOF_APEX || hostname === `www.${FANTASY_HOF_APEX}`;
+  } catch {
+    return false;
+  }
+}
+
+/** Shareable Invite href: absolute League host in production; `/invite/{token}` locally. */
+export function buildInviteShareUrl(leagueSlug: string, token: string): string {
+  if (siteUrlUsesFantasyHofHosts()) {
+    return `https://${leagueSlug}.${FANTASY_HOF_APEX}/invite/${token}`;
+  }
+  return `/invite/${token}`;
+}
+
 async function findLeagueByInviteToken(ctx: DbCtx, token: string): Promise<Doc<'leagues'> | null> {
   return await ctx.db
     .query('leagues')
     .withIndex('by_invite_token', (q) => q.eq('inviteToken', token))
     .unique();
+}
+
+function invitePreviewFromLeague(league: Doc<'leagues'>) {
+  return {
+    leagueName: league.name,
+    leagueSlug: league.slug,
+    visibility: league.visibility,
+    motto: league.motto ?? null,
+  };
 }
 
 export async function ensureLeagueInviteToken(
@@ -54,12 +86,31 @@ export const getInvitePreview = query({
     if (!league) {
       return null;
     }
-    return {
-      leagueName: league.name,
-      leagueSlug: league.slug,
-      visibility: league.visibility,
-      motto: league.motto ?? null,
-    };
+    return invitePreviewFromLeague(league);
+  },
+});
+
+/** Public OG fields by League slug (crawlers on `{slug}.fantasyhof.com.br`). */
+export const getLeagueOgPreview = query({
+  args: { leagueSlug: v.string() },
+  returns: v.union(
+    v.object({
+      leagueName: v.string(),
+      leagueSlug: v.string(),
+      visibility: v.union(v.literal('public'), v.literal('private')),
+      motto: v.union(v.string(), v.null()),
+    }),
+    v.null()
+  ),
+  handler: async (ctx, args) => {
+    const league = await ctx.db
+      .query('leagues')
+      .withIndex('by_slug', (q) => q.eq('slug', args.leagueSlug))
+      .unique();
+    if (!league) {
+      return null;
+    }
+    return invitePreviewFromLeague(league);
   },
 });
 
@@ -84,7 +135,10 @@ export const getLeagueInviteLink = query({
     if (!(await isLeagueAdmin(ctx, league.organizationId, userId))) {
       return null;
     }
-    return { token: league.inviteToken, path: `/invite/${league.inviteToken}` };
+    return {
+      token: league.inviteToken,
+      path: buildInviteShareUrl(league.slug, league.inviteToken),
+    };
   },
 });
 
@@ -99,7 +153,7 @@ export const rotateInviteLink = mutation({
     await requireLeagueAdminOrPlatformAdmin(ctx, league.organizationId);
     const token = generateInviteToken();
     await ctx.db.patch(args.leagueId, { inviteToken: token });
-    return { token, path: `/invite/${token}` };
+    return { token, path: buildInviteShareUrl(league.slug, token) };
   },
 });
 
@@ -113,7 +167,7 @@ export const ensureInviteLink = mutation({
     }
     await requireLeagueAdminOrPlatformAdmin(ctx, league.organizationId);
     const token = await ensureLeagueInviteToken(ctx, args.leagueId);
-    return { token, path: `/invite/${token}` };
+    return { token, path: buildInviteShareUrl(league.slug, token) };
   },
 });
 

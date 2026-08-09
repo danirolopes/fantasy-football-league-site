@@ -5,8 +5,10 @@ import { useConvexAuth, useQuery } from 'convex/react';
 import { T, t } from 'gt-react';
 import { BarChart3, CalendarRange, Settings, Shirt, Users, type LucideIcon } from 'lucide-react';
 import { LocaleSelector } from '@/components/locale-selector';
-import { cn } from '@/lib/utils';
+import { ApexPathLink, LeagueHomeLink } from '@/components/league-links';
 import { setLastVisitedLeagueSlug } from '@/lib/last-visited-league';
+import { leagueUrl, loginUrl } from '@/lib/league-urls';
+import { cn } from '@/lib/utils';
 import { api } from '../../../../convex/_generated/api';
 
 type PrimaryNavItem =
@@ -226,28 +228,27 @@ export function LeagueChrome({
                     <T>Your Leagues</T>
                   </p>
                   {(myLeagues ?? []).map((league) => (
-                    <Link
+                    <LeagueHomeLink
                       key={league._id}
-                      to="/league/$leagueSlug"
-                      params={{ leagueSlug: league.slug }}
+                      leagueSlug={league.slug}
                       className="block px-3 py-2 font-display text-sm hover:bg-league-bg hover:text-league-accent"
                       onClick={() => setSwitcherOpen(false)}
                     >
                       {league.name}
-                    </Link>
+                    </LeagueHomeLink>
                   ))}
                   {isAuthenticated && (myLeagues?.length ?? 0) === 0 ? (
                     <p className="px-3 py-2 font-serif text-sm italic text-league-muted">
                       <T>No memberships yet.</T>
                     </p>
                   ) : null}
-                  <Link
-                    to="/leagues"
+                  <ApexPathLink
+                    path="/leagues"
                     className="mt-1 block border-t border-league-border px-3 py-2 font-display text-xs tracking-[0.15em] text-league-accent uppercase"
                     onClick={() => setSwitcherOpen(false)}
                   >
                     <T>Browse public Leagues</T>
-                  </Link>
+                  </ApexPathLink>
                 </div>
               ) : null}
             </div>
@@ -263,13 +264,12 @@ export function LeagueChrome({
                   <T>Sign out</T>
                 </button>
               ) : (
-                <Link
-                  to="/login"
-                  search={{ redirect: `/league/${leagueSlug}` }}
+                <a
+                  href={loginUrl(leagueUrl(leagueSlug))}
                   className="font-display text-[10px] tracking-[0.2em] text-league-accent uppercase"
                 >
                   <T>Sign in</T>
-                </Link>
+                </a>
               )}
             </div>
           </div>

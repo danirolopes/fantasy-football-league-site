@@ -1,6 +1,6 @@
 # Fantasy HoF
 
-A multi-league product (“Hall of Fame do seu Fantasy”) for browsing fantasy football history, analytics, and light member interactions — starting from Watch Your Mouth League’s NFL Fantasy archive and Sleeper seasons. Public site: `fantasy.danirolopes.com.br`.
+A multi-league product (“Hall of Fame do seu Fantasy”) for browsing fantasy football history, analytics, and light member interactions — starting from Watch Your Mouth League’s NFL Fantasy archive and Sleeper seasons. Public site: `fantasyhof.com.br`; each League at `{slug}.fantasyhof.com.br`.
 
 ## Language
 
@@ -49,5 +49,5 @@ A Member with an explicit admin role inside one League (League identity — name
 _Avoid_: Commissioner (unless we later adopt it as the product term)
 
 **Invite Link**:
-The reusable shareable URL token for one League that, when redeemed, makes the signed-in Google user a Member of that League (and creates their account on first activation). League Admin or Platform Admin may rotate it; there is no open join and no email-invite pipeline in v1.
+The reusable shareable URL token for one League that, when redeemed, makes the signed-in Google user a Member of that League (and creates their account on first activation). On the public site the Invite lives on the League host (`{slug}.fantasyhof.com.br/invite/…`); the token is the capability, and the League slug never appears in the Invite path. League Admin or Platform Admin may rotate it; there is no open join and no email-invite pipeline in v1.
 _Avoid_: Open join, invitation email, magic link (as a separate mechanism)

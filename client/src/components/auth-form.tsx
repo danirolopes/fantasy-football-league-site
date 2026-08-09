@@ -3,6 +3,7 @@ import { useAuthActions } from '@convex-dev/auth/react';
 import { T } from 'gt-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { isAllowedLoginRedirect } from '@/lib/league-host';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 
@@ -32,7 +33,7 @@ function GoogleMark() {
 export function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) {
   const { signIn } = useAuthActions();
   const [isLoading, setIsLoading] = useState(false);
-  const safeRedirect = redirectTo.startsWith('/') ? redirectTo : '/';
+  const safeRedirect = isAllowedLoginRedirect(redirectTo) ? redirectTo : '/';
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
 import { T } from 'gt-react';
@@ -7,6 +7,7 @@ import { LeagueMembersPanel } from '@/components/archive/league-members-panel';
 import { OwnerMergePanel } from '@/components/archive/owner-merge-panel';
 import { applyServerErrors, getSubmitErrorMessage, useAppForm } from '@/components/form';
 import { Button } from '@/components/ui/button';
+import { inviteUrl } from '@/lib/league-urls';
 import { api } from '../../../../../convex/_generated/api';
 import type { Id } from '../../../../../convex/_generated/dataModel';
 import {
@@ -78,17 +79,13 @@ function LeagueSettingsPage() {
   const ensureInvite = useMutation(api.inviteLinks.ensureInviteLink);
   const rotateInvite = useMutation(api.inviteLinks.rotateInviteLink);
   const setVisibility = useMutation(api.leagues.setLeagueVisibility);
-  const [path, setPath] = useState<string | null>(null);
+  const [inviteToken, setInviteToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const leagueId = league?.access === 'full' ? league.league._id : null;
   const invite = useQuery(api.inviteLinks.getLeagueInviteLink, leagueId ? { leagueId } : 'skip');
-
-  useEffect(() => {
-    if (invite?.path) {
-      setPath(invite.path);
-    }
-  }, [invite?.path]);
+  const token = inviteToken ?? invite?.token ?? null;
+  const shareUrl = token ? inviteUrl(leagueSlug, token) : null;
 
   if (league === undefined || claimState === undefined) {
     return (
@@ -123,8 +120,6 @@ function LeagueSettingsPage() {
     );
   }
 
-  const absolute =
-    typeof window !== 'undefined' && path ? `${window.location.origin}${path}` : path;
   const visibility = league.league.visibility;
 
   return (
@@ -200,20 +195,21 @@ function LeagueSettingsPage() {
         <p className="mt-2 font-serif italic text-league-muted">
           <T>Reusable link — rotate anytime to invalidate the old one.</T>
         </p>
-        {path || invite?.path ? (
+        {shareUrl ? (
           <>
-            <code className="mt-4 block break-all border border-league-border bg-league-bg px-3 py-3 text-sm">
-              {absolute ?? path}
+            <code
+              className="mt-4 block break-all border border-league-border bg-league-bg px-3 py-3 text-sm"
+              data-testid="invite-link-url"
+            >
+              {shareUrl}
             </code>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => {
-                  if (absolute) {
-                    void navigator.clipboard.writeText(absolute);
-                    toast.success('Copied');
-                  }
+                  void navigator.clipboard.writeText(shareUrl);
+                  toast.success('Copied');
                 }}
               >
                 <T>Copy</T>
@@ -226,7 +222,7 @@ function LeagueSettingsPage() {
                   setBusy(true);
                   void rotateInvite({ leagueId: league.league._id })
                     .then((result) => {
-                      setPath(result.path);
+                      setInviteToken(result.token);
                       toast.success('Invite Link rotated');
                     })
                     .catch((error: unknown) => {
@@ -246,7 +242,7 @@ function LeagueSettingsPage() {
             onClick={() => {
               setBusy(true);
               void ensureInvite({ leagueId: league.league._id })
-                .then((result) => setPath(result.path))
+                .then((result) => setInviteToken(result.token))
                 .catch((error: unknown) => {
                   toast.error(error instanceof Error ? error.message : 'Not allowed');
                 })

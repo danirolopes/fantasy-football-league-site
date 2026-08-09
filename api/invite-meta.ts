@@ -14,6 +14,8 @@ const DEFAULT_OG_DESCRIPTION =
   'Hall of Fame do seu Fantasy — the chronicle of champions, seasons, and career archives.';
 const DEFAULT_OG_IMAGE_PATH = '/og.jpg';
 const SITE_BRAND = 'Fantasy HoF';
+const FANTASY_HOF_APEX = 'fantasyhof.com.br';
+const RESERVED_LEAGUE_LABELS = new Set(['www', 'app', 'api', 'admin', 'auth', 'mail', 'static']);
 
 /** Replaced by script/write-convex-runtime-url.mjs during deploy:vercel. */
 const BAKED_CONVEX_URL = /*__CONVEX_URL__*/ '';
@@ -60,6 +62,17 @@ function buildInviteDescription(leagueName: string, motto?: string | null): stri
     return trimmed;
   }
   return `${leagueName} — Hall of Fame do seu Fantasy. Champions, seasons, and career archives.`;
+}
+
+function parseLeagueSlugFromHostname(hostname: string): string | null {
+  if (!hostname.endsWith(`.${FANTASY_HOF_APEX}`)) {
+    return null;
+  }
+  const sub = hostname.slice(0, -(FANTASY_HOF_APEX.length + 1));
+  if (!sub || sub.includes('.') || RESERVED_LEAGUE_LABELS.has(sub)) {
+    return null;
+  }
+  return sub;
 }
 
 function renderInviteOgHtml(input: {
@@ -136,11 +149,22 @@ async function fetchInviteOgHtml(args: {
   token: string;
   origin: string;
   pagePath: string;
+  leagueSlug?: string | null;
 }): Promise<string> {
   const client = new ConvexHttpClient(args.convexUrl);
-  const preview = (await client.query(anyApi.inviteLinks.getInvitePreview, {
-    token: args.token,
-  })) as { leagueName: string; motto?: string | null } | null;
+  let preview: { leagueName: string; motto?: string | null } | null = null;
+
+  if (args.leagueSlug) {
+    preview = (await client.query(anyApi.inviteLinks.getLeagueOgPreview, {
+      leagueSlug: args.leagueSlug,
+    })) as { leagueName: string; motto?: string | null } | null;
+  }
+
+  if (!preview && args.token) {
+    preview = (await client.query(anyApi.inviteLinks.getInvitePreview, {
+      token: args.token,
+    })) as { leagueName: string; motto?: string | null } | null;
+  }
 
   return renderInvitePreviewOgHtml({
     preview,
@@ -160,15 +184,26 @@ function requestOrigin(req: Request): string {
   return url.origin;
 }
 
+function requestHostname(req: Request): string {
+  const forwardedHost = req.headers.get('x-forwarded-host');
+  if (forwardedHost) {
+    return forwardedHost.split(',')[0]?.trim().split(':')[0] ?? '';
+  }
+  return new URL(req.url).hostname;
+}
+
 export async function GET(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const token = url.searchParams.get('token')?.trim() ?? '';
+  const leagueSlugParam = url.searchParams.get('leagueSlug')?.trim() ?? '';
+  const hostSlug = parseLeagueSlugFromHostname(requestHostname(req));
+  const leagueSlug = leagueSlugParam || hostSlug || null;
   const origin = requestOrigin(req);
   const pagePath = token ? `/invite/${token}` : '/';
 
   let html: string;
   try {
-    if (!token) {
+    if (!token && !leagueSlug) {
       html = renderInvitePreviewOgHtml({
         preview: null,
         origin,
@@ -180,6 +215,7 @@ export async function GET(req: Request): Promise<Response> {
         token,
         origin,
         pagePath,
+        leagueSlug,
       });
     }
   } catch (error) {

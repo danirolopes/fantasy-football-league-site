@@ -35,6 +35,7 @@ Guides for forked B2B startups using this template. Domain vocabulary in [AGENTS
 | [0006 Analytics metric definitions](./adr/0006-analytics-metric-definitions.md)             | Campaign/luck/all-time/placement points/top-10/H2H formulas |
 | [0007 Claim prompt on League entry](./adr/0007-claim-prompt-on-league-entry.md)             | Blocking Claim modal, session Skip, admin-only clear        |
 | [0008 Archive Season import write path](./adr/0008-archive-season-import-write-path.md)     | Import Matchup, Teardown + Writer seams, Provider policies  |
+| [0009 League subdomain routing](./adr/0009-league-subdomain-routing.md)                     | `{slug}.fantasyhof.com.br`, rewrite, helpers, Invite OG     |
 
 ## Also see
 

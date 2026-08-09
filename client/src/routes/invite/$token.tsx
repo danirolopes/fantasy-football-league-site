@@ -4,6 +4,8 @@ import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { T } from 'gt-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { parseLeagueSlugFromHostname, usesLeagueHosts } from '@/lib/league-host';
+import { inviteUrl, leagueUrl, loginUrl } from '@/lib/league-urls';
 import {
   buildInviteDescription,
   buildOgImagePath,
@@ -29,13 +31,31 @@ function InviteRedeemPage() {
     title: leagueName,
     description: leagueName ? buildInviteDescription(leagueName, preview?.motto) : undefined,
     image: leagueName ? buildOgImagePath(leagueName) : getDefaultOgImagePath(),
-    path: `/invite/${token}`,
+    path: preview ? inviteUrl(preview.leagueSlug, token) : `/invite/${token}`,
     enabled: preview !== undefined,
   });
+
+  // Soft-correct wrong-host Invites to the canonical League host (token stays the capability).
+  useEffect(() => {
+    if (!preview || !usesLeagueHosts()) {
+      return;
+    }
+    const hostSlug = parseLeagueSlugFromHostname(window.location.hostname);
+    if (hostSlug === preview.leagueSlug) {
+      return;
+    }
+    window.location.replace(inviteUrl(preview.leagueSlug, token));
+  }, [preview, token]);
 
   useEffect(() => {
     if (!isAuthenticated || isLoading || preview === undefined || preview === null) {
       return;
+    }
+    if (usesLeagueHosts()) {
+      const hostSlug = parseLeagueSlugFromHostname(window.location.hostname);
+      if (hostSlug !== preview.leagueSlug) {
+        return;
+      }
     }
     let cancelled = false;
     setRedeeming(true);
@@ -45,6 +65,10 @@ function InviteRedeemPage() {
           return;
         }
         toast.success(result.alreadyMember ? 'Welcome back' : 'You joined the League');
+        if (usesLeagueHosts()) {
+          window.location.assign(leagueUrl(result.leagueSlug));
+          return;
+        }
         void navigate({
           to: '/league/$leagueSlug',
           params: { leagueSlug: result.leagueSlug },
@@ -86,6 +110,7 @@ function InviteRedeemPage() {
   }
 
   if (!isAuthenticated) {
+    const returnTo = inviteUrl(preview.leagueSlug, token);
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-6 text-foreground">
         <div className="max-w-md text-center">
@@ -98,9 +123,9 @@ function InviteRedeemPage() {
           </p>
         </div>
         <Button asChild>
-          <Link to="/login" search={{ redirect: `/invite/${token}` }} data-testid="invite-signin">
+          <a href={loginUrl(returnTo)} data-testid="invite-signin">
             <T>Continue with Google</T>
-          </Link>
+          </a>
         </Button>
       </div>
     );

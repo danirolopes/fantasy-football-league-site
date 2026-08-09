@@ -8,6 +8,7 @@ import {
   RivalryMock,
   StandingsMock,
 } from '@/components/landing/landing-mocks';
+import { LeagueHomeLink } from '@/components/league-links';
 import { ProductHeader } from '@/components/product-header';
 import { buildOgImagePath, getDefaultDescription, usePageMeta } from '@/lib/page-meta';
 import { cn } from '@/lib/utils';
@@ -95,9 +96,8 @@ function Hero() {
             <WhatsAppCta>
               <T>Get it for your league</T>
             </WhatsAppCta>
-            <Link
-              to="/league/$leagueSlug"
-              params={{ leagueSlug: 'wyml' }}
+            <LeagueHomeLink
+              leagueSlug="wyml"
               className="group inline-flex items-center gap-2 font-display text-xs tracking-[0.25em] text-brand uppercase"
             >
               <T>See a live archive</T>
@@ -106,7 +106,7 @@ function Hero() {
                 strokeWidth={2}
                 aria-hidden
               />
-            </Link>
+            </LeagueHomeLink>
             <Link
               to="/leagues"
               data-testid="link-public-leagues"
@@ -290,9 +290,8 @@ function LiveDemo() {
     <section className="border-t border-foreground/10 px-6 py-20 md:px-10">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <Link
-            to="/league/$leagueSlug"
-            params={{ leagueSlug: 'wyml' }}
+          <LeagueHomeLink
+            leagueSlug="wyml"
             className="group flex flex-wrap items-center justify-between gap-6 border border-foreground/15 px-6 py-8 transition-colors hover:border-brand md:px-10"
           >
             <div>
@@ -311,7 +310,7 @@ function LiveDemo() {
               strokeWidth={1.5}
               aria-hidden
             />
-          </Link>
+          </LeagueHomeLink>
         </Reveal>
       </div>
     </section>

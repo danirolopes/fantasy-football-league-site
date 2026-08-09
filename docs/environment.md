@@ -34,17 +34,19 @@ Regen after UI copy changes: `pnpm run translate`, then commit `client/src/_gt/p
 
 ## Convex backend env
 
-| Variable                                | Local dev                                              | Production               |
-| --------------------------------------- | ------------------------------------------------------ | ------------------------ |
-| `SITE_URL`                              | `http://localhost:5173`                                | Public app URL           |
-| `CUSTOM_AUTH_SITE_URL`                  | Loopback or proxied site URL                           | Usually unset            |
-| `AUTH_GOOGLE_EMULATE_URL`               | `http://localhost:4002` or proxied `/google-emulate`   | **Unset** — real Google  |
-| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Unset in dev                                           | Real OAuth credentials   |
-| `RESEND_BASE_URL`                       | `http://localhost:4003` or proxied `/resend-emulate`   | `https://api.resend.com` |
-| `RESEND_API_KEY`                        | `re_emulate_test_key`                                  | Real Resend key          |
-| `E2E_AUTH_SECRET`                       | Set automatically during E2E runs; cleared on teardown | **Unset**                |
-| `E2E`                                   | Set automatically during E2E runs; cleared on teardown | **Unset**                |
-| `PLATFORM_ADMIN_EMAILS`                 | e.g. `platform@example.com`                            | Your platform admins     |
+| Variable                                | Local dev                                              | Production                                    |
+| --------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |
+| `SITE_URL`                              | `http://localhost:5173`                                | Public apex URL (`https://fantasyhof.com.br`) |
+| `CUSTOM_AUTH_SITE_URL`                  | Loopback or proxied site URL                           | Usually unset                                 |
+| `AUTH_GOOGLE_EMULATE_URL`               | `http://localhost:4002` or proxied `/google-emulate`   | **Unset** — real Google                       |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Unset in dev                                           | Real OAuth credentials                        |
+| `RESEND_BASE_URL`                       | `http://localhost:4003` or proxied `/resend-emulate`   | `https://api.resend.com`                      |
+| `RESEND_API_KEY`                        | `re_emulate_test_key`                                  | Real Resend key                               |
+| `E2E_AUTH_SECRET`                       | Set automatically during E2E runs; cleared on teardown | **Unset**                                     |
+| `E2E`                                   | Set automatically during E2E runs; cleared on teardown | **Unset**                                     |
+| `PLATFORM_ADMIN_EMAILS`                 | e.g. `platform@example.com`                            | Your platform admins                          |
+
+Production auth notes: Convex Auth SPA sessions use cookie `TokenStorage` on `*.fantasyhof.com.br` (shared across apex and League hosts). Google Authorized JavaScript origin is the apex; the redirect URI stays on the Convex `.site` callback. Absolute League return URLs are allowlisted via `callbacks.redirect`.
 
 ## Vercel
 
@@ -52,7 +54,7 @@ Regen after UI copy changes: `pnpm run translate`, then commit `client/src/_gt/p
 | ------------------- | ----------- | ---------------------------------------------------------------------- |
 | `CONVEX_DEPLOY_KEY` | Production  | Convex **production** deploy key                                       |
 | `CONVEX_DEPLOY_KEY` | Preview     | Convex **preview** deploy key (separate value; one backend per branch) |
-| `PUBLIC_APP_URL`    | Optional    | Canonical public URL (e.g. `https://fantasy.danirolopes.com.br`)       |
+| `PUBLIC_APP_URL`    | Optional    | Canonical public apex URL (e.g. `https://fantasyhof.com.br`)           |
 
 SPA routing is handled by `vercel.json` rewrites to `/index.html`.
 

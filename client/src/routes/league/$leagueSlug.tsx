@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Link, Outlet, createFileRoute } from '@tanstack/react-router';
+import { Outlet, createFileRoute, redirect } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
 import { T } from 'gt-react';
 import { ClaimModal } from '@/components/archive/claim-modal';
 import { LeagueChrome } from '@/components/archive/league-chrome';
+import { ApexPathLink } from '@/components/league-links';
 import { isClaimSkippedForSession } from '@/lib/claim-skip';
+import { isFantasyHofApexHost } from '@/lib/league-host';
+import { leagueUrl, loginUrl, publicPathFromInternalLeaguePath } from '@/lib/league-urls';
 import {
   buildLeagueDescription,
   buildOgImagePath,
@@ -14,6 +17,14 @@ import {
 import { api } from '../../../../convex/_generated/api';
 
 export const Route = createFileRoute('/league/$leagueSlug')({
+  beforeLoad: ({ location, params }) => {
+    if (!isFantasyHofApexHost()) {
+      return;
+    }
+    const rest = publicPathFromInternalLeaguePath(location.pathname, params.leagueSlug) ?? '/';
+    const href = `${leagueUrl(params.leagueSlug, rest)}${location.searchStr}${location.hash}`;
+    throw redirect({ href });
+  },
   component: LeagueLayout,
 });
 
@@ -28,7 +39,7 @@ function LeagueLayout() {
     title: leagueName,
     description: leagueName ? buildLeagueDescription(leagueName) : undefined,
     image: leagueName ? buildOgImagePath(leagueName) : getDefaultOgImagePath(),
-    path: `/league/${leagueSlug}`,
+    path: leagueUrl(leagueSlug),
   });
 
   if (data === undefined) {
@@ -45,9 +56,12 @@ function LeagueLayout() {
         <h1 className="font-display text-3xl uppercase">
           <T>League not found</T>
         </h1>
-        <Link to="/leagues" className="font-display text-xs tracking-[0.2em] text-brand uppercase">
+        <ApexPathLink
+          path="/leagues"
+          className="font-display text-xs tracking-[0.2em] text-brand uppercase"
+        >
           <T>Browse public Leagues</T>
-        </Link>
+        </ApexPathLink>
       </div>
     );
   }
@@ -66,19 +80,18 @@ function LeagueLayout() {
           </T>
         </p>
         <div className="mt-2 flex flex-col items-center gap-4">
-          <Link
-            to="/login"
-            search={{ redirect: `/league/${leagueSlug}` }}
+          <a
+            href={loginUrl(leagueUrl(leagueSlug))}
             className="border border-primary bg-primary px-4 py-2 font-display text-xs tracking-[0.2em] text-primary-foreground uppercase active:scale-[0.96]"
           >
             <T>Sign in</T>
-          </Link>
-          <Link
-            to="/leagues"
+          </a>
+          <ApexPathLink
+            path="/leagues"
             className="font-display text-xs tracking-[0.2em] text-muted-foreground uppercase hover:text-brand"
           >
             <T>Browse public Leagues</T>
-          </Link>
+          </ApexPathLink>
         </div>
       </div>
     );

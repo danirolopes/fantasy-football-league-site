@@ -4,6 +4,8 @@ import { useConvexAuth, useQuery } from 'convex/react';
 import { T } from 'gt-react';
 import { LandingPage } from '@/components/landing/landing-page';
 import { getLastVisitedLeagueSlug } from '@/lib/last-visited-league';
+import { leagueUrl } from '@/lib/league-urls';
+import { usesLeagueHosts } from '@/lib/league-host';
 import { api } from '../../../convex/_generated/api';
 
 export const Route = createFileRoute('/')({
@@ -25,9 +27,14 @@ function HomePage() {
     const last = getLastVisitedLeagueSlug();
     const target =
       (last && myLeagues.find((league) => league.slug === last)?.slug) ?? myLeagues[0]?.slug;
-    if (target) {
-      void navigate({ to: '/league/$leagueSlug', params: { leagueSlug: target } });
+    if (!target) {
+      return;
     }
+    if (usesLeagueHosts()) {
+      window.location.assign(leagueUrl(target));
+      return;
+    }
+    void navigate({ to: '/league/$leagueSlug', params: { leagueSlug: target } });
   }, [isLoading, isAuthenticated, myLeagues, navigate]);
 
   const waitingRedirect = isAuthenticated && myLeagues !== undefined && myLeagues.length > 0;

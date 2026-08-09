@@ -1,4 +1,5 @@
 import { next, rewrite } from '@vercel/functions';
+import { parseLeagueSlugFromHostname } from './shared/league-host';
 import { isSocialCrawlerUserAgent, matchInviteTokenPath } from './shared/social-bots';
 
 export const config = {
@@ -14,5 +15,9 @@ export default function middleware(request: Request): Response {
 
   const metaUrl = new URL('/api/invite-meta', url.origin);
   metaUrl.searchParams.set('token', token);
+  const leagueSlug = parseLeagueSlugFromHostname(url.hostname);
+  if (leagueSlug) {
+    metaUrl.searchParams.set('leagueSlug', leagueSlug);
+  }
   return rewrite(metaUrl);
 }

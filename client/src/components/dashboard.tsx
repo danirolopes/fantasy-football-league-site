@@ -16,6 +16,7 @@ import {
 import { toast } from 'sonner';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { ImpersonationBanner } from '@/components/impersonation-banner';
+import { LeagueHomeLink } from '@/components/league-links';
 import { OrganizationContextControl } from '@/components/organization-context-control';
 import { api } from '../../../convex/_generated/api';
 
@@ -159,13 +160,9 @@ export function Dashboard() {
                   <>
                     {' '}
                     —{' '}
-                    <Link
-                      to="/league/$leagueSlug"
-                      params={{ leagueSlug: currentOrganization.slug }}
-                      className="underline"
-                    >
+                    <LeagueHomeLink leagueSlug={currentOrganization.slug} className="underline">
                       open public archive
-                    </Link>
+                    </LeagueHomeLink>
                   </>
                 ) : null}
               </p>

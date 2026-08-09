@@ -45,6 +45,7 @@ import type * as lib_leagueMembership from "../lib/leagueMembership.js";
 import type * as lib_matchupOutcome from "../lib/matchupOutcome.js";
 import type * as lib_nflFantasyImport from "../lib/nflFantasyImport.js";
 import type * as lib_nflImportValidators from "../lib/nflImportValidators.js";
+import type * as lib_oauthRedirect from "../lib/oauthRedirect.js";
 import type * as lib_onboarding from "../lib/onboarding.js";
 import type * as lib_ownerMergeRules from "../lib/ownerMergeRules.js";
 import type * as lib_ownerSlugs from "../lib/ownerSlugs.js";
@@ -115,6 +116,7 @@ declare const fullApi: ApiFromModules<{
   "lib/matchupOutcome": typeof lib_matchupOutcome;
   "lib/nflFantasyImport": typeof lib_nflFantasyImport;
   "lib/nflImportValidators": typeof lib_nflImportValidators;
+  "lib/oauthRedirect": typeof lib_oauthRedirect;
   "lib/onboarding": typeof lib_onboarding;
   "lib/ownerMergeRules": typeof lib_ownerMergeRules;
   "lib/ownerSlugs": typeof lib_ownerSlugs;

@@ -1,5 +1,6 @@
 import { redirect } from '@tanstack/react-router';
 import { isDevToolsEnabled } from '@/lib/dev-tools';
+import { isAllowedLoginRedirect } from '@/lib/league-host';
 
 export function getRedirectPath(location: { pathname: string; searchStr: string; hash: string }) {
   const search = location.searchStr ? `?${location.searchStr}` : '';
@@ -7,7 +8,7 @@ export function getRedirectPath(location: { pathname: string; searchStr: string;
 }
 
 export function validateLoginSearch(search: Record<string, unknown>) {
-  if (typeof search.redirect === 'string' && search.redirect.startsWith('/')) {
+  if (typeof search.redirect === 'string' && isAllowedLoginRedirect(search.redirect)) {
     return { redirect: search.redirect };
   }
 

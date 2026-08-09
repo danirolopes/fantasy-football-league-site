@@ -1,8 +1,8 @@
-import { Link } from '@tanstack/react-router';
 import { useConvexAuth, useQuery } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import { T, t } from 'gt-react';
 import { ArrowRight, ArrowUpRight, Trophy } from 'lucide-react';
+import { LeagueHomeLink } from '@/components/league-links';
 import { ProductHeader } from '@/components/product-header';
 import { api } from '../../../convex/_generated/api';
 
@@ -38,9 +38,8 @@ function leagueMeta(league: PublicLeague): string | null {
 function PublicLeagueCard({ league }: { league: PublicLeague }) {
   const meta = leagueMeta(league);
   return (
-    <Link
-      to="/league/$leagueSlug"
-      params={{ leagueSlug: league.slug }}
+    <LeagueHomeLink
+      leagueSlug={league.slug}
       data-testid="public-league-link"
       className="group relative flex h-full flex-col overflow-hidden border border-foreground/15 bg-card transition-colors hover:border-brand hover-elevate"
     >
@@ -72,7 +71,7 @@ function PublicLeagueCard({ league }: { league: PublicLeague }) {
         ) : null}
         {meta ? <p className="mt-2 text-sm text-muted-foreground">{meta}</p> : null}
       </div>
-    </Link>
+    </LeagueHomeLink>
   );
 }
 
@@ -104,9 +103,8 @@ function PublicLeaguesEmpty() {
 
 function MyLeagueCard({ league }: { league: MyLeague }) {
   return (
-    <Link
-      to="/league/$leagueSlug"
-      params={{ leagueSlug: league.slug }}
+    <LeagueHomeLink
+      leagueSlug={league.slug}
       className="group flex items-center justify-between gap-4 border border-foreground/15 bg-card px-5 py-4 transition-colors hover:border-brand hover-elevate"
     >
       <span className="flex items-center gap-3">
@@ -123,7 +121,7 @@ function MyLeagueCard({ league }: { league: MyLeague }) {
         strokeWidth={1.5}
         aria-hidden
       />
-    </Link>
+    </LeagueHomeLink>
   );
 }
 
