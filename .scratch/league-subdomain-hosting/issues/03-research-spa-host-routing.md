@@ -14,3 +14,5 @@ Given TanStack Router file routes (current `/league/$leagueSlug/…`) and Vite o
 **Keep one `/league/$leagueSlug` file tree; enable TanStack Router’s first-party `rewrite` in prod** so `{slug}.fantasyhof.com.br/…` maps to `/league/{slug}/…` (and reverse on output for `Link`/`navigate`). Dev leaves rewrite off. Apex `/league/:slug` → subdomain via `redirect({ href })` (plus optional edge redirects). Vite `base` is not for host routing—only SPA `index.html` fallback.
 
 Findings: [spa-host-routing.md](../research/spa-host-routing.md)
+
+Branch: `research/spa-host-routing` (`846cdd2`)
