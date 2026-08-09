@@ -16,4 +16,4 @@ What does Vercel require to serve one Vite SPA on both `fantasyhof.com.br` and `
 
 Full write-up: [research/vercel-wildcard.md](../research/vercel-wildcard.md)
 
-Branch: `research/vercel-wildcard`
+Branch: `research/vercel-wildcard` (`162bb89`)
