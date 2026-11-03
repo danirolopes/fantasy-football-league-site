@@ -590,6 +590,8 @@ export const getSeasonStandings = query({
           ties: v.union(v.number(), v.null()),
           pointsFor: v.union(v.number(), v.null()),
           pointsAgainst: v.union(v.number(), v.null()),
+          luck: v.number(),
+          expectedWins: v.number(),
           finalRank: v.union(v.number(), v.null()),
         })
       ),
@@ -637,12 +639,29 @@ export const getSeasonStandings = query({
       }),
     });
 
+    const seasonMatchups = await ctx.db
+      .query('matchups')
+      .withIndex('by_season', (q) => q.eq('seasonId', season._id))
+      .collect();
+    const analyticsMatchups: AnalyticsMatchup[] = seasonMatchups.map((matchup) => ({
+      id: matchup._id,
+      seasonId: matchup.seasonId,
+      week: matchup.week,
+      phase: matchup.phase,
+      teamAId: matchup.teamAId,
+      teamBId: matchup.teamBId,
+      teamAScore: matchup.teamAScore,
+      teamBScore: matchup.teamBScore,
+      winnerTeamId: matchup.winnerTeamId ?? null,
+    }));
+
     const standings = [];
     for (const team of teams) {
       const owner = await ctx.db.get(team.ownerId);
       if (!owner) {
         continue;
       }
+      const { luck, expectedWins } = campaignLuck(team._id, analyticsMatchups);
       standings.push({
         ownerId: owner._id,
         ownerSlug: ownerPublicSlug(owner),
@@ -655,6 +674,8 @@ export const getSeasonStandings = query({
         ties: team.regularSeasonTies ?? null,
         pointsFor: team.pointsFor ?? null,
         pointsAgainst: team.pointsAgainst ?? null,
+        luck,
+        expectedWins,
         finalRank: seasonComplete ? (team.finalRank ?? null) : null,
       });
     }

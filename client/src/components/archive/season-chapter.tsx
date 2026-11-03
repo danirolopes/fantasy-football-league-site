@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { T, useLocale } from 'gt-react';
+import { LuckValue } from '@/components/archive/luck-value';
 import { ChampionIcon, LastPlaceIcon, RunnerUpIcon } from '@/components/archive/placement-icons';
 import { TeamLogo } from '@/components/archive/team-logo';
 import { WeekCommentThread } from '@/components/archive/week-comment-thread';
@@ -22,6 +23,8 @@ type StandingRow = {
   ties: number | null;
   pointsFor: number | null;
   pointsAgainst: number | null;
+  luck: number;
+  expectedWins: number;
   finalRank: number | null;
 };
 
@@ -69,37 +72,82 @@ function StandingsList({
   const rows = sortStandings(standings, mode);
 
   return (
-    <ol className="flex flex-col gap-3">
-      {rows.map((row) => (
-        <li
-          key={row.ownerId}
-          className="flex items-center gap-4 border-b border-league-border/60 py-3"
-        >
-          <span className="w-8 font-display text-2xl text-league-accent">
-            {rankForMode(row, mode) ?? '—'}
-          </span>
-          <TeamLogo name={row.teamName} logoPath={row.logoPath} className="h-10 w-10" />
-          <div className="min-w-0 flex-1">
-            <Link
-              to="/league/$leagueSlug/seasons/$year/teams/$ownerSlug"
-              params={{ leagueSlug, year: String(year), ownerSlug: row.ownerSlug }}
-              className="truncate font-display text-lg hover:text-league-accent"
-            >
-              {row.ownerDisplayName}
-              {isMyClaimedOwner(myClaimOwnerId, row.ownerId) ? <YouTag /> : null}
-            </Link>
-            <p className="truncate text-sm text-league-muted">{row.teamName}</p>
-          </div>
-          <div className="text-right text-sm">
-            <p className="font-mono">{formatRecord(row)}</p>
-            <p className="text-league-muted">
-              {row.pointsFor !== null ? formatAggregatedPoints(row.pointsFor, locale) : '—'}{' '}
-              <T>PF</T>
-            </p>
-          </div>
-        </li>
-      ))}
-    </ol>
+    <div className="flex flex-col gap-1">
+      <div className="grid grid-cols-4 gap-x-3 text-right font-display text-[10px] tracking-[0.15em] text-league-muted uppercase sm:grid-cols-[minmax(0,1fr)_4.75rem_4rem_4rem_6.25rem] sm:gap-x-4">
+        <span className="hidden sm:block" />
+        <span>
+          <T>Record</T>
+        </span>
+        <span>
+          <T>PF</T>
+        </span>
+        <span>
+          <T>PA</T>
+        </span>
+        <span>
+          <T>Luck</T>
+        </span>
+      </div>
+      <ol>
+        {rows.map((row) => (
+          <li
+            key={row.ownerId}
+            className="grid grid-cols-1 gap-2 border-b border-league-border/60 py-3 sm:grid-cols-[minmax(0,1fr)_4.75rem_4rem_4rem_6.25rem] sm:items-center sm:gap-x-4"
+          >
+            <div className="flex min-w-0 items-center gap-4">
+              <span className="w-8 font-display text-2xl text-league-accent">
+                {rankForMode(row, mode) ?? '—'}
+              </span>
+              <TeamLogo name={row.teamName} logoPath={row.logoPath} className="h-10 w-10" />
+              <div className="min-w-0 flex-1">
+                <Link
+                  to="/league/$leagueSlug/seasons/$year/teams/$ownerSlug"
+                  params={{ leagueSlug, year: String(year), ownerSlug: row.ownerSlug }}
+                  className="truncate font-display text-lg hover:text-league-accent"
+                >
+                  {row.ownerDisplayName}
+                  {isMyClaimedOwner(myClaimOwnerId, row.ownerId) ? <YouTag /> : null}
+                </Link>
+                <p className="truncate text-sm text-league-muted">{row.teamName}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-4 gap-x-3 text-right text-sm sm:contents sm:gap-x-4">
+              <p className="font-mono tabular-nums">
+                <span className="sr-only">
+                  <T>Record</T>{' '}
+                </span>
+                {formatRecord(row)}
+              </p>
+              <p className="font-mono tabular-nums">
+                <span className="sr-only">
+                  <T>PF</T>{' '}
+                </span>
+                {row.pointsFor !== null ? formatAggregatedPoints(row.pointsFor, locale) : '—'}
+              </p>
+              <p className="font-mono tabular-nums">
+                <span className="sr-only">
+                  <T>PA</T>{' '}
+                </span>
+                {row.pointsAgainst !== null
+                  ? formatAggregatedPoints(row.pointsAgainst, locale)
+                  : '—'}
+              </p>
+              <div className="flex justify-end">
+                <span className="sr-only">
+                  <T>Luck</T>{' '}
+                </span>
+                <LuckValue
+                  luck={row.luck}
+                  expectedWins={row.expectedWins}
+                  stacked
+                  className="items-end"
+                />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
