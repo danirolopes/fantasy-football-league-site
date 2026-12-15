@@ -56,8 +56,8 @@ function PlacementPointsPage() {
       title={<T>Placement points</T>}
       blurb={
         <T>
-          Final place → 25-18-15-12-10-8-6-4-2-1, last place −5, summed across Seasons — each year
-          back counts 5% less.
+          Final place → 25-18-15-12-10-8-6-4-2-1, last place −5, +5 for a playoff spot, summed
+          across Seasons — each year back counts 5% less.
         </T>
       }
       wide
@@ -86,6 +86,7 @@ function PlacementPointsPage() {
           <T key="raw">Raw</T>,
           <T key="t">Titles</T>,
           <T key="2">2nds</T>,
+          <T key="p">Playoffs</T>,
           <T key="l">Lasts</T>,
           <T key="s">Seasons</T>,
         ]}
@@ -104,6 +105,7 @@ function PlacementPointsPage() {
             <td className="py-3 pr-4 text-league-muted">{row.rawPlacementPoints}</td>
             <td className="py-3 pr-4">{row.championships}</td>
             <td className="py-3 pr-4">{row.seconds}</td>
+            <td className="py-3 pr-4">{row.playoffs}</td>
             <td className="py-3 pr-4">{row.lasts}</td>
             <td className="py-3 pr-4">{row.seasonsPlayed}</td>
           </tr>

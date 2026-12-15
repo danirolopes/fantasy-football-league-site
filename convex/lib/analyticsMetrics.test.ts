@@ -22,6 +22,7 @@ import {
   pickOwnerRivalHighlights,
   placementPointsForRank,
   placementSeasonWeight,
+  playoffTeamIds,
   rankBestCampaigns,
   rankLopsidedRivalries,
   rankLuckyCampaigns,
@@ -312,7 +313,7 @@ describe('computeAllTimeStandings', () => {
 
 describe('computePlacementStandings', () => {
   it('sums F1 points, scores last place −5 and counts Lasts', () => {
-    const standings = computePlacementStandings({ owners, teams, seasons });
+    const standings = computePlacementStandings({ owners, teams, matchups: [], seasons });
     // 2020 has 3 Teams, 2022 has 2 — so 3rd in 2020 and 2nd in 2022 are last place.
     // Raw: Bob 18 + 25 = 43; Alice 25 − 5 = 20; Cara −5.
     expect(standings.map((s) => [s.ownerId, s.rawPlacementPoints])).toEqual([
@@ -328,7 +329,7 @@ describe('computePlacementStandings', () => {
     expect(placementSeasonWeight(2024, 2024)).toBe(1);
     expect(placementSeasonWeight(2023, 2024)).toBeCloseTo(0.95);
     expect(placementSeasonWeight(2025, 2024)).toBe(1);
-    const standings = computePlacementStandings({ owners, teams, seasons });
+    const standings = computePlacementStandings({ owners, teams, matchups: [], seasons });
     const w2020 = 0.95 ** 2;
     expect(standings.find((s) => s.ownerId === 'o2')?.placementPoints).toBeCloseTo(18 * w2020 + 25);
     expect(standings.find((s) => s.ownerId === 'o1')?.placementPoints).toBeCloseTo(25 * w2020 - 5);
@@ -338,6 +339,7 @@ describe('computePlacementStandings', () => {
   it('counts seasonsPlayed even when finalRank is null', () => {
     const standings = computePlacementStandings({
       owners: [{ id: 'o9', displayName: 'Danilo' }],
+      matchups: [],
       seasons: [{ id: 's1', year: 2024, provider: 'sleeper' }],
       teams: [
         {
@@ -357,10 +359,108 @@ describe('computePlacementStandings', () => {
   });
 });
 
+describe('playoffTeamIds', () => {
+  const game = (week: number, a: number, b: number, phase: 'regular' | 'playoff' = 'playoff') => ({
+    week,
+    phase,
+    teamAId: `r${a}`,
+    teamBId: `r${b}`,
+  });
+  // Team ids are r<finalRank>.
+  const teamsOf = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ id: `r${i + 1}`, finalRank: i + 1 }));
+  const sorted = (ids: Set<string>) => [...ids].toSorted();
+
+  it('finds a 4-Team bracket and ignores consolation games', () => {
+    const ids = playoffTeamIds(teamsOf(8), [
+      game(14, 1, 4, 'regular'),
+      game(15, 1, 4),
+      game(15, 2, 3),
+      game(15, 5, 7),
+      game(15, 6, 8),
+      game(16, 1, 2),
+      game(16, 3, 4),
+      game(16, 5, 6),
+      game(16, 7, 8),
+    ]);
+    expect(sorted(ids)).toEqual(['r1', 'r2', 'r3', 'r4']);
+  });
+
+  it('ignores consolation games that mix in eliminated playoff Teams (WYML 2021)', () => {
+    const ids = playoffTeamIds(teamsOf(14), [
+      game(15, 1, 7),
+      game(15, 2, 8),
+      game(15, 3, 10),
+      game(15, 4, 9),
+      game(15, 5, 12),
+      game(15, 6, 11),
+      game(15, 13, 14),
+      game(16, 1, 4),
+      game(16, 2, 3),
+      game(16, 5, 8),
+      game(16, 6, 7),
+      game(17, 1, 2),
+      game(17, 3, 4),
+      game(17, 5, 6),
+      game(17, 7, 8),
+    ]);
+    expect(sorted(ids)).toEqual(['r1', 'r10', 'r2', 'r3', 'r4', 'r7', 'r8', 'r9']);
+  });
+
+  it('includes first-round byes', () => {
+    // 6-Team bracket: 1 and 2 on bye in week 15.
+    const ids = playoffTeamIds(teamsOf(10), [
+      game(15, 3, 6),
+      game(15, 4, 5),
+      game(15, 7, 10),
+      game(16, 1, 4),
+      game(16, 2, 3),
+      game(17, 1, 2),
+    ]);
+    expect(sorted(ids)).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r6']);
+  });
+
+  it('is empty without a champion', () => {
+    const teams = teamsOf(4).map((t) => ({ ...t, finalRank: null }));
+    expect(playoffTeamIds(teams, [game(16, 1, 2)]).size).toBe(0);
+  });
+});
+
+describe('placement playoff bonus', () => {
+  it('adds +5 per playoff appearance and counts Playoffs', () => {
+    // 2020: Alice beats Bob in the final; Cara not in the bracket.
+    const final = m({
+      id: 'f',
+      seasonId: 's2020',
+      week: 16,
+      phase: 'playoff',
+      teamAId: 't1',
+      teamBId: 't2',
+      teamAScore: 110,
+      teamBScore: 100,
+      winnerTeamId: 't1',
+    });
+    const standings = computePlacementStandings({
+      owners,
+      teams,
+      matchups: [final],
+      seasons,
+    });
+    const byId = new Map(standings.map((s) => [s.ownerId, s]));
+    expect(byId.get('o1')?.playoffs).toBe(1);
+    expect(byId.get('o2')?.playoffs).toBe(1);
+    expect(byId.get('o3')?.playoffs).toBe(0);
+    // Raw: Alice 25 + 5 − 5 = 25; Bob 18 + 5 + 25 = 48; Cara −5.
+    expect(byId.get('o1')?.rawPlacementPoints).toBe(25);
+    expect(byId.get('o2')?.rawPlacementPoints).toBe(48);
+    expect(byId.get('o3')?.rawPlacementPoints).toBe(-5);
+  });
+});
+
 describe('computePlacementStandingsHistory', () => {
   it('snapshots ranks after each Season year with that year’s champion', () => {
     const history = computePlacementStandingsHistory(
-      { owners, teams, seasons },
+      { owners, teams, matchups: [], seasons },
       new Set(['o1', 'o2', 'o3'])
     );
     expect(history.map((s) => s.year)).toEqual([2020, 2022]);
@@ -375,7 +475,10 @@ describe('computePlacementStandingsHistory', () => {
   });
 
   it('ranks only within the scoped Owners', () => {
-    const history = computePlacementStandingsHistory({ owners, teams, seasons }, new Set(['o3']));
+    const history = computePlacementStandingsHistory(
+      { owners, teams, matchups: [], seasons },
+      new Set(['o3'])
+    );
     expect(history[0]?.rows).toEqual([{ ownerId: 'o3', rank: 1, placementPoints: -5 }]);
   });
 });

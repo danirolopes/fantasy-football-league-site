@@ -68,6 +68,7 @@ export type PlacementStanding = {
   championships: number;
   seconds: number;
   lasts: number;
+  playoffs: number;
   seasonsPlayed: number;
 };
 
@@ -189,6 +190,54 @@ export const LAST_PLACE_POINTS = -5;
 
 export function isLastPlace(finalRank: number | null | undefined, teamCount: number): boolean {
   return finalRank !== null && finalRank !== undefined && teamCount > 1 && finalRank === teamCount;
+}
+
+/** Bonus on top of the placement scale for reaching the winners bracket. */
+export const PLAYOFF_APPEARANCE_POINTS = 5;
+
+/**
+ * Teams that played in the winners bracket of one Season. Walks back from the champion's
+ * last playoff game: each week, every Team still alive in the bracket adds that week's
+ * opponent. Consolation games (even ones mixing eliminated playoff Teams with non-playoff
+ * Teams) never reach an alive Team, so they're ignored. Empty until a champion exists.
+ */
+export function playoffTeamIds(
+  seasonTeams: Pick<AnalyticsTeam, 'id' | 'finalRank'>[],
+  seasonMatchups: Pick<AnalyticsMatchup, 'week' | 'phase' | 'teamAId' | 'teamBId'>[]
+): Set<string> {
+  const champion = seasonTeams.find((team) => team.finalRank === 1);
+  const playoff = seasonMatchups.filter((m) => m.phase === 'playoff');
+  if (!champion || playoff.length === 0) {
+    return new Set();
+  }
+  const championWeeks = playoff
+    .filter((m) => m.teamAId === champion.id || m.teamBId === champion.id)
+    .map((m) => m.week);
+  if (championWeeks.length === 0) {
+    return new Set();
+  }
+  const finalWeek = Math.max(...championWeeks);
+  const weeks = [...new Set(playoff.map((m) => m.week))]
+    .filter((week) => week <= finalWeek)
+    .toSorted((a, b) => b - a);
+  const alive = new Set([champion.id]);
+  for (const week of weeks) {
+    const opponents: string[] = [];
+    for (const m of playoff) {
+      if (m.week !== week) {
+        continue;
+      }
+      if (alive.has(m.teamAId)) {
+        opponents.push(m.teamBId);
+      } else if (alive.has(m.teamBId)) {
+        opponents.push(m.teamAId);
+      }
+    }
+    for (const id of opponents) {
+      alive.add(id);
+    }
+  }
+  return alive;
 }
 
 export function placementPointsForRank(
@@ -433,6 +482,7 @@ export function computeAllTimeStandings(input: {
 export function computePlacementStandings(input: {
   owners: AnalyticsOwner[];
   teams: AnalyticsTeam[];
+  matchups: AnalyticsMatchup[];
   seasons: AnalyticsSeason[];
   /** Year the decay is measured from; defaults to the latest Season year. */
   asOfYear?: number;
@@ -446,6 +496,7 @@ export function computePlacementStandings(input: {
   for (const team of teams) {
     teamCountBySeason.set(team.seasonId, (teamCountBySeason.get(team.seasonId) ?? 0) + 1);
   }
+  const playoffTeams = playoffTeamsBySeason(teams, input.matchups, seasonIds);
   const byOwner = new Map<
     string,
     {
@@ -454,6 +505,7 @@ export function computePlacementStandings(input: {
       championships: number;
       seconds: number;
       lasts: number;
+      playoffs: number;
       seasonsPlayed: number;
     }
   >();
@@ -465,6 +517,7 @@ export function computePlacementStandings(input: {
       championships: 0,
       seconds: 0,
       lasts: 0,
+      playoffs: 0,
       seasonsPlayed: 0,
     });
   }
@@ -479,7 +532,13 @@ export function computePlacementStandings(input: {
       continue;
     }
     const teamCount = teamCountBySeason.get(team.seasonId) ?? 0;
-    const points = placementPointsForRank(team.finalRank, teamCount);
+    const madePlayoffs = playoffTeams.has(team.id);
+    if (madePlayoffs) {
+      bucket.playoffs += 1;
+    }
+    const points =
+      placementPointsForRank(team.finalRank, teamCount) +
+      (madePlayoffs ? PLAYOFF_APPEARANCE_POINTS : 0);
     bucket.rawPlacementPoints += points;
     bucket.placementPoints +=
       points * placementSeasonWeight(seasonYear.get(team.seasonId) ?? asOfYear, asOfYear);
@@ -511,6 +570,24 @@ export function computePlacementStandings(input: {
     });
 }
 
+function playoffTeamsBySeason(
+  teams: AnalyticsTeam[],
+  matchups: AnalyticsMatchup[],
+  seasonIds: Set<string>
+): Set<string> {
+  const result = new Set<string>();
+  for (const seasonId of seasonIds) {
+    const ids = playoffTeamIds(
+      teams.filter((t) => t.seasonId === seasonId),
+      matchups.filter((m) => m.seasonId === seasonId)
+    );
+    for (const id of ids) {
+      result.add(id);
+    }
+  }
+  return result;
+}
+
 export type PlacementSnapshot = {
   year: number;
   championOwnerId: string | null;
@@ -522,7 +599,12 @@ export type PlacementSnapshot = {
  * ranked within `ownerIds` — the data behind the placement rank race chart.
  */
 export function computePlacementStandingsHistory(
-  input: { owners: AnalyticsOwner[]; teams: AnalyticsTeam[]; seasons: AnalyticsSeason[] },
+  input: {
+    owners: AnalyticsOwner[];
+    teams: AnalyticsTeam[];
+    matchups: AnalyticsMatchup[];
+    seasons: AnalyticsSeason[];
+  },
   ownerIds: Set<string>
 ): PlacementSnapshot[] {
   const years = [...new Set(input.seasons.map((s) => s.year))].toSorted((a, b) => a - b);
@@ -1167,7 +1249,13 @@ export function computeOwnerCareer(input: {
     const seasonMatchups = matchupsBySeason.get(team.seasonId) ?? [];
     const record = teamRecordFromMatchups(team.id, seasonMatchups);
     const { luck, expectedWins } = campaignLuck(team.id, seasonMatchups);
-    const pts = placementPointsForRank(team.finalRank, teamCountBySeason.get(team.seasonId) ?? 0);
+    const madePlayoffs = playoffTeamIds(
+      input.teams.filter((t) => t.seasonId === team.seasonId),
+      seasonMatchups
+    ).has(team.id);
+    const pts =
+      placementPointsForRank(team.finalRank, teamCountBySeason.get(team.seasonId) ?? 0) +
+      (madePlayoffs ? PLAYOFF_APPEARANCE_POINTS : 0);
     placementPoints += pts;
     career.wins += record.wins;
     career.losses += record.losses;

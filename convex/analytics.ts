@@ -308,6 +308,7 @@ export const getPlacementStandings = query({
           championships: v.number(),
           seconds: v.number(),
           lasts: v.number(),
+          playoffs: v.number(),
           seasonsPlayed: v.number(),
         })
       ),

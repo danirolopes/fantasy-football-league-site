@@ -12,7 +12,9 @@ import {
 import { generateInviteToken } from './lib/inviteToken';
 import {
   campaignLuck,
+  PLAYOFF_APPEARANCE_POINTS,
   placementPointsForRank,
+  playoffTeamIds,
   teamRecordFromMatchups,
   winPct,
   type AnalyticsMatchup,
@@ -1219,7 +1221,13 @@ export const getTeamSeasonDossier = query({
     const finalRank = seasonComplete ? (team.finalRank ?? null) : null;
     const placementPoints =
       seasonComplete && finalRank !== null
-        ? placementPointsForRank(finalRank, seasonTeams.length)
+        ? placementPointsForRank(finalRank, seasonTeams.length) +
+          (playoffTeamIds(
+            seasonTeams.map((row) => ({ id: row._id, finalRank: row.finalRank ?? null })),
+            analyticsMatchups
+          ).has(team._id)
+            ? PLAYOFF_APPEARANCE_POINTS
+            : 0)
         : null;
 
     const teamMatchups = seasonMatchups
