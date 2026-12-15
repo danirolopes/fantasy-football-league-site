@@ -4,11 +4,11 @@ import type { Doc, Id } from './_generated/dataModel';
 import {
   buildRivalryMatrix,
   computeAllTimeStandings,
-  computeAllTimeStandingsHistory,
   computeCampaigns,
   computeMarginBoard,
   computeOwnerCareer,
   computePlacementStandings,
+  computePlacementStandingsHistory,
   computeRivalries,
   computeTopScores,
   filterByOwnerId,
@@ -252,27 +252,10 @@ export const getAllTimeStandings = query({
           losses: v.number(),
           ties: v.number(),
           winPct: v.number(),
-          weightedWinPct: v.number(),
           pointsFor: v.number(),
           pointsAgainst: v.number(),
           gamesPlayed: v.number(),
           seasonsPlayed: v.number(),
-        })
-      ),
-      history: v.array(
-        v.object({
-          year: v.number(),
-          championOwnerId: v.union(v.id('owners'), v.null()),
-          rows: v.array(
-            v.object({
-              ownerId: v.id('owners'),
-              rank: v.number(),
-              wins: v.number(),
-              losses: v.number(),
-              ties: v.number(),
-              weightedWinPct: v.number(),
-            })
-          ),
         })
       ),
     }),
@@ -295,11 +278,6 @@ export const getAllTimeStandings = query({
       ownerId: row.ownerId as Id<'owners'>,
       ownerSlug: ownerSlugFromBundle(bundle, row.ownerId),
     }));
-    const history = computeAllTimeStandingsHistory(bundle, ownerIds).map((snapshot) => ({
-      year: snapshot.year,
-      championOwnerId: snapshot.championOwnerId as Id<'owners'> | null,
-      rows: snapshot.rows.map((row) => ({ ...row, ownerId: row.ownerId as Id<'owners'> })),
-    }));
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
@@ -307,7 +285,6 @@ export const getAllTimeStandings = query({
       providerFilter: provider,
       scope,
       rows,
-      history,
     };
   },
 });
@@ -327,10 +304,24 @@ export const getPlacementStandings = query({
           ownerSlug: v.string(),
           displayName: v.string(),
           placementPoints: v.number(),
+          rawPlacementPoints: v.number(),
           championships: v.number(),
           seconds: v.number(),
           lasts: v.number(),
           seasonsPlayed: v.number(),
+        })
+      ),
+      history: v.array(
+        v.object({
+          year: v.number(),
+          championOwnerId: v.union(v.id('owners'), v.null()),
+          rows: v.array(
+            v.object({
+              ownerId: v.id('owners'),
+              rank: v.number(),
+              placementPoints: v.number(),
+            })
+          ),
         })
       ),
     }),
@@ -353,6 +344,11 @@ export const getPlacementStandings = query({
       ownerId: row.ownerId as Id<'owners'>,
       ownerSlug: ownerSlugFromBundle(bundle, row.ownerId),
     }));
+    const history = computePlacementStandingsHistory(bundle, ownerIds).map((snapshot) => ({
+      year: snapshot.year,
+      championOwnerId: snapshot.championOwnerId as Id<'owners'> | null,
+      rows: snapshot.rows.map((row) => ({ ...row, ownerId: row.ownerId as Id<'owners'> })),
+    }));
     return {
       access: 'full' as const,
       switchedLeague: bundle.switchedLeague,
@@ -360,6 +356,7 @@ export const getPlacementStandings = query({
       providerFilter: provider,
       scope,
       rows,
+      history,
     };
   },
 });

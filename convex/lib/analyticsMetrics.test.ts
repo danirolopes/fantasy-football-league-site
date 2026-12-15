@@ -3,13 +3,12 @@ import {
   activeOwnerIdsFromLatestSeason,
   buildOwnerPlacementTimeline,
   buildRivalryMatrix,
-  allTimeSeasonWeight,
   computeAllTimeStandings,
-  computeAllTimeStandingsHistory,
   computeCampaigns,
   computeMarginBoard,
   computeOwnerCareer,
   computePlacementStandings,
+  computePlacementStandingsHistory,
   computeRivalries,
   computeTopScores,
   filterByOwnerId,
@@ -22,6 +21,7 @@ import {
   ownerSeriesFromRivalries,
   pickOwnerRivalHighlights,
   placementPointsForRank,
+  placementSeasonWeight,
   rankBestCampaigns,
   rankLopsidedRivalries,
   rankLuckyCampaigns,
@@ -288,7 +288,7 @@ describe('computeAllTimeStandings', () => {
     }),
   ];
 
-  it('aggregates W-L-T and sorts weighted win% → win% → wins → PF', () => {
+  it('aggregates W-L-T and sorts win% → wins → PF', () => {
     const standings = computeAllTimeStandings({ owners, teams, matchups, seasons });
     expect(standings[0]?.ownerId).toBe('o1');
     expect(standings[0]?.wins).toBe(2);
@@ -310,121 +310,29 @@ describe('computeAllTimeStandings', () => {
   });
 });
 
-describe('all-time decay', () => {
-  it('loses 5% weight per year before the as-of year', () => {
-    expect(allTimeSeasonWeight(2024, 2024)).toBe(1);
-    expect(allTimeSeasonWeight(2023, 2024)).toBeCloseTo(0.95);
-    expect(allTimeSeasonWeight(2020, 2024)).toBeCloseTo(0.95 ** 4);
-    expect(allTimeSeasonWeight(2025, 2024)).toBe(1);
-  });
-
-  it('ranks the recent winner ahead when raw records are equal', () => {
-    const split: AnalyticsMatchup[] = [
-      m({
-        id: 'old',
-        seasonId: 's2020',
-        week: 1,
-        teamAId: 't1',
-        teamBId: 't2',
-        teamAScore: 110,
-        teamBScore: 100,
-        winnerTeamId: 't1',
-      }),
-      m({
-        id: 'new',
-        seasonId: 's2022',
-        week: 1,
-        teamAId: 't4',
-        teamBId: 't5',
-        teamAScore: 90,
-        teamBScore: 100,
-        winnerTeamId: 't5',
-      }),
-    ];
-    const standings = computeAllTimeStandings({ owners, teams, matchups: split, seasons });
-    const alice = standings.find((row) => row.ownerId === 'o1')!;
-    const bob = standings.find((row) => row.ownerId === 'o2')!;
-    expect(alice.winPct).toBe(0.5);
-    expect(bob.winPct).toBe(0.5);
-    expect(bob.weightedWinPct).toBeCloseTo(1 / (1 + 0.95 ** 2));
-    expect(alice.weightedWinPct).toBeCloseTo(0.95 ** 2 / (1 + 0.95 ** 2));
-    expect(standings[0]?.ownerId).toBe('o2');
-  });
-});
-
-describe('computeAllTimeStandingsHistory', () => {
-  const matchups: AnalyticsMatchup[] = [
-    m({
-      id: 'h1',
-      seasonId: 's2020',
-      week: 1,
-      teamAId: 't1',
-      teamBId: 't2',
-      teamAScore: 110,
-      teamBScore: 100,
-      winnerTeamId: 't1',
-    }),
-    m({
-      id: 'h2',
-      seasonId: 's2022',
-      week: 1,
-      teamAId: 't4',
-      teamBId: 't5',
-      teamAScore: 90,
-      teamBScore: 100,
-      winnerTeamId: 't5',
-    }),
-    m({
-      id: 'h3',
-      seasonId: 's2022',
-      week: 2,
-      teamAId: 't4',
-      teamBId: 't5',
-      teamAScore: 90,
-      teamBScore: 100,
-      winnerTeamId: 't5',
-    }),
-  ];
-
-  it('snapshots ranks after each Season year with that year’s champion', () => {
-    const history = computeAllTimeStandingsHistory(
-      { owners, teams, matchups, seasons },
-      new Set(['o1', 'o2', 'o3'])
-    );
-    expect(history.map((s) => s.year)).toEqual([2020, 2022]);
-    expect(history[0]?.championOwnerId).toBe('o1');
-    expect(history[0]?.rows.map((r) => [r.ownerId, r.rank])).toEqual([
-      ['o1', 1],
-      ['o2', 2],
-      ['o3', 3],
-    ]);
-    expect(history[1]?.championOwnerId).toBe('o2');
-    expect(history[1]?.rows[0]).toMatchObject({ ownerId: 'o2', rank: 1, wins: 2, losses: 1 });
-  });
-
-  it('ranks only within the scoped Owners', () => {
-    const history = computeAllTimeStandingsHistory(
-      { owners, teams, matchups, seasons },
-      new Set(['o2'])
-    );
-    expect(history[0]?.rows).toEqual([
-      expect.objectContaining({ ownerId: 'o2', rank: 1, wins: 0, losses: 1 }),
-    ]);
-  });
-});
-
 describe('computePlacementStandings', () => {
   it('sums F1 points, scores last place −5 and counts Lasts', () => {
     const standings = computePlacementStandings({ owners, teams, seasons });
     // 2020 has 3 Teams, 2022 has 2 — so 3rd in 2020 and 2nd in 2022 are last place.
-    // Bob: 18 + 25 = 43; Alice: 25 + (−5) = 20; Cara: −5.
-    expect(standings.map((s) => [s.ownerId, s.placementPoints])).toEqual([
+    // Raw: Bob 18 + 25 = 43; Alice 25 − 5 = 20; Cara −5.
+    expect(standings.map((s) => [s.ownerId, s.rawPlacementPoints])).toEqual([
       ['o2', 43],
       ['o1', 20],
       ['o3', -5],
     ]);
     expect(standings.map((s) => s.lasts)).toEqual([0, 1, 1]);
     expect(standings.find((s) => s.ownerId === 'o1')?.seasonsPlayed).toBe(2);
+  });
+
+  it('decays each Season 5% per year before the latest Season', () => {
+    expect(placementSeasonWeight(2024, 2024)).toBe(1);
+    expect(placementSeasonWeight(2023, 2024)).toBeCloseTo(0.95);
+    expect(placementSeasonWeight(2025, 2024)).toBe(1);
+    const standings = computePlacementStandings({ owners, teams, seasons });
+    const w2020 = 0.95 ** 2;
+    expect(standings.find((s) => s.ownerId === 'o2')?.placementPoints).toBeCloseTo(18 * w2020 + 25);
+    expect(standings.find((s) => s.ownerId === 'o1')?.placementPoints).toBeCloseTo(25 * w2020 - 5);
+    expect(standings.find((s) => s.ownerId === 'o3')?.placementPoints).toBeCloseTo(-5 * w2020);
   });
 
   it('counts seasonsPlayed even when finalRank is null', () => {
@@ -446,6 +354,29 @@ describe('computePlacementStandings', () => {
     expect(standings).toHaveLength(1);
     expect(standings[0]?.seasonsPlayed).toBe(1);
     expect(standings[0]?.placementPoints).toBe(0);
+  });
+});
+
+describe('computePlacementStandingsHistory', () => {
+  it('snapshots ranks after each Season year with that year’s champion', () => {
+    const history = computePlacementStandingsHistory(
+      { owners, teams, seasons },
+      new Set(['o1', 'o2', 'o3'])
+    );
+    expect(history.map((s) => s.year)).toEqual([2020, 2022]);
+    expect(history[0]?.championOwnerId).toBe('o1');
+    expect(history[0]?.rows).toEqual([
+      { ownerId: 'o1', rank: 1, placementPoints: 25 },
+      { ownerId: 'o2', rank: 2, placementPoints: 18 },
+      { ownerId: 'o3', rank: 3, placementPoints: -5 },
+    ]);
+    expect(history[1]?.championOwnerId).toBe('o2');
+    expect(history[1]?.rows.map((r) => r.ownerId)).toEqual(['o2', 'o1', 'o3']);
+  });
+
+  it('ranks only within the scoped Owners', () => {
+    const history = computePlacementStandingsHistory({ owners, teams, seasons }, new Set(['o3']));
+    expect(history[0]?.rows).toEqual([{ ownerId: 'o3', rank: 1, placementPoints: -5 }]);
   });
 });
 

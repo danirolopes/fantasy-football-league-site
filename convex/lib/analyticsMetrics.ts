@@ -62,7 +62,9 @@ export type OwnerStanding = RecordLine & {
 export type PlacementStanding = {
   ownerId: string;
   displayName: string;
+  /** Decayed: 5% less per year before the latest Season. */
   placementPoints: number;
+  rawPlacementPoints: number;
   championships: number;
   seconds: number;
   lasts: number;
@@ -345,45 +347,28 @@ export function teamRecordFromMatchups(teamId: string, matchups: AnalyticsMatchu
   return line;
 }
 
-/** All-time standings: each Season's Matchups lose 5% weight per year before the as-of year. */
-export const ALL_TIME_DECAY_PER_YEAR = 0.05;
+/** Placement points: each Season's points lose 5% per year before the as-of year. */
+export const PLACEMENT_DECAY_PER_YEAR = 0.05;
 
-export function allTimeSeasonWeight(seasonYear: number, asOfYear: number): number {
-  return (1 - ALL_TIME_DECAY_PER_YEAR) ** Math.max(0, asOfYear - seasonYear);
+export function placementSeasonWeight(seasonYear: number, asOfYear: number): number {
+  return (1 - PLACEMENT_DECAY_PER_YEAR) ** Math.max(0, asOfYear - seasonYear);
 }
-
-export type AllTimeStanding = OwnerStanding & {
-  /** Decayed win% — the all-time ranking key. */
-  weightedWinPct: number;
-};
 
 export function computeAllTimeStandings(input: {
   owners: AnalyticsOwner[];
   teams: AnalyticsTeam[];
   matchups: AnalyticsMatchup[];
   seasons: AnalyticsSeason[];
-  /** Year the decay is measured from; defaults to the latest Season year. */
-  asOfYear?: number;
-}): AllTimeStanding[] {
+}): OwnerStanding[] {
   const seasonIds = new Set(input.seasons.map((s) => s.id));
-  const seasonYear = new Map(input.seasons.map((s) => [s.id, s.year]));
-  const asOfYear = input.asOfYear ?? Math.max(...input.seasons.map((s) => s.year));
   const teams = input.teams.filter((t) => seasonIds.has(t.seasonId));
   const matchups = input.matchups.filter((m) => seasonIds.has(m.seasonId));
   const teamToOwner = teamOwnerMap(teams);
   const names = ownerNameMap(input.owners);
-  const byOwner = new Map<
-    string,
-    RecordLine & { seasonIds: Set<string>; weightedScore: number; weightedGames: number }
-  >();
+  const byOwner = new Map<string, RecordLine & { seasonIds: Set<string> }>();
 
   for (const owner of input.owners) {
-    byOwner.set(owner.id, {
-      ...emptyLine(),
-      seasonIds: new Set(),
-      weightedScore: 0,
-      weightedGames: 0,
-    });
+    byOwner.set(owner.id, { ...emptyLine(), seasonIds: new Set() });
   }
 
   for (const team of teams) {
@@ -408,22 +393,15 @@ export function computeAllTimeStandings(input: {
     if (!lineA || !lineB) {
       continue;
     }
-    const weight = allTimeSeasonWeight(seasonYear.get(matchup.seasonId)!, asOfYear);
-    lineA.weightedGames += weight;
-    lineB.weightedGames += weight;
     if (outcome === 'tie') {
       applyTeamSide(lineA, matchup.teamAScore!, matchup.teamBScore!, 'tie');
       applyTeamSide(lineB, matchup.teamBScore!, matchup.teamAScore!, 'tie');
-      lineA.weightedScore += weight / 2;
-      lineB.weightedScore += weight / 2;
     } else if (outcome === 'a') {
       applyTeamSide(lineA, matchup.teamAScore!, matchup.teamBScore!, 'win');
       applyTeamSide(lineB, matchup.teamBScore!, matchup.teamAScore!, 'loss');
-      lineA.weightedScore += weight;
     } else {
       applyTeamSide(lineA, matchup.teamAScore!, matchup.teamBScore!, 'loss');
       applyTeamSide(lineB, matchup.teamBScore!, matchup.teamAScore!, 'win');
-      lineB.weightedScore += weight;
     }
   }
 
@@ -439,13 +417,9 @@ export function computeAllTimeStandings(input: {
       gamesPlayed: line.gamesPlayed,
       seasonsPlayed: line.seasonIds.size,
       winPct: winPct(line.wins, line.losses, line.ties),
-      weightedWinPct: line.weightedGames > 0 ? line.weightedScore / line.weightedGames : 0,
     }))
     .filter((row) => row.gamesPlayed > 0 || row.seasonsPlayed > 0)
     .toSorted((a, b) => {
-      if (b.weightedWinPct !== a.weightedWinPct) {
-        return b.weightedWinPct - a.weightedWinPct;
-      }
       if (b.winPct !== a.winPct) {
         return b.winPct - a.winPct;
       }
@@ -456,62 +430,16 @@ export function computeAllTimeStandings(input: {
     });
 }
 
-export type AllTimeSnapshot = {
-  year: number;
-  championOwnerId: string | null;
-  rows: Array<{
-    ownerId: string;
-    rank: number;
-    wins: number;
-    losses: number;
-    ties: number;
-    weightedWinPct: number;
-  }>;
-};
-
-/**
- * All-time standings as they stood after each Season year (decay measured from that year),
- * ranked within `ownerIds` — the data behind the all-time rank race chart.
- */
-export function computeAllTimeStandingsHistory(
-  input: {
-    owners: AnalyticsOwner[];
-    teams: AnalyticsTeam[];
-    matchups: AnalyticsMatchup[];
-    seasons: AnalyticsSeason[];
-  },
-  ownerIds: Set<string>
-): AllTimeSnapshot[] {
-  const years = [...new Set(input.seasons.map((s) => s.year))].toSorted((a, b) => a - b);
-  return years.map((year) => {
-    const seasons = input.seasons.filter((s) => s.year <= year);
-    const seasonIdsThisYear = new Set(
-      input.seasons.filter((s) => s.year === year).map((s) => s.id)
-    );
-    const champion = input.teams.find(
-      (t) => seasonIdsThisYear.has(t.seasonId) && t.finalRank === 1
-    );
-    const rows = filterByOwnerId(
-      computeAllTimeStandings({ ...input, seasons, asOfYear: year }),
-      ownerIds
-    ).map((row, index) => ({
-      ownerId: row.ownerId,
-      rank: index + 1,
-      wins: row.wins,
-      losses: row.losses,
-      ties: row.ties,
-      weightedWinPct: row.weightedWinPct,
-    }));
-    return { year, championOwnerId: champion?.ownerId ?? null, rows };
-  });
-}
-
 export function computePlacementStandings(input: {
   owners: AnalyticsOwner[];
   teams: AnalyticsTeam[];
   seasons: AnalyticsSeason[];
+  /** Year the decay is measured from; defaults to the latest Season year. */
+  asOfYear?: number;
 }): PlacementStanding[] {
   const seasonIds = new Set(input.seasons.map((s) => s.id));
+  const seasonYear = new Map(input.seasons.map((s) => [s.id, s.year]));
+  const asOfYear = input.asOfYear ?? Math.max(...input.seasons.map((s) => s.year));
   const teams = input.teams.filter((t) => seasonIds.has(t.seasonId));
   const names = ownerNameMap(input.owners);
   const teamCountBySeason = new Map<string, number>();
@@ -522,6 +450,7 @@ export function computePlacementStandings(input: {
     string,
     {
       placementPoints: number;
+      rawPlacementPoints: number;
       championships: number;
       seconds: number;
       lasts: number;
@@ -532,6 +461,7 @@ export function computePlacementStandings(input: {
   for (const owner of input.owners) {
     byOwner.set(owner.id, {
       placementPoints: 0,
+      rawPlacementPoints: 0,
       championships: 0,
       seconds: 0,
       lasts: 0,
@@ -549,7 +479,10 @@ export function computePlacementStandings(input: {
       continue;
     }
     const teamCount = teamCountBySeason.get(team.seasonId) ?? 0;
-    bucket.placementPoints += placementPointsForRank(team.finalRank, teamCount);
+    const points = placementPointsForRank(team.finalRank, teamCount);
+    bucket.rawPlacementPoints += points;
+    bucket.placementPoints +=
+      points * placementSeasonWeight(seasonYear.get(team.seasonId) ?? asOfYear, asOfYear);
     if (team.finalRank === 1) {
       bucket.championships += 1;
     } else if (team.finalRank === 2) {
@@ -576,6 +509,41 @@ export function computePlacementStandings(input: {
       }
       return b.seconds - a.seconds;
     });
+}
+
+export type PlacementSnapshot = {
+  year: number;
+  championOwnerId: string | null;
+  rows: Array<{ ownerId: string; rank: number; placementPoints: number }>;
+};
+
+/**
+ * Placement standings as they stood after each Season year (decay measured from that year),
+ * ranked within `ownerIds` — the data behind the placement rank race chart.
+ */
+export function computePlacementStandingsHistory(
+  input: { owners: AnalyticsOwner[]; teams: AnalyticsTeam[]; seasons: AnalyticsSeason[] },
+  ownerIds: Set<string>
+): PlacementSnapshot[] {
+  const years = [...new Set(input.seasons.map((s) => s.year))].toSorted((a, b) => a - b);
+  return years.map((year) => {
+    const seasons = input.seasons.filter((s) => s.year <= year);
+    const seasonIdsThisYear = new Set(
+      input.seasons.filter((s) => s.year === year).map((s) => s.id)
+    );
+    const champion = input.teams.find(
+      (t) => seasonIdsThisYear.has(t.seasonId) && t.finalRank === 1
+    );
+    const rows = filterByOwnerId(
+      computePlacementStandings({ ...input, seasons, asOfYear: year }),
+      ownerIds
+    ).map((row, index) => ({
+      ownerId: row.ownerId,
+      rank: index + 1,
+      placementPoints: row.placementPoints,
+    }));
+    return { year, championOwnerId: champion?.ownerId ?? null, rows };
+  });
 }
 
 export function computeTopScores(

@@ -9,15 +9,14 @@ export type RankRaceSnapshot = {
   rows: Array<{
     ownerId: string;
     rank: number;
-    wins: number;
-    losses: number;
-    ties: number;
+    /** Ranking value shown on the label (e.g. placement points). */
+    value: number;
   }>;
 };
 
 type RaceOwner = { ownerId: string; displayName: string };
 
-/** Distinct hues that read on the dark League surface; assigned by final all-time rank. */
+/** Distinct hues that read on the dark League surface; assigned by final rank. */
 const OWNER_COLORS = [
   '#ffb400',
   '#4d9fff',
@@ -75,20 +74,20 @@ function splitBezier(bezier: Bezier, cut: number): Bezier {
 const curveTo = (bezier: Bezier) =>
   `C${fmt(bezier[1][0])},${fmt(bezier[1][1])} ${fmt(bezier[2][0])},${fmt(bezier[2][1])} ${fmt(bezier[3][0])},${fmt(bezier[3][1])}`;
 
-function formatRecord(wins: number, losses: number, ties: number): string {
-  return ties > 0 ? `${wins}–${losses}–${ties}` : `${wins}–${losses}`;
-}
-
 /**
- * Animated bump chart: season by season, the all-time rank of every Owner,
+ * Animated bump chart: season by season, the rank of every Owner,
  * highlighting each year's top 10.
  */
-export function AllTimeRankRace({
+export function RankRace({
   history,
   owners,
+  formatValue,
+  caption,
 }: {
   history: RankRaceSnapshot[];
   owners: RaceOwner[];
+  formatValue: (value: number) => string;
+  caption: ReactNode;
 }) {
   const reducedMotion = useReducedMotion();
   const { ref: inViewRef, inView } = useInView<HTMLDivElement>(0.35);
@@ -273,7 +272,7 @@ export function AllTimeRankRace({
       return [];
     }
     const inTop = Math.max(0, Math.min(1, TOP_N + 1 - rank));
-    const from = now ?? { wins: 0, losses: 0, ties: 0 };
+    const from = now ?? { value: 0 };
     const to = next ?? from;
     const settled = line.byYear[current];
     const before = current > 0 ? line.byYear[current - 1] : null;
@@ -286,9 +285,7 @@ export function AllTimeRankRace({
         rank,
         inTop,
         opacity: (0.14 + 0.86 * inTop) * appear,
-        wins: Math.round(lerp(from.wins, to.wins, u)),
-        losses: Math.round(lerp(from.losses, to.losses, u)),
-        ties: Math.round(lerp(from.ties, to.ties, u)),
+        value: lerp(from.value, to.value, u),
         delta: settled && before ? before.rank - settled.rank : 0,
         isNew: current > 0 && Boolean(settled) && !before,
       },
@@ -312,7 +309,7 @@ export function AllTimeRankRace({
           height={height}
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={t('All-time rank by season, top 10 highlighted')}
+          aria-label={t('Rank by season, top 10 highlighted')}
           className="block font-display"
         >
           <text
@@ -505,7 +502,7 @@ export function AllTimeRankRace({
                       fill={MUTED}
                       style={{ fontVariantNumeric: 'tabular-nums' }}
                     >
-                      {formatRecord(head.wins, head.losses, head.ties)}
+                      {formatValue(head.value)}
                     </text>
                   )}
                   {compact ? null : head.isNew ? (
@@ -561,9 +558,7 @@ export function AllTimeRankRace({
           </ControlButton>
         ))}
       </div>
-      <p className="mt-3 font-serif text-sm italic text-league-muted">
-        <T>Rank after each Season. Ranked by weighted win%: every year back counts 5% less.</T>
-      </p>
+      <p className="mt-3 font-serif text-sm italic text-league-muted">{caption}</p>
     </section>
   );
 }
