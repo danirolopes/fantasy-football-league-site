@@ -18,7 +18,7 @@ const LEAGUE_RECORDS = [
   {
     to: '/league/$leagueSlug/analytics/placement-points' as const,
     title: <T>Placement points</T>,
-    blurb: <T>F1-scale career board from final Season place.</T>,
+    blurb: <T>Fibonacci-scale career board from final Season place.</T>,
   },
   {
     to: '/league/$leagueSlug/analytics/top-scores' as const,

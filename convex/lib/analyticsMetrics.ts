@@ -182,10 +182,10 @@ export type OwnerCareer = {
   rivalHighlights: OwnerRivalHighlights;
 };
 
-/** F1-style placement points for final ranks 1–10; else 0. */
-export const F1_PLACEMENT_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1] as const;
+/** Fibonacci placement points for final ranks 1–10; else 0. */
+export const FIBONACCI_PLACEMENT_POINTS = [55, 34, 21, 13, 8, 5, 3, 2, 1, 1] as const;
 
-/** Finishing last in a Season (rank === Team count) scores this instead of the F1 scale. */
+/** Finishing last in a Season (rank === Team count) scores this instead of the Fibonacci scale. */
 export const LAST_PLACE_POINTS = -5;
 
 export function isLastPlace(finalRank: number | null | undefined, teamCount: number): boolean {
@@ -250,7 +250,7 @@ export function placementPointsForRank(
   if (isLastPlace(finalRank, teamCount)) {
     return LAST_PLACE_POINTS;
   }
-  return F1_PLACEMENT_POINTS[finalRank - 1] ?? 0;
+  return FIBONACCI_PLACEMENT_POINTS[finalRank - 1] ?? 0;
 }
 
 export function winPct(wins: number, losses: number, ties: number): number {

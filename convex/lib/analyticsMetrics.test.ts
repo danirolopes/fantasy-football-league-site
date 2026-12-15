@@ -113,9 +113,10 @@ describe('winPct', () => {
 });
 
 describe('placementPointsForRank', () => {
-  it('uses F1 scale for places 1–10 and 0 beyond', () => {
-    expect(placementPointsForRank(1, 14)).toBe(25);
-    expect(placementPointsForRank(2, 14)).toBe(18);
+  it('uses Fibonacci scale for places 1–10 and 0 beyond', () => {
+    expect(placementPointsForRank(1, 14)).toBe(55);
+    expect(placementPointsForRank(2, 14)).toBe(34);
+    expect(placementPointsForRank(5, 14)).toBe(8);
     expect(placementPointsForRank(10, 14)).toBe(1);
     expect(placementPointsForRank(11, 14)).toBe(0);
     expect(placementPointsForRank(null, 14)).toBe(0);
@@ -125,7 +126,7 @@ describe('placementPointsForRank', () => {
     expect(placementPointsForRank(14, 14)).toBe(-5);
     expect(placementPointsForRank(10, 10)).toBe(-5);
     expect(placementPointsForRank(3, 3)).toBe(-5);
-    expect(placementPointsForRank(1, 1)).toBe(25);
+    expect(placementPointsForRank(1, 1)).toBe(55);
   });
 });
 
@@ -312,13 +313,13 @@ describe('computeAllTimeStandings', () => {
 });
 
 describe('computePlacementStandings', () => {
-  it('sums F1 points, scores last place −5 and counts Lasts', () => {
+  it('sums Fibonacci points, scores last place −5 and counts Lasts', () => {
     const standings = computePlacementStandings({ owners, teams, matchups: [], seasons });
     // 2020 has 3 Teams, 2022 has 2 — so 3rd in 2020 and 2nd in 2022 are last place.
-    // Raw: Bob 18 + 25 = 43; Alice 25 − 5 = 20; Cara −5.
+    // Raw: Bob 34 + 55 = 89; Alice 55 − 5 = 50; Cara −5.
     expect(standings.map((s) => [s.ownerId, s.rawPlacementPoints])).toEqual([
-      ['o2', 43],
-      ['o1', 20],
+      ['o2', 89],
+      ['o1', 50],
       ['o3', -5],
     ]);
     expect(standings.map((s) => s.lasts)).toEqual([0, 1, 1]);
@@ -331,8 +332,8 @@ describe('computePlacementStandings', () => {
     expect(placementSeasonWeight(2025, 2024)).toBe(1);
     const standings = computePlacementStandings({ owners, teams, matchups: [], seasons });
     const w2020 = 0.95 ** 2;
-    expect(standings.find((s) => s.ownerId === 'o2')?.placementPoints).toBeCloseTo(18 * w2020 + 25);
-    expect(standings.find((s) => s.ownerId === 'o1')?.placementPoints).toBeCloseTo(25 * w2020 - 5);
+    expect(standings.find((s) => s.ownerId === 'o2')?.placementPoints).toBeCloseTo(34 * w2020 + 55);
+    expect(standings.find((s) => s.ownerId === 'o1')?.placementPoints).toBeCloseTo(55 * w2020 - 5);
     expect(standings.find((s) => s.ownerId === 'o3')?.placementPoints).toBeCloseTo(-5 * w2020);
   });
 
@@ -450,9 +451,9 @@ describe('placement playoff bonus', () => {
     expect(byId.get('o1')?.playoffs).toBe(1);
     expect(byId.get('o2')?.playoffs).toBe(1);
     expect(byId.get('o3')?.playoffs).toBe(0);
-    // Raw: Alice 25 + 5 − 5 = 25; Bob 18 + 5 + 25 = 48; Cara −5.
-    expect(byId.get('o1')?.rawPlacementPoints).toBe(25);
-    expect(byId.get('o2')?.rawPlacementPoints).toBe(48);
+    // Raw: Alice 55 + 5 − 5 = 55; Bob 34 + 5 + 55 = 94; Cara −5.
+    expect(byId.get('o1')?.rawPlacementPoints).toBe(55);
+    expect(byId.get('o2')?.rawPlacementPoints).toBe(94);
     expect(byId.get('o3')?.rawPlacementPoints).toBe(-5);
   });
 });
@@ -466,8 +467,8 @@ describe('computePlacementStandingsHistory', () => {
     expect(history.map((s) => s.year)).toEqual([2020, 2022]);
     expect(history[0]?.championOwnerId).toBe('o1');
     expect(history[0]?.rows).toEqual([
-      { ownerId: 'o1', rank: 1, placementPoints: 25 },
-      { ownerId: 'o2', rank: 2, placementPoints: 18 },
+      { ownerId: 'o1', rank: 1, placementPoints: 55 },
+      { ownerId: 'o2', rank: 2, placementPoints: 34 },
       { ownerId: 'o3', rank: 3, placementPoints: -5 },
     ]);
     expect(history[1]?.championOwnerId).toBe('o2');
@@ -795,8 +796,8 @@ describe('computeOwnerCareer', () => {
       seasons,
     });
     expect(career?.displayName).toBe('Alice');
-    // 25 for the 2020 title, −5 for last of 2 in 2022.
-    expect(career?.career.placementPoints).toBe(20);
+    // 55 for the 2020 title, −5 for last of 2 in 2022.
+    expect(career?.career.placementPoints).toBe(50);
     expect(career?.seasons[0]?.placementPoints).toBe(-5);
     expect(career?.seasons[0]?.year).toBe(2022);
     expect(career?.seasons[0]?.teamCount).toBe(2);
