@@ -1218,7 +1218,9 @@ export const getTeamSeasonDossier = query({
     const computedWinPct = record.gamesPlayed > 0 ? winPct(wins, losses, ties) : null;
     const finalRank = seasonComplete ? (team.finalRank ?? null) : null;
     const placementPoints =
-      seasonComplete && finalRank !== null ? placementPointsForRank(finalRank) : null;
+      seasonComplete && finalRank !== null
+        ? placementPointsForRank(finalRank, seasonTeams.length)
+        : null;
 
     const teamMatchups = seasonMatchups
       .filter((matchup) => matchup.teamAId === team._id || matchup.teamBId === team._id)

@@ -8,6 +8,7 @@ import {
   ArchiveUnavailable,
   OwnerLink,
 } from '@/components/archive/analytics-board';
+import { AllTimeRankRace } from '@/components/archive/all-time-rank-race';
 import {
   formatAggregatedPoints,
   formatRecord,
@@ -43,18 +44,26 @@ function AllTimePage() {
       leagueSlug={leagueSlug}
       eyebrow={<T>League records</T>}
       title={<T>All-time standings</T>}
-      blurb={<T>Win% over regular and playoff Matchups, every Season.</T>}
+      blurb={
+        <T>
+          Weighted win% over regular and playoff Matchups, every Season — each year back counts 5%
+          less.
+        </T>
+      }
+      wide
       provider={provider}
       scope={scope}
       switchedLeague={data.switchedLeague}
       providers={data.providers}
     >
+      <AllTimeRankRace history={data.history} owners={data.rows} />
       <AnalyticsTable
         empty={data.rows.length === 0}
         headers={[
           <T key="r">#</T>,
           <T key="o">Owner</T>,
           <T key="rec">Record</T>,
+          <T key="wwp">Weighted</T>,
           <T key="wp">Win%</T>,
           <T key="pf">PF</T>,
           <T key="pa">PA</T>,
@@ -70,7 +79,8 @@ function AllTimePage() {
               </OwnerLink>
             </td>
             <td className="py-3 pr-4">{formatRecord(row.wins, row.losses, row.ties)}</td>
-            <td className="py-3 pr-4">{formatWinPct(row.winPct)}</td>
+            <td className="py-3 pr-4 text-league-fg">{formatWinPct(row.weightedWinPct)}</td>
+            <td className="py-3 pr-4 text-league-muted">{formatWinPct(row.winPct)}</td>
             <td className="py-3 pr-4">{formatAggregatedPoints(row.pointsFor, locale)}</td>
             <td className="py-3 pr-4">{formatAggregatedPoints(row.pointsAgainst, locale)}</td>
             <td className="py-3 pr-4">{row.seasonsPlayed}</td>

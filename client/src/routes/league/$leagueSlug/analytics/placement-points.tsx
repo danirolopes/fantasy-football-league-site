@@ -43,7 +43,7 @@ function PlacementPointsPage() {
       leagueSlug={leagueSlug}
       eyebrow={<T>League records</T>}
       title={<T>Placement points</T>}
-      blurb={<T>Final place → 25-18-15-12-10-8-6-4-2-1, summed across Seasons.</T>}
+      blurb={<T>Final place → 25-18-15-12-10-8-6-4-2-1, last place −5, summed across Seasons.</T>}
       provider={provider}
       scope={scope}
       switchedLeague={data.switchedLeague}
@@ -57,6 +57,7 @@ function PlacementPointsPage() {
           <T key="pts">Points</T>,
           <T key="t">Titles</T>,
           <T key="2">2nds</T>,
+          <T key="l">Lasts</T>,
           <T key="s">Seasons</T>,
         ]}
       >
@@ -73,6 +74,7 @@ function PlacementPointsPage() {
             </td>
             <td className="py-3 pr-4">{row.championships}</td>
             <td className="py-3 pr-4">{row.seconds}</td>
+            <td className="py-3 pr-4">{row.lasts}</td>
             <td className="py-3 pr-4">{row.seasonsPlayed}</td>
           </tr>
         ))}
