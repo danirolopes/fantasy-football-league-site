@@ -186,7 +186,7 @@ export type OwnerCareer = {
 export const FIBONACCI_PLACEMENT_POINTS = [55, 34, 21, 13, 8, 5, 3, 2, 1, 1] as const;
 
 /** Finishing last in a Season (rank === Team count) scores this instead of the Fibonacci scale. */
-export const LAST_PLACE_POINTS = -5;
+export const LAST_PLACE_POINTS = -10;
 
 export function isLastPlace(finalRank: number | null | undefined, teamCount: number): boolean {
   return finalRank !== null && finalRank !== undefined && teamCount > 1 && finalRank === teamCount;
