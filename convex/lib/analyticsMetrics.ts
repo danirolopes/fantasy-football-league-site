@@ -186,14 +186,14 @@ export type OwnerCareer = {
 export const FIBONACCI_PLACEMENT_POINTS = [55, 34, 21, 13, 8, 5, 3, 2, 1, 1] as const;
 
 /** Finishing last in a Season (rank === Team count) scores this instead of the Fibonacci scale. */
-export const LAST_PLACE_POINTS = -10;
+export const LAST_PLACE_POINTS = -15;
 
 export function isLastPlace(finalRank: number | null | undefined, teamCount: number): boolean {
   return finalRank !== null && finalRank !== undefined && teamCount > 1 && finalRank === teamCount;
 }
 
 /** Bonus on top of the placement scale for reaching the winners bracket. */
-export const PLAYOFF_APPEARANCE_POINTS = 5;
+export const PLAYOFF_APPEARANCE_POINTS = 10;
 
 /**
  * Teams that played in the winners bracket of one Season. Walks back from the champion's

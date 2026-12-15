@@ -56,7 +56,7 @@ function PlacementPointsPage() {
       title={<T>Placement points</T>}
       blurb={
         <T>
-          Final place → 55-34-21-13-8-5-3-2-1-1, last place −10, +5 for a playoff spot, summed
+          Final place → 55-34-21-13-8-5-3-2-1-1, last place −15, +10 for a playoff spot, summed
           across Seasons — each year back counts 5% less.
         </T>
       }
